@@ -213,11 +213,11 @@ export const SERVICES: ServiceEntry[] = [
     category: "Database",
     domainIds: ["d1"],
     skillIds: ["1.1.2", "1.5.6"],
-    summary: "Managed in-memory cache. Use it for session externalization, hot reads, and rate-limit counters. The cache should be rebuildable from the system of record.",
-    whenToUse: ["A measured hot key or session store.", "Sub-millisecond reads that a database should not serve."],
+    summary: "Managed in-memory cache for Valkey, Memcached, and Redis OSS. Use it for session externalization, hot reads, and rate-limit counters. Valkey durability can persist cache data. The cache is still not the system of record.",
+    whenToUse: ["A measured hot key or session store.", "Reads you do not want the database to serve on every request. This note states no latency number."],
     whenNotToUse: ["The only copy of an order.", "A relational system of record."],
     examTraps: ["Caching authorization forever.", "Choosing ElastiCache when DAX would sit directly on a DynamoDB read path, or the reverse."],
-    source: "https://docs.aws.amazon.com/elasticache/latest/dg/WhatIs.html",
+    source: "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html",
     depth: "deep",
   }),
   svc({
@@ -1240,6 +1240,9 @@ export const SERVICES: ServiceEntry[] = [
     whenToUse: ["A local processing requirement that a Region cannot meet, and you can host the hardware."],
     whenNotToUse: ["Ordinary Regional resilience. Outposts is not a cheaper AZ.", "A small hybrid file share. Storage Gateway or DataSync may be enough."],
     examTraps: ["Outposts as the DR site for the Region it depends on, without reading the failure modes. Verify the current shared-responsibility and failure behaviour."],
+    limitations: [
+      "The what-is page read on 28 November 2026 describes a managed extension of AWS infrastructure onto customer premises. AWS operates the capacity as part of a Region, and Outpost subnets stay in the same VPC. That page says you cannot connect an Outpost to another Outpost or Local Zone in the same VPC. Failure-mode pages were not re-read, and this entry does not copy the service-availability tables.",
+    ],
     source: "https://docs.aws.amazon.com/outposts/latest/userguide/what-is-outposts.html",
     status: "needs-review",
   }),
@@ -1269,7 +1272,10 @@ export const SERVICES: ServiceEntry[] = [
     whenToUse: ["The cluster must run on premises and the team wants the EKS experience."],
     whenNotToUse: ["The cluster can run in the Region. Use EKS.", "You do not want to operate Kubernetes nodes at all."],
     examTraps: ["EKS Anywhere as a managed Regional control plane. You operate the on-premises cluster."],
-    source: "https://docs.aws.amazon.com/eks/latest/userguide/eks-anywhere.html",
+    limitations: [
+      "The EKS deployment-options page read on 28 November 2026, and the EKS Anywhere FAQ, describe a customer-managed product on customer infrastructure. It is not the Regional Amazon EKS control plane. Supported infrastructure is listed differently across those pages, so this entry does not freeze a provider list or a price. Failure-mode pages were not re-read.",
+    ],
+    source: "https://docs.aws.amazon.com/eks/latest/userguide/eks-deployment-options.html",
     status: "needs-review",
   }),
   svc({

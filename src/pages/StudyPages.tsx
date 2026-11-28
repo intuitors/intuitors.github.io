@@ -23,8 +23,9 @@ function useStudyCatalogue(): StudyCatalogue | null {
   const [catalogue, setCatalogue] = useState<StudyCatalogue | null>(null);
   useEffect(() => {
     let live = true;
-    void Promise.all([import("../content/questions"), import("../content/scenarios")]).then(([questions, scenarios]) => {
-      if (live) setCatalogue({ questions: questions.QUESTION_BY_ID, scenarios: scenarios.SCENARIOS });
+    void Promise.all([import("../content/loadQuestions"), import("../content/scenarios")]).then(async ([questions, scenarios]) => {
+      const catalogue = await questions.loadQuestionCatalogue();
+      if (live) setCatalogue({ questions: catalogue.byId, scenarios: scenarios.SCENARIOS });
     });
     return () => {
       live = false;

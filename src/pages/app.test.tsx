@@ -1,5 +1,5 @@
 /** @vitest-environment happy-dom */
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, configure, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { App } from "../App";
@@ -12,6 +12,8 @@ const mockPaper = buildMockExam(
   "ui-mock-seed",
 );
 const canMock = mockPaper.questionIds.length === 75 && mockPaper.shortages.length === 0;
+
+configure({ asyncUtilTimeout: 4000 });
 
 beforeEach(() => {
   localStorage.clear();
@@ -49,8 +51,8 @@ describe("app shell", () => {
     await user.click(await screen.findByRole("link", { name: /^Domain 2/ }));
     const lesson = await screen.findByRole("link", { name: /2\.1\.1/ });
     await user.click(lesson);
-    expect(await screen.findByRole("heading", { level: 1 })).toBeTruthy();
-    const choice = screen.getAllByRole("button").find((button) => /Identity Center|permission set|directory/i.test(button.textContent ?? ""));
+    expect(await screen.findByRole("heading", { name: "2.1.1" })).toBeTruthy();
+    const choice = await screen.findByRole("button", { name: /Identity Center|permission set|directory/i });
     expect(choice).toBeTruthy();
     await user.click(choice!);
     await user.click(screen.getByRole("button", { name: "Check answer" }));
@@ -80,7 +82,7 @@ describe("app shell", () => {
     expect(localStorage.getItem(STORAGE_KEY)).toContain("\"lastGrade\":\"know\"");
 
     await user.click(screen.getByRole("link", { name: "Search" }));
-    await user.type(screen.getByLabelText("Search query"), "RTO");
+    await user.type(await screen.findByLabelText("Search query"), "RTO");
     const searches = screen.getAllByRole("button", { name: "Search" });
     await user.click(searches[searches.length - 1]!);
     expect((await screen.findAllByRole("link", { name: /RTO/i })).length).toBeGreaterThan(1);
@@ -113,20 +115,62 @@ describe("app shell", () => {
     expect(screen.getByText(/First attempts: [01]\/2/)).toBeTruthy();
     await user.click(screen.getByRole("link", { name: "Domains" }));
     await user.selectOptions(screen.getByLabelText("Time"), "long");
-    expect(screen.getByText("0 skills")).toBeTruthy();
+    expect(await screen.findByText("0 skills")).toBeTruthy();
   });
 
   it("scores a scenario with no selections and keeps the attempt", async () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole("link", { name: "Scenario lab" }));
-    const link = (await screen.findAllByRole("link")).find((item) => item.getAttribute("href")?.startsWith("/lab/sc-"));
-    expect(link).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Scenario lab" })).toBeTruthy();
+    let link: HTMLElement | undefined;
+    await waitFor(() => {
+      link = screen.getAllByRole("link").find((item) => item.getAttribute("href")?.startsWith("/lab/sc-"));
+      expect(link).toBeTruthy();
+    });
     await user.click(link!);
     await user.click(await screen.findByRole("button", { name: "Score this design" }));
     expect(await screen.findByRole("heading", { name: /points/i })).toBeTruthy();
     expect(localStorage.getItem(STORAGE_KEY)).toContain("\"scenarios\"");
     expect(localStorage.getItem(STORAGE_KEY)).not.toContain("\"scenarios\":[]");
+  });
+
+  it("opens the visual studio without changing the learner schema", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole("link", { name: "Visual studio" }));
+    expect(await screen.findByRole("heading", { name: "Visual learning studio" })).toBeTruthy();
+    await user.click(screen.getByRole("link", { name: "Open Multi-account landing zone" }));
+    expect(await screen.findByRole("heading", { name: "Multi-account landing zone" })).toBeTruthy();
+    const saved = localStorage.getItem(STORAGE_KEY) ?? "";
+    expect(saved).toContain("\"version\":1");
+    expect(saved).not.toContain("\"version\":2");
+  });
+
+  it("links a lesson and a service page to a prototype", async () => {
+    const user = userEvent.setup();
+    window.history.pushState({}, "", "/learn/2.3.1");
+    render(<App />);
+    expect(await screen.findByText(/Explore the architecture/)).toBeTruthy();
+    await user.click(screen.getByRole("link", { name: "Handbook" }));
+    await user.click(await screen.findByRole("link", { name: /AWS Transit Gateway/ }));
+    expect(await screen.findByRole("link", { name: /Transit Gateway and hybrid connectivity/ })).toBeTruthy();
+  });
+
+  it("links a wrong answer to the matching prototype and finds it in search", async () => {
+    const user = userEvent.setup();
+    window.history.pushState({}, "", "/practice?question=q-d1-001");
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: "Try this question" }));
+    await user.click(await screen.findByRole("button", { name: /single worker/ }));
+    await user.click(screen.getByRole("button", { name: "Check answer" }));
+    expect(await screen.findByRole("link", { name: "Event-driven patterns" })).toBeTruthy();
+    await user.click(screen.getByRole("link", { name: "Search" }));
+    await user.type(await screen.findByLabelText("Search query"), "landing zone");
+    const searches = screen.getAllByRole("button", { name: "Search" });
+    await user.click(searches[searches.length - 1]!);
+    const hits = await screen.findAllByRole("link", { name: /Multi-account landing zone/ });
+    expect(hits.some((hit) => hit.getAttribute("href") === "/studio/landing-zone")).toBe(true);
   });
 
   it.skipIf(!canMock)("submits a timed mock and restores the result", async () => {
@@ -141,7 +185,7 @@ describe("app shell", () => {
     await user.click(screen.getByRole("button", { name: "Submit exam" }));
     await user.click(screen.getByRole("checkbox", { name: /unanswered questions are incorrect/i }));
     await user.click(screen.getByRole("button", { name: "Submit" }));
-    expect(await screen.findByRole("heading", { name: "Mock result" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Mock result" }, { timeout: 8000 })).toBeTruthy();
     expect(screen.getByText(/not the official scaled score/i)).toBeTruthy();
     view.unmount();
     window.history.pushState({}, "", "/exam");

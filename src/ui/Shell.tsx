@@ -1,4 +1,4 @@
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { CONTENT_VERSION } from "../content/version";
 import { useLearner } from "../state/LearnerContext";
@@ -10,6 +10,7 @@ const GROUPS: { label: string; items: [string, string][] }[] = [
       ["/", "Dashboard"],
       ["/path", "Learning path"],
       ["/domains", "Domains"],
+      ["/studio", "Visual studio"],
     ],
   },
   {
@@ -43,9 +44,27 @@ const GROUPS: { label: string; items: [string, string][] }[] = [
 
 export function Shell() {
   const [open, setOpen] = useState(false);
+  const [narrow, setNarrow] = useState(false);
   const [query, setQuery] = useState("");
+  const sidebarRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLButtonElement>(null);
+  const menuTouched = useRef(false);
   const navigate = useNavigate();
   const { storageError } = useLearner();
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 980px)");
+    const apply = () => setNarrow(media.matches);
+    apply();
+    media.addEventListener("change", apply);
+    return () => media.removeEventListener("change", apply);
+  }, []);
+
+  useEffect(() => {
+    if (!narrow || !menuTouched.current) return;
+    if (open) sidebarRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+    else menuRef.current?.focus();
+  }, [open, narrow]);
 
   return (
     <>
@@ -53,7 +72,7 @@ export function Shell() {
         Skip to content
       </a>
       <div className="shell">
-        <aside className={open ? "sidebar open" : "sidebar"} id="sidebar">
+        <aside ref={sidebarRef} className={open ? "sidebar open" : "sidebar"} id="sidebar" inert={narrow && !open ? true : undefined}>
           <div className="brand">
             <div className="brand-mark" aria-hidden="true">
               S
@@ -76,7 +95,7 @@ export function Shell() {
         </aside>
         <div className="main">
           <header className="topbar">
-            <button className="btn menu-btn" type="button" aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen((value) => !value)}>
+            <button ref={menuRef} className="btn menu-btn" type="button" aria-expanded={open} aria-controls="sidebar" onClick={() => { menuTouched.current = true; setOpen((value) => !value); }}>
               Menu
             </button>
             <form
@@ -89,7 +108,7 @@ export function Shell() {
               }}
             >
               <label className="sr" htmlFor="global-search">
-                Search lessons, services, questions, and glossary
+                Search lessons, services, diagrams, and glossary
               </label>
               <input
                 id="global-search"
@@ -102,7 +121,7 @@ export function Shell() {
               </button>
             </form>
           </header>
-          <main id="content" className="content">
+          <main id="content" className="content" tabIndex={-1}>
             {storageError ? <p className="callout">{storageError}</p> : null}
             <Suspense fallback={<p className="muted">Loading this page…</p>}>
               <Outlet />

@@ -1,6 +1,6 @@
 # Implementation report
 
-Checked on 28 November 2026. Content version `2026-11-28.2`. The scorecard is in [AUDIT_REPORT.md](AUDIT_REPORT.md).
+Checked on 28 November 2026. The body below describes content version `2026-11-28.5`. Phase 3.1 moved the app to `2026-11-28.6`. That evidence is in [../PHASE_3_1_VERIFICATION_REPORT.md](../PHASE_3_1_VERIFICATION_REPORT.md). The scorecard for the app before the visual studio is in [AUDIT_REPORT.md](AUDIT_REPORT.md). The studio snapshot is in [PHASE_3_REPORT.md](PHASE_3_REPORT.md). Section 9 of the audit report separates an earlier headless Chromium pass from Vitest and happy-dom.
 
 ## What was built
 
@@ -24,7 +24,8 @@ There is no backend, no account, and no model API. Learner state is stored in `l
 | `/handbook/compare`, `/handbook/compare/:comparisonId` | 21 comparisons |
 | `/handbook/patterns/:patternId` | 14 patterns |
 | `/glossary`, `/glossary/:termId` | 82 terms |
-| `/search` | Lessons, services, questions, cards, scenarios, glossary, comparisons |
+| `/studio`, `/studio/:visualId` | Five interactive prototypes: landing zone, Transit Gateway, disaster recovery, event patterns, database decision tree |
+| `/search` | Lessons, services, questions, cards, scenarios, glossary, comparisons, and visual prototypes |
 | `/progress` | Mastery list, first vs repeat accuracy, daily trend, confidence, repeated distractors, revision queue |
 | `/notes`, `/bookmarks` | Create, open, and delete local notes and bookmarks |
 | `/sources` | Exam logistics and the source register |
@@ -34,14 +35,15 @@ Multiple-response questions score only when every correct option is selected and
 
 ## Stack
 
-- React 19, React Router 7, TypeScript, Vite 6
-- Vitest 3, Testing Library, happy-dom
+- React 19, React Router 7, TypeScript, Vite 6.4.6
+- Vitest 4.1.12, Testing Library, happy-dom 21.0.4
 - No Tailwind and no server
+- Routes are `React.lazy`. The dashboard does not import question, scenario, or flashcard bodies.
 - Content JSON is imported at build time from `src/content/{lessons,questions,flashcards,scenarios}`
 - Scoring, mastery, readiness, exam assembly, spaced repetition, and import live in `src/lib`
-- Pages dispatch one reducer in `src/lib/learner.ts`
+- Pages dispatch one reducer in `src/lib/learner.ts`. Storage key `sap-c03-learner-v1`, schema version 1.
 
-The production bundle is one large JavaScript file because the catalogue is bundled. Vite warns that it is over 500 kB. The build still succeeds.
+The questions chunk is still large because lesson-check questions are built from the lesson files. Vite warns that `questions-BXM4yCaG.js` is over 500 kB. The build succeeds. The dashboard’s first script list, recorded in Chromium, does not include that file.
 
 ## Commands and results
 
@@ -53,13 +55,14 @@ npm run dev
 npm run preview
 ```
 
-On 28 November 2026, after the second-stage audit fixes:
+On 28 November 2026, after the follow-up pass:
 
-- `npm test` — 3 files, 24 tests, all passed
+- `npm test` — Vitest 4.1.12, 3 files, 26 tests, all passed
 - `npx tsc --noEmit` — passed
 - There is no lint script in `package.json`. Lint was not run.
-- `npm run build` — succeeded. Output `dist/assets/index-CxaAd5im.js` is 2,643.15 kB (gzip 716.32 kB) and CSS is 8.08 kB. Vite warns that the JavaScript chunk is over 500 kB.
-- `npm audit --omit=dev` was 0 production findings on the same day, before these fixes. The dependency tree did not change. `npm audit fix --force` was not run.
+- `npx vite build` — succeeded. Entry `dist/assets/index-DnZsVCKS.js` is 23.95 kB (gzip 7.54 kB). `framework-DnyLTAJB.js` is 263.04 kB (gzip 83.54 kB). `questions-BXM4yCaG.js` is 1,720.05 kB (gzip 448.39 kB). CSS is 8.09 kB. Vite warns on the questions chunk.
+- `npm audit` — 0 findings. The upgrade is commit `220290c` on `chore/dev-dependency-upgrades`. `npm audit fix --force` was not run.
+- Headless Chromium against `vite preview` — 49 checks passed, 0 failed. Details and the happy-dom list are in [AUDIT_REPORT.md](AUDIT_REPORT.md). Gzip figures are from the Vite log. The browser recorded script URLs, not transferred bytes.
 
 ## Tests that actually ran
 
@@ -76,7 +79,7 @@ UI tests render the app in happy-dom. They are not a desktop browser and not a p
 - Start a 75-question mock, answer one item, submit with the unanswered acknowledgement, see the “not an official scaled score” result, and find that result again after a remount
 - Start a two-question quiz with explanations deferred, answer one item, submit, and find two stored attempts, including an incorrect blank. Open Progress and see the first-attempt line. Filter the domain explorer to lessons over 30 minutes and see 0 skills.
 
-Keyboard shortcuts, sound, vibration, and the two responsive layouts were not exercised in a browser. The shortcut handler, the warning tone, and the 980px layout rules are in the code.
+Headless Chromium, not happy-dom, exercised Alt+Arrow, Alt+F, Alt+S, the exam warning class, the polite announcement, import, reset, and the 1280 and 390 layouts. The warning tone was not played. Sound stayed off. Contrast was not measured. See the audit report.
 
 ## Catalogue
 
@@ -95,6 +98,7 @@ Keyboard shortcuts, sound, vibration, and the two responsive layouts were not ex
 | Comparisons | 21 |
 | Patterns | 14 |
 | Glossary entries | 82 |
+| Visual prototypes | 5 |
 
 Mock domain counts are 19 / 19 / 11 / 11 / 15. The test that builds a paper found no shortages.
 
@@ -115,7 +119,7 @@ Mock domain counts are 19 / 19 / 11 / 11 / 15. The test that builds a paper foun
 | Lesson, question review, flashcards, timed mock | Pass in happy-dom |
 | Progress survives a reload | Pass for the lesson attempt and the mock result, via remount |
 | Search and navigation | Pass for RTO search and the routes in the UI tests |
-| Responsive layout | Not verified in a browser |
+| Responsive layout | Partial. Chromium at 1280×800 and 390×844. Contrast not measured |
 | Sources dated | Pass. Verification date 2026-11-28 |
 | AI tutor | Not built. Settings says it is unavailable |
 | Cross-device sync | Not built. Export and import are local files |
@@ -127,7 +131,7 @@ Mock domain counts are 19 / 19 / 11 / 11 / 15. The test that builds a paper foun
 - Pattern and comparison prose is teaching material. It is not a quotation of an official objective.
 - A practice percentage is not an AWS scaled score and is not a pass prediction.
 - Personal revision cards are created from misses on this device. They are labelled and are not verified bank cards.
-- The production JavaScript file is large.
+- The questions chunk is 1,720.05 kB. The dashboard does not download it.
 
 ## Second-stage fixes
 
@@ -139,9 +143,28 @@ Mock domain counts are 19 / 19 / 11 / 11 / 15. The test that builds a paper foun
 - Eight domain 3 questions that pointed at a task id (`1.1`, `2.1`, `1.4`, `2.4`, `5.1`, `4.2`, `5.3`) now point at the matching skill.
 - Explanations list why each option is weaker, link a similar question, and link a related flashcard. Comparison tables state that prices and quotas are not quoted.
 
+## Follow-up already done
+
+- Comparison rows for scaling, durability, security, and networking were added where they change the choice. A test locks the column counts.
+- Needs-review topics were rechecked against AWS pages on 28 November 2026. The flag stays. Outposts failure modes and a single EKS Anywhere provider list were not closed.
+- Routes are code-split. Chromium’s first load of `/` did not request the questions chunk.
+- Vitest 4.1.12 and happy-dom 21.0.4 are installed on `chore/dev-dependency-upgrades`. `npm audit` is clean. Tests were rerun.
+
+## Phase 3
+
+The visual studio is in the same app. Routes, interactions, sources, tests, the Chromium pass, and the bundle split are in [PHASE_3_REPORT.md](PHASE_3_REPORT.md).
+
+On 28 November 2026, after that work:
+
+- `npm test` — Vitest 4.1.12, 5 files, 48 tests, all passed
+- `npm run build` — `tsc --noEmit` and Vite 6.4.6 succeeded. Entry `index-CASD2JLK.js` is 24.56 kB (gzip 7.68 kB). `questions-3k81VCia.js` is still 1,720.05 kB (gzip 448.39 kB). Studio and prototype chunks are separate. Chromium’s first load of `/` did not request them or the questions chunk.
+- There is still no lint script.
+- Headless Chromium, not happy-dom, opened all five prototypes at 1280×800 and the landing zone plus disaster recovery at 390×844, in light and dark, with reduced motion on the event prototype. Console errors: 0. The preview server was stopped.
+
 ## Next
 
-1. Re-read the `needs-review` topics against current AWS docs before relying on them.
-2. Walk the mock, a lesson, and the handbook in a real browser at a narrow width, including Alt+Arrow and the warning tone.
-3. Upgrade Vitest and happy-dom on a branch and re-run `npm test`, instead of `npm audit fix --force`.
-4. Code-split the catalogue if the first load is too heavy.
+1. Re-diff the 115 skill statements against the five current domain pages.
+2. Re-read Outposts failure modes before using Outposts as a failure design.
+3. Listen for the warning tone with sound enabled, and check contrast.
+4. Click the learning-path week controls and Start diagnostic.
+5. Split the 1,720.05 kB questions chunk if lesson and practice loads need to be smaller.

@@ -15,6 +15,17 @@ function correctCount(question: Question): number {
 export function validateContent(): ContentIssue[] {
   const issues: ContentIssue[] = [];
   const lessonSkills = new Set(LESSONS.map((lesson) => lesson.skillId));
+  for (const lesson of LESSONS) {
+    if (!Array.isArray(lesson.tradeoffs)) {
+      issues.push({ level: "error", message: `${lesson.skillId} tradeoffs is not a list` });
+      continue;
+    }
+    for (const row of lesson.tradeoffs) {
+      if (!row || typeof row.dimension !== "string" || typeof row.note !== "string") {
+        issues.push({ level: "error", message: `${lesson.skillId} has a tradeoff without a dimension and a note` });
+      }
+    }
+  }
   for (const skill of ALL_SKILLS) {
     if (!lessonSkills.has(skill.id)) issues.push({ level: "error", message: `Missing lesson for ${skill.id}` });
     const mapped = QUESTIONS.filter((question) => question.skillIds.includes(skill.id));

@@ -311,7 +311,7 @@ export const DECISION_ROWS: Record<string, ComparisonRow[]> = {
       values: [
         "Failover capacity, not extra read throughput.",
         "Extra read throughput. The writer does not get faster.",
-        "Reads in another Region. Write forwarding, when you use it, is a separate setting to verify.",
+        "Reads in another Region. Write forwarding sends secondary writes to the primary. It is not an independent writer.",
         "Multi-Region writes are part of the design. It is not a read replica.",
       ],
     },

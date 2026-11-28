@@ -40,27 +40,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "Discovery and extra waves cost program time. That is usually cheaper than repeating a failed core cutover."
+        "note": "Discovery and extra waves cost program time. That is usually cheaper than repeating a failed core cutover."
       },
       {
         "dimension": "performance",
-        "assessment": "Wave design does not speed the application. A temporary cross-site bridge can add latency you did not budget."
+        "note": "Wave design does not speed the application. A temporary cross-site bridge can add latency you did not budget."
       },
       {
         "dimension": "security",
-        "assessment": "Inventory data is as sensitive as the estate. Scope collection credentials and keep the map access tight."
+        "note": "Inventory data is as sensitive as the estate. Scope collection credentials and keep the map access tight."
       },
       {
         "dimension": "resilience",
-        "assessment": "Early pilots prove rollback while the source estate is still intact for later waves."
+        "note": "Early pilots prove rollback while the source estate is still intact for later waves."
       },
       {
         "dimension": "operations",
-        "assessment": "Too many tiny waves exhaust the same operators. Too few waves hide coupling until the window."
+        "note": "Too many tiny waves exhaust the same operators. Too few waves hide coupling until the window."
       },
       {
         "dimension": "complexity",
-        "assessment": "Real dependency graphs are messy. Cluster on shared data stores and synchronous calls instead of every packet."
+        "note": "Real dependency graphs are messy. Cluster on shared data stores and synchronous calls instead of every packet."
       }
     ],
     "referenceFlow": [
@@ -191,27 +191,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "You pay for staging replication until cutover is finalized, and you avoid a rewrite in the exit window. Verify current pricing rather than assuming a free period."
+        "note": "You pay for staging replication until cutover is finalized, and you avoid a rewrite in the exit window. Verify current pricing rather than assuming a free period."
       },
       {
         "dimension": "performance",
-        "assessment": "Block replication is designed not to require a long copy during cutover. Application performance still depends on the test and right-sized launch templates."
+        "note": "Block replication is designed not to require a long copy during cutover. Application performance still depends on the test and right-sized launch templates."
       },
       {
         "dimension": "security",
-        "assessment": "Agents and staging networks are new privileged paths. Scope them to migration subnets and remove them at finalize."
+        "note": "Agents and staging networks are new privileged paths. Scope them to migration subnets and remove them at finalize."
       },
       {
         "dimension": "resilience",
-        "assessment": "Test launches reduce cutover surprise. Finalizing removes the replica, so resilience after the move is a separate design."
+        "note": "Test launches reduce cutover surprise. Finalizing removes the replica, so resilience after the move is a separate design."
       },
       {
         "dimension": "operations",
-        "assessment": "Waves, applications, and templates scale better than manual builds. Someone still owns lag, licensing, and the write fence."
+        "note": "Waves, applications, and templates scale better than manual builds. Someone still owns lag, licensing, and the write fence."
       },
       {
         "dimension": "complexity",
-        "assessment": "The server copy is simpler than a refactor and easier to misunderstand as modernization. Keep the product boundary explicit."
+        "note": "The server copy is simpler than a refactor and easier to misunderstand as modernization. Keep the product boundary explicit."
       }
     ],
     "referenceFlow": [
@@ -345,27 +345,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "You pay for replication instances or DataSync transfers during the move, and you avoid a long outage window."
+        "note": "You pay for replication instances or DataSync transfers during the move, and you avoid a long outage window."
       },
       {
         "dimension": "performance",
-        "assessment": "Full load can stress the source. CDC and DataSync incremental passes are what make the final window short."
+        "note": "Full load can stress the source. CDC and DataSync incremental passes are what make the final window short."
       },
       {
         "dimension": "security",
-        "assessment": "Migration endpoints are privileged. Restrict paths, encrypt in transit, and remove tasks after cutover."
+        "note": "Migration endpoints are privileged. Restrict paths, encrypt in transit, and remove tasks after cutover."
       },
       {
         "dimension": "resilience",
-        "assessment": "A rehearsed catch-up is more recoverable than a weekend file copy of an open database."
+        "note": "A rehearsed catch-up is more recoverable than a weekend file copy of an open database."
       },
       {
         "dimension": "operations",
-        "assessment": "Someone must watch lag and task failures. A green full load is not permission to cut over."
+        "note": "Someone must watch lag and task failures. A green full load is not permission to cut over."
       },
       {
         "dimension": "complexity",
-        "assessment": "Two tools are simpler than bending one tool across data shapes. Schema conversion adds real test scope."
+        "note": "Two tools are simpler than bending one tool across data shapes. Schema conversion adds real test scope."
       }
     ],
     "referenceFlow": [
@@ -500,27 +500,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "You trade instance and license operations for managed-service charges. Model the real bill. Do not assume managed always costs less."
+        "note": "You trade instance and license operations for managed-service charges. Model the real bill. Do not assume managed always costs less."
       },
       {
         "dimension": "performance",
-        "assessment": "Managed engines and Fargate remove host tuning. You can still miss performance if pooling and storage choices are wrong."
+        "note": "Managed engines and Fargate remove host tuning. You can still miss performance if pooling and storage choices are wrong."
       },
       {
         "dimension": "security",
-        "assessment": "You lose arbitrary host access. Gain managed patching, encryption options, and a smaller custom admin surface."
+        "note": "You lose arbitrary host access. Gain managed patching, encryption options, and a smaller custom admin surface."
       },
       {
         "dimension": "resilience",
-        "assessment": "Multi-AZ managed databases improve zonal failover. They do not replace backups or a Regional design."
+        "note": "Multi-AZ managed databases improve zonal failover. They do not replace backups or a Regional design."
       },
       {
         "dimension": "operations",
-        "assessment": "The team stops patching hosts and starts managing task definitions, parameters, and service quotas."
+        "note": "The team stops patching hosts and starts managing task definitions, parameters, and service quotas."
       },
       {
         "dimension": "complexity",
-        "assessment": "Replatform is less complex than microservices and more complex than a straight rehost because behavior must be retested on new constraints."
+        "note": "Replatform is less complex than microservices and more complex than a straight rehost because behavior must be retested on new constraints."
       }
     ],
     "referenceFlow": [
@@ -653,27 +653,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "Two paths cost more until you delete the old one. A big-bang rewrite can cost more if it never finishes."
+        "note": "Two paths cost more until you delete the old one. A big-bang rewrite can cost more if it never finishes."
       },
       {
         "dimension": "performance",
-        "assessment": "Independent scale helps the hot capability. Synchronous chains between new services can be slower than the monolith."
+        "note": "Independent scale helps the hot capability. Synchronous chains between new services can be slower than the monolith."
       },
       {
         "dimension": "security",
-        "assessment": "Each new service needs its own identity, secrets, and data access. A shared database account undoes that separation."
+        "note": "Each new service needs its own identity, secrets, and data access. A shared database account undoes that separation."
       },
       {
         "dimension": "resilience",
-        "assessment": "A failed new path can be shifted back at the facade. A shared database makes that rollback much harder."
+        "note": "A failed new path can be shifted back at the facade. A shared database makes that rollback much harder."
       },
       {
         "dimension": "operations",
-        "assessment": "You operate more pipelines and on-call surfaces. That is justified only for seams that need it."
+        "note": "You operate more pipelines and on-call surfaces. That is justified only for seams that need it."
       },
       {
         "dimension": "complexity",
-        "assessment": "Strangler fig is more complex than replatform and less reckless than a full rewrite."
+        "note": "Strangler fig is more complex than replatform and less reckless than a full rewrite."
       }
     ],
     "referenceFlow": [
@@ -803,27 +803,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "A compatible runtime usually costs less program risk and can cost more long-term specialized operations than a successful refactor."
+        "note": "A compatible runtime usually costs less program risk and can cost more long-term specialized operations than a successful refactor."
       },
       {
         "dimension": "performance",
-        "assessment": "Preserving batch avoids surprise runtime changes. A refactor can remove batch bottlenecks only after equivalence is proven."
+        "note": "Preserving batch avoids surprise runtime changes. A refactor can remove batch bottlenecks only after equivalence is proven."
       },
       {
         "dimension": "security",
-        "assessment": "Identity and data-set controls must be redesigned deliberately. A converter does not invent least privilege."
+        "note": "Identity and data-set controls must be redesigned deliberately. A converter does not invent least privilege."
       },
       {
         "dimension": "resilience",
-        "assessment": "Parallel run and fallback protect the exit. Cutting over on a compile without totals removes that safety."
+        "note": "Parallel run and fallback protect the exit. Cutting over on a compile without totals removes that safety."
       },
       {
         "dimension": "operations",
-        "assessment": "The stable slice should keep a familiar operating model. The changing slice needs a team that can own the new runtime."
+        "note": "The stable slice should keep a familiar operating model. The changing slice needs a team that can own the new runtime."
       },
       {
         "dimension": "complexity",
-        "assessment": "Two patterns in one estate are simpler than rewriting everything and harder than pretending one tool fits all."
+        "note": "Two patterns in one estate are simpler than rewriting everything and harder than pretending one tool fits all."
       }
     ],
     "referenceFlow": [
@@ -954,27 +954,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "Backup and restore is cheapest. Pilot light adds replication cost. Warm standby and active/active pay for running capacity all month."
+        "note": "Backup and restore is cheapest. Pilot light adds replication cost. Warm standby and active/active pay for running capacity all month."
       },
       {
         "dimension": "performance",
-        "assessment": "Tighter RTO removes startup delay by already running capacity. Active/active also spends capacity on live traffic in both places."
+        "note": "Tighter RTO removes startup delay by already running capacity. Active/active also spends capacity on live traffic in both places."
       },
       {
         "dimension": "security",
-        "assessment": "A second site is another identity and network boundary. Active/active increases the chance of split writes if fencing is weak."
+        "note": "A second site is another identity and network boundary. Active/active increases the chance of split writes if fencing is weak."
       },
       {
         "dimension": "resilience",
-        "assessment": "Resilience improves only for the failures the pattern actually covers. Multi-AZ does not cover a Region."
+        "note": "Resilience improves only for the failures the pattern actually covers. Multi-AZ does not cover a Region."
       },
       {
         "dimension": "operations",
-        "assessment": "The tighter pattern has more to test: promotion, scale-up, conflict handling, and failback."
+        "note": "The tighter pattern has more to test: promotion, scale-up, conflict handling, and failback."
       },
       {
         "dimension": "complexity",
-        "assessment": "Active/active is the most complex. Do not buy that complexity when pilot light or even backups meet the written targets."
+        "note": "Active/active is the most complex. Do not buy that complexity when pilot light or even backups meet the written targets."
       }
     ],
     "referenceFlow": [
@@ -1106,27 +1106,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "Staging is meant to cost less than a full idle copy of production. It still costs more than backups alone. Verify current pricing."
+        "note": "Staging is meant to cost less than a full idle copy of production. It still costs more than backups alone. Verify current pricing."
       },
       {
         "dimension": "performance",
-        "assessment": "Launch is designed to be faster than rebuilding from a cold backup. Achieved recovery time still includes application checks."
+        "note": "Launch is designed to be faster than rebuilding from a cold backup. Achieved recovery time still includes application checks."
       },
       {
         "dimension": "security",
-        "assessment": "Agents and staging subnets are sensitive. Scope them, and isolate drill instances from production writes."
+        "note": "Agents and staging subnets are sensitive. Scope them, and isolate drill instances from production writes."
       },
       {
         "dimension": "resilience",
-        "assessment": "Continuous replication supports a short RPO. Point-in-time choice supports recovery from corruption, which the latest point may not."
+        "note": "Continuous replication supports a short RPO. Point-in-time choice supports recovery from corruption, which the latest point may not."
       },
       {
         "dimension": "operations",
-        "assessment": "You operate replication health, drills, and a failback plan. Backup jobs do not disappear if you still need retention."
+        "note": "You operate replication health, drills, and a failback plan. Backup jobs do not disappear if you still need retention."
       },
       {
         "dimension": "complexity",
-        "assessment": "Block recovery is simpler than redesigning the application and less appropriate than native database failover when you already have it."
+        "note": "Block recovery is simpler than redesigning the application and less appropriate than native database failover when you already have it."
       }
     ],
     "referenceFlow": [
@@ -1260,27 +1260,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "Assessment and automation are inexpensive compared with a missed recovery window. They do not replace replication spend."
+        "note": "Assessment and automation are inexpensive compared with a missed recovery window. They do not replace replication spend."
       },
       {
         "dimension": "performance",
-        "assessment": "Runbooks do not make failover faster than the slowest step you still perform by hand."
+        "note": "Runbooks do not make failover faster than the slowest step you still perform by hand."
       },
       {
         "dimension": "security",
-        "assessment": "Least-privilege automation roles are safer than shared administrator credentials in a wiki."
+        "note": "Least-privilege automation roles are safer than shared administrator credentials in a wiki."
       },
       {
         "dimension": "resilience",
-        "assessment": "You only become more resilient after you act on findings. A score alone changes nothing."
+        "note": "You only become more resilient after you act on findings. A score alone changes nothing."
       },
       {
         "dimension": "operations",
-        "assessment": "The on-call path gets repeatable. Someone must version the runbooks and re-assess after change."
+        "note": "The on-call path gets repeatable. Someone must version the runbooks and re-assess after change."
       },
       {
         "dimension": "complexity",
-        "assessment": "Two tools with a clear split are simpler than asking one console to assess, inject, and replicate."
+        "note": "Two tools with a clear split are simpler than asking one console to assess, inject, and replicate."
       }
     ],
     "referenceFlow": [
@@ -1416,27 +1416,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "A second copy of state and a second workload cost real money. The traffic-control service is not the expensive part. The idle or live capacity is."
+        "note": "A second copy of state and a second workload cost real money. The traffic-control service is not the expensive part. The idle or live capacity is."
       },
       {
         "dimension": "performance",
-        "assessment": "Global Accelerator avoids waiting on resolver caches. DNS failover can be slower for some clients even when TTL looks short."
+        "note": "Global Accelerator avoids waiting on resolver caches. DNS failover can be slower for some clients even when TTL looks short."
       },
       {
         "dimension": "security",
-        "assessment": "Separate failover roles and writer fencing reduce split-brain and stolen-credential risk. Do not embed promotion keys in images."
+        "note": "Separate failover roles and writer fencing reduce split-brain and stolen-credential risk. Do not embed promotion keys in images."
       },
       {
         "dimension": "resilience",
-        "assessment": "You only get Regional resilience if the data copy and the traffic path both exist. A fast DNS change to an empty Region fails the objective."
+        "note": "You only get Regional resilience if the data copy and the traffic path both exist. A fast DNS change to an empty Region fails the objective."
       },
       {
         "dimension": "operations",
-        "assessment": "Promotion, health checks, and failback need owners. Readiness checks reduce failover into a broken Region."
+        "note": "Promotion, health checks, and failback need owners. Readiness checks reduce failover into a broken Region."
       },
       {
         "dimension": "complexity",
-        "assessment": "Three traffic options are enough complexity. Adding a control plane you have not verified, or a quota you invented, makes it worse."
+        "note": "Three traffic options are enough complexity. Adding a control plane you have not verified, or a quota you invented, makes it worse."
       }
     ],
     "referenceFlow": [
@@ -1573,27 +1573,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "Drills cost environment time and people. An untested design can cost the whole recovery window later."
+        "note": "Drills cost environment time and people. An untested design can cost the whole recovery window later."
       },
       {
         "dimension": "performance",
-        "assessment": "A test that includes the slow business transaction tells the truth. A boot test looks faster than customers will experience."
+        "note": "A test that includes the slow business transaction tells the truth. A boot test looks faster than customers will experience."
       },
       {
         "dimension": "security",
-        "assessment": "Isolate drills and protect data. A realistic test in a weak account creates a new incident."
+        "note": "Isolate drills and protect data. A realistic test in a weak account creates a new incident."
       },
       {
         "dimension": "resilience",
-        "assessment": "You learn whether the target is real. Passing a Multi-AZ test does not increase Regional resilience."
+        "note": "You learn whether the target is real. Passing a Multi-AZ test does not increase Regional resilience."
       },
       {
         "dimension": "operations",
-        "assessment": "Someone must schedule, record, and follow up. A one-time heroic failover does not become a procedure by itself."
+        "note": "Someone must schedule, record, and follow up. A one-time heroic failover does not become a procedure by itself."
       },
       {
         "dimension": "complexity",
-        "assessment": "Assessment plus drill is more work than either alone and avoids confusing a score with a stopwatch."
+        "note": "Assessment plus drill is more work than either alone and avoids confusing a score with a stopwatch."
       }
     ],
     "referenceFlow": [
@@ -1727,27 +1727,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "A second cluster costs control-plane and minimum-capacity money. Keeping it tiny saves money only if scale-up meets the RTO."
+        "note": "A second cluster costs control-plane and minimum-capacity money. Keeping it tiny saves money only if scale-up meets the RTO."
       },
       {
         "dimension": "performance",
-        "assessment": "Zonal spread improves local availability. Cross-Region active/active adds latency if services call each other across Regions."
+        "note": "Zonal spread improves local availability. Cross-Region active/active adds latency if services call each other across Regions."
       },
       {
         "dimension": "security",
-        "assessment": "Secrets, image registries, and cluster roles must exist in the recovery account without copying long-lived keys into images."
+        "note": "Secrets, image registries, and cluster roles must exist in the recovery account without copying long-lived keys into images."
       },
       {
         "dimension": "resilience",
-        "assessment": "The scheduler heals nodes. Regional resilience comes from the second cluster and the data copy together."
+        "note": "The scheduler heals nodes. Regional resilience comes from the second cluster and the data copy together."
       },
       {
         "dimension": "operations",
-        "assessment": "Two clusters mean two upgrade trains. Drift is an operational risk you have to test."
+        "note": "Two clusters mean two upgrade trains. Drift is an operational risk you have to test."
       },
       {
         "dimension": "complexity",
-        "assessment": "Declarative recovery is simpler than disk-level recovery of nodes and harder than pretending one cluster is enough."
+        "note": "Declarative recovery is simpler than disk-level recovery of nodes and harder than pretending one cluster is enough."
       }
     ],
     "referenceFlow": [
@@ -1881,27 +1881,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "Central copies add storage and transfer cost. They replace the larger cost of discovering each account invented its own retention."
+        "note": "Central copies add storage and transfer cost. They replace the larger cost of discovering each account invented its own retention."
       },
       {
         "dimension": "performance",
-        "assessment": "Restore time depends on resource type and storage tier. A cheaper tier that misses the RTO is not a savings."
+        "note": "Restore time depends on resource type and storage tier. A cheaper tier that misses the RTO is not a savings."
       },
       {
         "dimension": "security",
-        "assessment": "Separate administrators and tight key policies reduce the blast radius of an application-account compromise."
+        "note": "Separate administrators and tight key policies reduce the blast radius of an application-account compromise."
       },
       {
         "dimension": "resilience",
-        "assessment": "You gain an independent copy. You do not gain immutability until a lock is added, and you do not gain continuous replication."
+        "note": "You gain an independent copy. You do not gain immutability until a lock is added, and you do not gain continuous replication."
       },
       {
         "dimension": "operations",
-        "assessment": "A delegated backup admin and job monitoring replace per-team heroics. Restore tests still need a calendar."
+        "note": "A delegated backup admin and job monitoring replace per-team heroics. Restore tests still need a calendar."
       },
       {
         "dimension": "complexity",
-        "assessment": "Organizations policies are more structure up front and less drift later than optional account-level plans."
+        "note": "Organizations policies are more structure up front and less drift later than optional account-level plans."
       }
     ],
     "referenceFlow": [
@@ -2034,27 +2034,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "A game day costs engineering time and a controlled risk. An unmeasured RTO is cheaper until the day it is wrong."
+        "note": "A game day costs engineering time and a controlled risk. An unmeasured RTO is cheaper until the day it is wrong."
       },
       {
         "dimension": "performance",
-        "assessment": "You learn the slow segment, including health-check delay and client DNS, not a hopeful number."
+        "note": "You learn the slow segment, including health-check delay and client DNS, not a hopeful number."
       },
       {
         "dimension": "security",
-        "assessment": "Scoped experiment roles and stop conditions limit blast radius. A permanent admin role for experiments does not."
+        "note": "Scoped experiment roles and stop conditions limit blast radius. A permanent admin role for experiments does not."
       },
       {
         "dimension": "resilience",
-        "assessment": "The test does not create resilience. It shows whether the redundancy and failover you built actually meet the target."
+        "note": "The test does not create resilience. It shows whether the redundancy and failover you built actually meet the target."
       },
       {
         "dimension": "operations",
-        "assessment": "Someone must own the clock, the stop condition, and the write-up. Repeating the same injection without a fix is not a program."
+        "note": "Someone must own the clock, the stop condition, and the write-up. Repeating the same injection without a fix is not a program."
       },
       {
         "dimension": "complexity",
-        "assessment": "Injection plus a real transaction is more work than watching a health check, and it is the measurement that matches the RTO."
+        "note": "Injection plus a real transaction is more work than watching a health check, and it is the measurement that matches the RTO."
       }
     ],
     "referenceFlow": [
@@ -2189,27 +2189,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "A second Availability Zone costs more than one large instance and less than a second Region you do not need."
+        "note": "A second Availability Zone costs more than one large instance and less than a second Region you do not need."
       },
       {
         "dimension": "performance",
-        "assessment": "Replacing a failed node is faster than paging a human. A bad health check can drop healthy capacity or keep a wedged process."
+        "note": "Replacing a failed node is faster than paging a human. A bad health check can drop healthy capacity or keep a wedged process."
       },
       {
         "dimension": "security",
-        "assessment": "Immutable replacement reduces long-lived host compromise. Idempotency prevents duplicate business actions during retries."
+        "note": "Immutable replacement reduces long-lived host compromise. Idempotency prevents duplicate business actions during retries."
       },
       {
         "dimension": "resilience",
-        "assessment": "You survive the failures you actually spread across. You do not survive logical corruption by adding instances."
+        "note": "You survive the failures you actually spread across. You do not survive logical corruption by adding instances."
       },
       {
         "dimension": "operations",
-        "assessment": "Auto Scaling and service schedulers replace SSH folklore. Someone still owns the health-check definition."
+        "note": "Auto Scaling and service schedulers replace SSH folklore. Someone still owns the health-check definition."
       },
       {
         "dimension": "complexity",
-        "assessment": "A stateless fleet plus a managed Multi-AZ database is simpler than active/active and sufficient for many zonal targets."
+        "note": "A stateless fleet plus a managed Multi-AZ database is simpler than active/active and sufficient for many zonal targets."
       }
     ],
     "referenceFlow": [
@@ -2342,27 +2342,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "Locked retention stores data for the whole period even if someone wants to delete it early to save money. That is the point."
+        "note": "Locked retention stores data for the whole period even if someone wants to delete it early to save money. That is the point."
       },
       {
         "dimension": "performance",
-        "assessment": "Locks do not speed restore. An untested locked copy can miss the RTO just like any other backup."
+        "note": "Locks do not speed restore. An untested locked copy can miss the RTO just like any other backup."
       },
       {
         "dimension": "security",
-        "assessment": "Compliance mode removes the administrator override. That is the security control and the operational hazard if you set it wrong."
+        "note": "Compliance mode removes the administrator override. That is the security control and the operational hazard if you set it wrong."
       },
       {
         "dimension": "resilience",
-        "assessment": "You can recover a clean point only if retention reaches back before the attack and the copy is actually locked."
+        "note": "You can recover a clean point only if retention reaches back before the attack and the copy is actually locked."
       },
       {
         "dimension": "operations",
-        "assessment": "Separate lock administrators and a restore drill replace hope. The same team should not be able to delete what they operate."
+        "note": "Separate lock administrators and a restore drill replace hope. The same team should not be able to delete what they operate."
       },
       {
         "dimension": "complexity",
-        "assessment": "Three lock types match three stores. Using one slogan for buckets, snapshots, and vaults hides gaps."
+        "note": "Three lock types match three stores. Using one slogan for buckets, snapshots, and vaults hides gaps."
       }
     ],
     "referenceFlow": [
@@ -2497,27 +2497,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "assessment": "Experiments cost time and a controlled risk. They are cheaper than discovering the gap during a real zone event."
+        "note": "Experiments cost time and a controlled risk. They are cheaper than discovering the gap during a real zone event."
       },
       {
         "dimension": "performance",
-        "assessment": "You see user-visible impact, including retries and latency, not only infrastructure status."
+        "note": "You see user-visible impact, including retries and latency, not only infrastructure status."
       },
       {
         "dimension": "security",
-        "assessment": "A narrow role and a stop alarm limit harm. A broad permanent role is an avoidable security finding."
+        "note": "A narrow role and a stop alarm limit harm. A broad permanent role is an avoidable security finding."
       },
       {
         "dimension": "resilience",
-        "assessment": "You learn whether redundancy works. The experiment does not add redundancy by itself."
+        "note": "You learn whether redundancy works. The experiment does not add redundancy by itself."
       },
       {
         "dimension": "operations",
-        "assessment": "Templates make game days repeatable. Someone must own the hypothesis, the abort, and the fix."
+        "note": "Templates make game days repeatable. Someone must own the hypothesis, the abort, and the fix."
       },
       {
         "dimension": "complexity",
-        "assessment": "One fault at a time is simpler to explain than a dramatic combined outage and more useful to engineering."
+        "note": "One fault at a time is simpler to explain than a dramatic combined outage and more useful to engineering."
       }
     ],
     "referenceFlow": [

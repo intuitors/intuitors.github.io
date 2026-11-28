@@ -1,17 +1,20 @@
 import { DOMAINS } from "../content/blueprint";
 import { FLASHCARDS } from "../content/cards";
 import { COMPARISONS, GLOSSARY, PATTERNS, SERVICES } from "../content/handbook";
-import { LESSONS } from "../content/lessons";
-import { QUESTIONS } from "../content/questions";
+import { loadAllLessons } from "../content/loadLessons";
+import { loadQuestionCatalogue } from "../content/loadQuestions";
 import { SCENARIOS } from "../content/scenarios";
+import { VISUALS } from "../visual/catalog";
 import type { SearchDocument } from "./search";
 
-export function searchCorpus(): SearchDocument[] {
+export async function searchCorpus(): Promise<SearchDocument[]> {
+  const [{ questions }, lessons] = await Promise.all([loadQuestionCatalogue(), loadAllLessons()]);
+  const lessonBySkill = new Map(lessons.map((lesson) => [lesson.skillId, lesson]));
   const documents: SearchDocument[] = [];
   for (const domain of DOMAINS) {
     for (const task of domain.tasks) {
       for (const skill of task.skills) {
-        const lesson = LESSONS.find((item) => item.skillId === skill.id);
+        const lesson = lessonBySkill.get(skill.id);
         documents.push({
           id: skill.id,
           kind: "lesson",
@@ -52,7 +55,7 @@ export function searchCorpus(): SearchDocument[] {
       aliases: comparison.services,
     });
   }
-  for (const question of QUESTIONS) {
+  for (const question of questions) {
     documents.push({
       id: question.id,
       kind: "question",
@@ -80,6 +83,16 @@ export function searchCorpus(): SearchDocument[] {
       body: `${entry.definition} ${entry.example}`,
       href: `/glossary/${entry.id}`,
       aliases: entry.aliases,
+    });
+  }
+  for (const visual of VISUALS) {
+    documents.push({
+      id: visual.id,
+      kind: "visual",
+      title: visual.title,
+      body: `${visual.summary} ${visual.practice} ${visual.examFocus} ${visual.skillIds.join(" ")}`,
+      href: visual.href,
+      aliases: ["visual studio", "diagram", ...visual.services.map((service) => service.name)],
     });
   }
   for (const scenario of SCENARIOS) {

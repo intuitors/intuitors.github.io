@@ -45,7 +45,7 @@ export const SEARCH_ALIASES: Record<string, string[]> = {
 
 export interface SearchDocument {
   id: string;
-  kind: "lesson" | "service" | "pattern" | "question" | "flashcard" | "glossary" | "scenario" | "comparison";
+  kind: "lesson" | "service" | "pattern" | "question" | "flashcard" | "glossary" | "scenario" | "comparison" | "visual";
   title: string;
   body: string;
   href: string;

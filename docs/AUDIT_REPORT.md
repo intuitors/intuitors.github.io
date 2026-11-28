@@ -1,8 +1,8 @@
 # Second-stage audit report — AWS SAP-C03
 
-Checked on 28 November 2026. Content version `2026-11-28.2`.
+Checked on 28 November 2026. Content version at the end of the second-stage and follow-up passes was `2026-11-28.4`. The visual studio moved the content version to `2026-11-28.5`. That pass is in [PHASE_3_REPORT.md](PHASE_3_REPORT.md) and is not folded into the scorecard below. Phase 3.1 moved the app to `2026-11-28.6`. That evidence is in [../PHASE_3_1_VERIFICATION_REPORT.md](../PHASE_3_1_VERIFICATION_REPORT.md).
 
-This is the evidence report for the audit against `Grok_Agent_Build_Brief_AWS_SAP-C03.md`. A passing build is not treated as proof that every requirement is met. UI checks ran in happy-dom. They are not a desktop browser and not a phone.
+This is the evidence report for the audit against `Grok_Agent_Build_Brief_AWS_SAP-C03.md`. A passing build is not treated as proof that every requirement is met. Automated UI checks ran in happy-dom. A separate pass used headless Chromium. Those two are not the same thing, and this report says which one produced each result.
 
 How the app is built and where the data lives is in [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md). Scoring and persistence are in [DATA_MODEL.md](DATA_MODEL.md). Official sources are in [SOURCES.md](SOURCES.md).
 
@@ -10,37 +10,37 @@ How the app is built and where the data lives is in [IMPLEMENTATION_REPORT.md](I
 
 The app in this repository is a working local study tool for AWS Certified Solutions Architect – Professional (SAP-C03). It has the five official domains, 115 skills, original lessons, a question bank, flashcards, a scenario lab, and a 75-question mock. The mock scores every question and says the percentage is not an AWS scaled score.
 
-It is not fully verified. Responsive layout, keyboard shortcuts, contrast, and a click-through in a real browser were not done. Comparison tables do not carry every template row. A few settings actions were not clicked. Topics that move quickly stay marked `needs-review`.
+A headless Chromium pass on 28 November 2026 opened the main workflows at 1280×800 and 390×844, including shortcuts, the exam warning, import, and reset. Contrast was not measured. The five domain pages were not re-diffed line by line. Topics that move quickly stay marked `needs-review`. The question bank is still one 1,720.05 kB chunk.
 
 There is no backend, no account, no model API, and no service worker. Learner state is in `localStorage` under `sap-c03-learner-v1`.
 
 ## 2. Audit scorecard
 
-PASS means the behaviour was exercised in Vitest, happy-dom, or a direct check of content the validator enforces. A page or button existing was not enough.
+PASS means the behaviour was exercised. A page or button existing was not enough. “Chromium” below means the headless Chromium run in section 9. “happy-dom” means the Vitest UI file. Do not read one as the other.
 
 | Area | Status | What was actually checked |
 | --- | --- | --- |
-| A. Dashboard | PASS | The dashboard renders in the UI suite. After the audit it shows readiness, domain bars, resume links, recent answers, and a mock recommendation that is a timing rehearsal, not a pass prediction. |
-| B. Learning path | PARTIAL | Week lengths 2, 4, 6, 8, 12, and custom, plus the diagnostic entry, are in the page. The path screen was not opened in the UI suite. Diagnostic recording is covered by the reducer test, not by clicking Start diagnostic. |
-| C. Domain explorer | PASS | All 115 skills are in the blueprint and the validator. The UI suite opened Domains, set Time to “over 30 minutes,” and saw `0 skills`, which matches the blueprint lesson times. Service and difficulty use the same filter control and were not selected on their own. |
-| D. Handbook | PASS | The UI suite opened Amazon EventBridge and marked it learned. Search, scope labels, and learned/revise marks are on the service page. Grouping by category or exam domain is implemented. The domain grouping control was not clicked. Out-of-scope services are labelled and are not taught as current targets. |
-| E. Practice centre | PASS | A two-question quiz with explanations deferred was submitted in happy-dom. Two attempts were stored, including a blank scored incorrect. Multiple-response scoring is unit-tested: credit only when the selected set equals the correct set. |
-| F. Scenario lab | PASS | One scenario was scored with nothing selected, and the attempt was stored. The validator requires all 15 exercise types and at least two decisions per scenario. Those types were not each clicked. |
-| G. Flashcards | PASS | A card was graded Know and `lastGrade` was stored. Spaced-repetition intervals are unit-tested. Creating a custom deck and adding a card to it were not clicked. |
-| H. Mock exams | PASS | A 75-question mock was started, one item was answered, the unanswered acknowledgement was checked, and the result said it is not the official scaled score. The same result was still there after a remount. Domain counts and “all correct choices required” are unit-tested. Per-question time is unit-tested at 30s and 60s for two questions. |
-| I. Progress | PASS | After the deferred quiz, Progress showed “How the answers break down” and a first-attempt line of 0/2 or 1/2. The page also lists the daily trend, confidence, repeated wrong choices, and the revision queue. Those extra blocks were not asserted one by one. |
-| J. Search | PASS | Searching `RTO` returned the glossary entry and other hits. The DMS alias is unit-tested. |
-| K. Settings and sources | PARTIAL | Dark theme was saved and read back. The settings page says the AI tutor is not connected. A version 2 import is rejected in a unit test. The import file picker and the typed `RESET` control were not clicked. |
-| Lessons | PASS | Skill 2.1.1 was opened, the scenario check was answered, and the attempt survived a remount. The validator requires a lesson and at least three assessment items for every official skill. Not all 115 lessons were opened. |
-| Question bank | PASS | `validateContent()` returned no errors and no warnings: 230 bank questions, at least 30 per domain, scenario-heavy and multiple-response quotas, five case studies per domain, at least 20 cross-domain questions, 155 flashcards, 25 scenarios. |
-| Comparisons | PARTIAL | 21 comparisons render, including the boundary and the exam-wording notes. Every table now says prices and quotas are not quoted. Scaling, durability, security, and network are not a separate row on every comparison. |
-| Glossary | PASS | The required terms from the brief are in `src/content/glossary.ts` (82 entries), including RTO, RPO, SLA, SLI, SLO, error budget, delivery semantics, SCP, RCP, and the other listed terms. Each term was not opened in the UI. |
-| Responsive layout and accessibility | NOT VERIFIED | No browser. Keyboard shortcuts, the warning tone, contrast, and the 980px layout were not exercised. The shortcut handler and the layout rules are in the code. |
-| Line-by-line re-check of the five domain pages | NOT VERIFIED | The exam-guide overview and the certification page were fetched again on 28 November 2026. The 115 skill statements were not re-diffed against the five domain pages in this pass. |
+| A. Dashboard | PASS | Chromium at 1280×800 showed the heading, four metric columns, domain bars, and the footer `2026-11-28.4`. happy-dom also opens the dashboard. |
+| B. Learning path | PARTIAL | Chromium opened `/path` at desktop width and again from the phone menu. The heading “Learning path” was visible. The week-length buttons and Start diagnostic were not clicked. Diagnostic recording remains a reducer test. |
+| C. Domain explorer | PASS | Chromium opened Domains and Domain 2 (`/domains/d2`, heading “Security, Compliance, and Governance”). happy-dom set Time to “over 30 minutes” and saw `0 skills`. Service and difficulty were not selected on their own. |
+| D. Handbook | PASS | Chromium opened Amazon EventBridge and marked it learned (`aria-pressed` true). The same mark is in the happy-dom suite. Grouping by category or exam domain was not clicked. Outposts and EKS Anywhere pages were opened and still say Needs review. |
+| E. Practice centre | PASS | Chromium ran Quick practice through Check answer, then a two-question quiz with explanations off. That quiz added two attempts, both incorrect because one item was unanswered. happy-dom covers the same deferred submit. Multiple-response scoring is unit-tested. |
+| F. Scenario lab | PASS | Chromium scored one scenario with nothing selected and stored one attempt (`1 / 6 points`). The validator requires all 15 exercise types. Those types were not each clicked. |
+| G. Flashcards | PASS | Chromium showed the answer, then graded Know. `lastGrade` was `know`. Spaced-repetition intervals are unit-tested. A custom deck was not created. |
+| H. Mock exams | PASS | happy-dom started a 75-question mock, answered one item, submitted with the acknowledgement, and saw the result after remount. Chromium started a mock and did not submit it. In Chromium, Alt+Arrow, Alt+F, and Alt+S behaved as described in section 9. Domain counts and per-question time are unit-tested. |
+| I. Progress | PASS | Chromium opened “How the answers break down” and showed `First attempts: 0/4 (0%)` after the lesson check, the quick item, and the two-question quiz in that same browser profile. The daily trend and confidence blocks were not asserted one by one. |
+| J. Search | PASS | Chromium opened `/search?q=RTO` and found 34 links whose names contain RTO, including a link named RTO. The search corpus script loaded only on that page. The DMS alias is unit-tested. |
+| K. Settings and sources | PASS | happy-dom saved the dark theme. Chromium rejected a version 2 file and invalid JSON, imported a version 1 file (77 daily minutes, dark theme, one note), and erased it only after the field contained `RESET`. The learner version stayed 1. |
+| Lessons | PASS | Chromium opened 2.1.1, graded the check as “Not the best design.”, and marked the lesson complete. It also opened 1.1.4 and 2.2.4. happy-dom remounts the 2.1.1 attempt. Not all 115 lessons were opened. |
+| Question bank | PASS | `validateContent()` returned no errors and no warnings: 230 bank questions, at least 30 per domain, scenario-heavy and multiple-response quotas, five case studies per domain, at least 20 cross-domain questions, 155 flashcards, 25 scenarios. This is an automated content test, not a browser pass. |
+| Comparisons | PASS | A content test requires every row to have one cell per service. Chromium opened messaging, databases, connectivity, purchasing, and infrastructure-as-code. Messaging showed Scaling, Durability, Security boundary, and Networking. Connectivity has no Durability row. Infrastructure-as-code has no Scaling row. The other 16 tables were not opened in the browser. |
+| Glossary | PASS | The required terms are in `src/content/glossary.ts` (82 entries). Chromium’s RTO search reached the glossary entry. Each term was not opened. |
+| Responsive layout and accessibility | PARTIAL | Chromium checked 1280×800 and 390×844. The menu button is hidden at desktop width and the drawer opens and closes at 390px. The messaging table scrolls inside the page. Keyboard shortcuts and the timer announcement were exercised. Contrast, a screen reader, and the warning tone were not. |
+| Line-by-line re-check of the five domain pages | NOT VERIFIED | The exam-guide overview and the certification page were fetched on 28 November 2026. The 115 skill statements were not re-diffed against the five domain pages. |
 
-**12 PASS, 3 PARTIAL, 0 FAIL, 2 NOT VERIFIED.**
+**14 PASS, 2 PARTIAL, 0 FAIL, 1 NOT VERIFIED.**
 
-The 12 PASS rows are Dashboard, Domain explorer, Handbook, Practice, Scenario lab, Flashcards, Mock exams, Progress, Search, Lessons, Question bank, and Glossary.
+The partial rows are the learning path, because the week buttons and Start diagnostic were not clicked, and responsive layout, because contrast, a screen reader, and the warning tone were not checked. The unverified row is the line-by-line domain re-diff.
 
 ## 3. Defects found and fixed
 
@@ -88,22 +88,23 @@ These bank items listed a task id inside `skillIds`:
 
 ## 4. Remaining gaps
 
-- The learning-path screen was not opened in the UI suite. Week buttons and the diagnostic link are in the code. Diagnostic persistence was tested in the reducer, not by clicking Start diagnostic.
-- Settings theme and the “AI tutor is unavailable” notice were tested. The import file picker and the typed `RESET` control were not clicked.
-- Comparisons explain the choice. They do not each have separate rows for scaling, durability, security, and network.
+- The learning-path week buttons and Start diagnostic were not clicked. Diagnostic persistence was tested in the reducer.
+- Contrast, a screen reader, and the exam warning tone were not checked. Sound stayed off during the Chromium pass, so no tone is claimed. Haptics were left off.
+- Chromium did not submit the 75-question mock. happy-dom did.
+- Sixteen of the 21 comparison tables were not opened in the browser. Column counts for all 21 are an automated test.
 - “Choose this option only if the stem no longer has the requirement it misses” is a standard sentence plus that option’s own note. It is not a bespoke alternative design written for all 230 items.
-- All 15 scenario exercise types are in the catalogue. They were not each clicked. The lab test scores one scenario with nothing selected.
-- Lightsail, Braket, GameLift, IoT, and WorkSpaces are out of scope or removed since SAP-C02. They are not given a fake domain. The handbook groups them as “Not a SAP-C03 study target.”
+- All 15 scenario exercise types are in the catalogue. They were not each clicked.
+- Lightsail, Braket, GameLift, IoT, and WorkSpaces are out of scope or removed since SAP-C02. They are not given a fake domain.
 - No offline mode and no AI tutor. Neither is faked.
-- The production JavaScript file is one chunk: `dist/assets/index-CxaAd5im.js`, 2,643.15 kB (gzip 716.32 kB). Vite warns that it is over 500 kB.
-- Dev-dependency audit findings from the same day were left in place. `npm audit fix --force` was not run. `package.json` and the lockfile were not changed during the audit, so that audit was not run again.
+- `dist/assets/questions-BXM4yCaG.js` is 1,720.05 kB (gzip 448.39 kB). Vite still warns. The dashboard does not load it. See section 9.
 - There is no lint script.
+- The five SAP-C03 domain pages were not re-diffed line by line against the blueprint.
 
 Fast-moving topics stay `needs-review`: durable Lambda, Bedrock AgentCore and related features, KMS ML-DSA / ML-KEM, resource control policy coverage, Database Savings Plans eligibility, AWS Transform versus the rehost path, CodeCommit for new customers, Application Recovery Controller details, and Data Transfer Terminal eligibility and pricing. The app does not invent quotas, prices, or API parameters.
 
 ## 5. Test results
 
-Commands run on 28 November 2026 after the fixes:
+Commands run on 28 November 2026 after the second-stage fixes, and before the follow-up in section 9:
 
 | Command | Result |
 | --- | --- |
@@ -128,9 +129,9 @@ UI tests in happy-dom:
 - 75-question mock, one answer, submit with the unanswered acknowledgement, result is not the official scaled score, result still listed after remount
 - Two-question quiz with explanations deferred, one answer, submit, two stored attempts including an incorrect blank, Progress first-attempt line, domain explorer “over 30 minutes” shows 0 skills
 
-Keyboard shortcuts, sound, vibration, and the two responsive layouts were not exercised.
+The follow-up commands are in section 9. They replace this paragraph’s “not exercised” claim for shortcuts, the timer warning, import, reset, and the two widths. The warning tone and vibration were still not exercised.
 
-`npm audit --omit=dev` earlier the same day reported 0 production findings. The full `npm audit` reported 4 issues in devDependencies only (Vitest, happy-dom, tinypool). Those were not “fixed” with `npm audit fix --force`.
+`npm audit` after the dev-dependency upgrade reported 0 findings. `npm audit fix --force` was not run.
 
 ## 6. SAP-C03 verification
 
@@ -179,6 +180,86 @@ Progress stays in this browser under `sap-c03-learner-v1`. Settings can export J
 
 ## 8. Highest-priority remaining work
 
-1. Click through a lesson, a mock, and the handbook in a real browser at desktop and phone width, including Alt+Arrow shortcuts and the timer warning.
-2. Re-read the `needs-review` topics against current AWS docs before relying on them.
-3. Add the missing comparison dimensions only where they decide the choice, still without quoting prices or quotas.
+1. Re-diff the 115 skill statements against the five current domain pages. That pass was not done.
+2. Re-read Outposts failure modes, and reconcile the EKS Anywhere infrastructure lists, before teaching either as a failure design.
+3. Split or trim `questions-BXM4yCaG.js` (1,720.05 kB) if the practice and lesson routes need a smaller download. The dashboard already avoids it.
+4. Measure contrast, run a screen reader, and listen for the warning tone with sound enabled. None of those were done.
+5. Click the learning-path week controls and Start diagnostic. The page was opened. Those controls were not.
+
+## 9. Follow-up verification on 28 November 2026
+
+Content version at the end of this pass: `2026-11-28.4`. Learner storage is still `sap-c03-learner-v1`, schema version 1. No new required field was added.
+
+### Real browser
+
+Tool: Playwright 1.65.1 driving Chromium 159.0.8154.6, headless. This was not Safari, and it was not a person clicking. The app was the production build from `npx vite preview --port 4173 --strictPort --host 127.0.0.1`. The script reported 49 checks passed, 0 failed, and 0 page errors.
+
+Desktop viewport 1280×800:
+
+- Menu button computed `display: none`. Sidebar at x=0, width 248. Shell columns `248px 1032px`. Metric grid had four tracks. Document scroll width equalled the viewport.
+- Dashboard, learning path, Domain 2, lesson 2.1.1 check, lesson 1.1.4 text, quick practice, deferred quiz, flashcard, RTO search, one scenario score, EventBridge “Mark learned”, and five comparison tables.
+
+Phone viewport 390×844, touch enabled:
+
+- Menu button was visible. Its computed `display` was `flex`, which is the used value of `inline-flex` on a flex item. Closed drawer: x=-315, width 300, so it sat off the viewport. After Menu, the drawer’s left edge was within 1px of 0. Choosing Learning path moved it off the viewport again (right edge at about 0 while the 160ms transition was still finishing). The messaging table scrolled inside `.table-wrap` and the page itself did not grow wider than 390px. Lesson 2.2.4 showed ML-DSA / ML-KEM text.
+- Outposts and EKS Anywhere service pages showed the new limitation sentences and still say Needs review.
+
+Keyboard, on the open mock, with the default shortcut preference:
+
+- Alt+S opened “Submit the mock exam?”. Alt+ArrowRight did not leave question 1 while that dialog was open.
+- After Return, Alt+ArrowRight showed question 2 and Alt+ArrowLeft returned to question 1.
+- Alt+F changed the status line to “1 flagged” and the button to “Unmark review”.
+
+Timer: the script rewrote `exam.startedAt` in `localStorage` so about 185 seconds remained, then reloaded. That is not a natural 180-minute wait. The timer had class `timer warn` and read `3:05`. The `aria-live="polite"` node then read “3 minutes remaining”. Sound was left off. No tone is claimed. The mock was not submitted in this browser.
+
+Settings, in a fresh profile with `colorScheme: light`:
+
+- `{ "version": 2 }` showed “This file is not a version 1 SAP-C03 learner export.”
+- A truncated `{` showed “The file is not valid JSON.”
+- A version 1 file set daily minutes to 77, theme to dark, and a note “Browser import marker”. Replace progress applied it.
+- The erase button stayed disabled for `reset` and enabled for `RESET`. After the click, daily minutes were 45, theme was system, `dataset.theme` was `light`, notes were empty, and `version` was still 1.
+
+First load of `/` requested these scripts and no others: `index-DnZsVCKS.js`, `framework-DnyLTAJB.js`, `format-R8OmqOIh.js`, `DashboardPage-CMn9QKk3.js`, `readiness-CwxySSlv.js`, `catalog-CBbW6GXO.js`. It did not request `questions-BXM4yCaG.js`, `scenarios-B9WUHzDp.js`, `cards-Bu4zEZ7a.js`, or the Learn, Assess, Reference, Study, or search-corpus chunks. Those appeared only after the matching route. Gzip sizes below are from the Vite build log, not from the browser’s transfer log.
+
+### Automated tools
+
+These are not the Chromium pass.
+
+| Command | Result |
+| --- | --- |
+| `npm test` (Vitest 4.1.12) | 3 files, 26 tests, all passed. 17 core, 3 content, 6 happy-dom. |
+| `npx tsc --noEmit` | Passed |
+| `npx vite build` (Vite 6.4.6) | Passed. Entry `index-DnZsVCKS.js` 23.95 kB (gzip 7.54 kB). Framework `framework-DnyLTAJB.js` 263.04 kB (gzip 83.54 kB). Questions `questions-BXM4yCaG.js` 1,720.05 kB (gzip 448.39 kB). CSS `index-B1487ZS9.css` 8.09 kB (gzip 2.67 kB). Vite warns on the questions chunk only. |
+| `npm audit` | 0 vulnerabilities |
+| Lint | No script. Not run |
+
+The two content tests added in this pass check that every comparison row has one value per service, and that `SCENARIO_MINUTES` matches the scenario catalogue. happy-dom still covers the dashboard, EventBridge, dark theme, lesson 2.1.1, practice, flashcards, RTO search, the deferred quiz, progress, one scenario, and a submitted 75-question mock.
+
+### Dependency upgrade
+
+Branch `chore/dev-dependency-upgrades`, commit `220290c`. Not pushed. `npm install vitest@4.1.12 happy-dom@21.0.4 --save-dev` with no `--force`. Vite stayed 6.4.6. Installed: vitest 4.1.12, @vitest/mocker 4.1.12, happy-dom 21.0.4. tinypool is no longer in the tree. Before the install, `npm audit` reported 4 issues (happy-dom and vitest critical, tinypool critical, @vitest/mocker moderate). After it, `npm audit` reported 0. The 26 tests passed on Vitest 4.
+
+`main` was fast-forwarded locally to `220290c` after the tests passed. Nothing was pushed. The menu-button fix, the comparison and needs-review edits, and these report updates are uncommitted on `chore/dev-dependency-upgrades`.
+
+### Comparisons and needs-review
+
+Decision rows were added only where the dimension changes the choice. Prices and numeric quotas were not added. Connectivity omits durability. Infrastructure-as-code omits scaling. Purchasing’s capacity row still says to confirm the current purchasing page, and it does not quote a discount.
+
+The needs-review flag was kept on every topic below. Text was updated where the 28 November 2026 pages supported a sentence:
+
+- Durable Lambda: executions up to one year, creation-time enablement, synchronous invoke up to 30 minutes, retention 1–90 days with default 14. No retry count or price.
+- AgentCore: the module list on the what-is page, including Policy, which does not replace human approval. The list can move.
+- AgentCore Identity: workload identity, inbound auth, credential vault, and on-behalf-of token exchange. Not the IAM execution role and not Identity Center.
+- KMS: ML-DSA and ML-KEM key specs in the post-quantum key page. Hybrid post-quantum TLS is a separate client setting. CloudHSM is not the automatic answer.
+- Resource control policies: they do not grant, and they do not affect the management account. The service list includes S3, DynamoDB, KMS, SQS, and SNS and is longer than that sample.
+- Database Savings Plans: the 28 November 2026 plan-types page names the covered services and says “up to 35%”. The lesson says not to quote that as a bill. Interaction with an existing RDS Reserved Instance was not confirmed.
+- AWS Transform MGN: the FAQ describes the rename and an unchanged replication engine. The OS list stays needs-review.
+- CodeCommit: the English history says new-customer access returned on 25 November 2025. The welcome page had no banner. Other AWS pages still describe the July 2024 closure.
+- Bedrock Evaluations: programmatic jobs can use a built-in dataset; human-worker jobs need a custom dataset and a work team. Distinct from AgentCore Evaluations.
+- Application Recovery Controller: zonal shift, zonal autoshift, routing control, Region switch, and readiness check. The readiness-check chapter says that feature is no longer open to new customers.
+- Data Transfer Terminal: reservation-based, bring your own devices, Enterprise Support customers at this time. No location, price, or speed was copied.
+- Verified Permissions: Cedar, not a replacement for IAM. Cedar version details were not copied.
+- Outposts what-is page, read 28 November 2026: managed capacity in a Region, subnets in the same VPC, no connection to another Outpost or Local Zone in that VPC. Failure-mode pages were not re-read. The Region service tables were not copied.
+- EKS Anywhere: the deployment-options page and the FAQ describe a customer-managed cluster. Provider lists differ across those pages, so none was frozen and no price was copied.
+
+A menu button was visible at desktop width because `button.btn { display: inline-flex }` beat `.menu-btn { display: none }`. The rule is now `button.menu-btn`, hidden by default and `inline-flex` only under 980px. Chromium confirmed the desktop button is hidden and the phone button is shown.

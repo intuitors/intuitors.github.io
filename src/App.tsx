@@ -29,6 +29,8 @@ const ProgressPage = lazy(() => import("./pages/StudyPages").then((module) => ({
 const NotesPage = lazy(() => import("./pages/StudyPages").then((module) => ({ default: module.NotesPage })));
 const BookmarksPage = lazy(() => import("./pages/StudyPages").then((module) => ({ default: module.BookmarksPage })));
 const SettingsPage = lazy(() => import("./pages/StudyPages").then((module) => ({ default: module.SettingsPage })));
+const StudioIndexPage = lazy(() => import("./visual/StudioPage").then((module) => ({ default: module.StudioIndexPage })));
+const VisualRoute = lazy(() => import("./visual/StudioPage").then((module) => ({ default: module.VisualRoute })));
 
 export function App() {
   return (
@@ -62,6 +64,8 @@ export function App() {
             <Route path="bookmarks" element={<BookmarksPage />} />
             <Route path="sources" element={<SourcesPage />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="studio" element={<StudioIndexPage />} />
+            <Route path="studio/:visualId" element={<VisualRoute />} />
             <Route
               path="*"
               element={

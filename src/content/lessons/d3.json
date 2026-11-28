@@ -42,27 +42,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "Commit the baseline you will actually run. On-Demand and Spot cover the rest. Over-commitment is paid waste."
+        "note": "Commit the baseline you will actually run. On-Demand and Spot cover the rest. Over-commitment is paid waste."
       },
       {
         "dimension": "performance",
-        "detail": "A purchase option does not make an undersized instance faster. Reservations protect the ability to launch, not the speed of the guest."
+        "note": "A purchase option does not make an undersized instance faster. Reservations protect the ability to launch, not the speed of the guest."
       },
       {
         "dimension": "security",
-        "detail": "Billing instruments do not change identity or network controls. Spot interruption must not leave the only copy of a secret or a record on local disk."
+        "note": "Billing instruments do not change identity or network controls. Spot interruption must not leave the only copy of a secret or a record on local disk."
       },
       {
         "dimension": "resilience",
-        "detail": "A zonal reservation helps one Availability Zone. Spot lowers resilience unless replacement workers and checkpoints already exist."
+        "note": "A zonal reservation helps one Availability Zone. Spot lowers resilience unless replacement workers and checkpoints already exist."
       },
       {
         "dimension": "operations",
-        "detail": "Review coverage and utilization after migrations. An unattended plan becomes an unused commitment."
+        "note": "Review coverage and utilization after migrations. An unattended plan becomes an unused commitment."
       },
       {
         "dimension": "complexity",
-        "detail": "Mixing On-Demand, a Savings Plan, a reservation, and Spot is justified only when the workload classes truly differ."
+        "note": "Mixing On-Demand, a Savings Plan, a reservation, and Spot is justified only when the workload classes truly differ."
       }
     ],
     "referenceFlow": [
@@ -205,27 +205,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "Express wins on many short idempotent runs. Standard wins when a few long or non-idempotent transitions would be unsafe on Express. Graviton helps only after compatibility is real."
+        "note": "Express wins on many short idempotent runs. Standard wins when a few long or non-idempotent transitions would be unsafe on Express. Graviton helps only after compatibility is real."
       },
       {
         "dimension": "performance",
-        "detail": "Graviton can improve price and performance or it can regress a workload. Measure. Lambda memory raises CPU until the function is no longer CPU-bound."
+        "note": "Graviton can improve price and performance or it can regress a workload. Measure. Lambda memory raises CPU until the function is no longer CPU-bound."
       },
       {
         "dimension": "security",
-        "detail": "Workflow type does not replace least privilege on the execution role. A second Express run must not repeat a privileged side effect."
+        "note": "Workflow type does not replace least privilege on the execution role. A second Express run must not repeat a privileged side effect."
       },
       {
         "dimension": "resilience",
-        "detail": "Standard keeps execution state and supports long retries. Express relies on idempotent targets because a run can repeat or, if synchronous, stop at most once."
+        "note": "Standard keeps execution state and supports long retries. Express relies on idempotent targets because a run can repeat or, if synchronous, stop at most once."
       },
       {
         "dimension": "operations",
-        "detail": "Standard history is visible through the API. Express history depends on logging you enable and then pay to store."
+        "note": "Standard history is visible through the API. Express history depends on logging you enable and then pay to store."
       },
       {
         "dimension": "complexity",
-        "detail": "Two workflow types plus a Lambda memory curve is worth it when volume and semantics differ. One Standard workflow is enough for a handful of business processes."
+        "note": "Two workflow types plus a Lambda memory curve is worth it when volume and semantics differ. One Standard workflow is enough for a handful of business processes."
       }
     ],
     "referenceFlow": [
@@ -363,27 +363,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "The saving is idle capacity you remove and Spot you use only where interruption is already handled."
+        "note": "The saving is idle capacity you remove and Spot you use only where interruption is already handled."
       },
       {
         "dimension": "performance",
-        "detail": "A downsize that misses memory or credits shows up as latency, not as a green CPU average."
+        "note": "A downsize that misses memory or credits shows up as latency, not as a green CPU average."
       },
       {
         "dimension": "security",
-        "detail": "Rightsizing does not change IAM. A scale-in must not terminate the only instance that holds a local forensic copy you still need."
+        "note": "Rightsizing does not change IAM. A scale-in must not terminate the only instance that holds a local forensic copy you still need."
       },
       {
         "dimension": "resilience",
-        "detail": "Scheduled scale-in and Spot both reduce spare capacity. Keep the minimum that meets the availability target on on-demand capacity."
+        "note": "Scheduled scale-in and Spot both reduce spare capacity. Keep the minimum that meets the availability target on on-demand capacity."
       },
       {
         "dimension": "operations",
-        "detail": "Someone must own the schedule, the target, and the Optimizer exception list. A stale schedule is a recurring incident."
+        "note": "Someone must own the schedule, the target, and the Optimizer exception list. A stale schedule is a recurring incident."
       },
       {
         "dimension": "complexity",
-        "detail": "Two scaling policies are justified when the clock and the intra-day noise are both real. One policy is enough when only one of those is real."
+        "note": "Two scaling policies are justified when the clock and the intra-day noise are both real. One policy is enough when only one of those is real."
       }
     ],
     "referenceFlow": [
@@ -522,27 +522,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "Batch, Flex, caching, and right-sized reservations cut spend only when latency and quality still pass. A failed job that you rerun wipes the saving."
+        "note": "Batch, Flex, caching, and right-sized reservations cut spend only when latency and quality still pass. A failed job that you rerun wipes the saving."
       },
       {
         "dimension": "performance",
-        "detail": "Priority and Reserved buy throughput headroom. Flex and batch do not promise interactive latency."
+        "note": "Priority and Reserved buy throughput headroom. Flex and batch do not promise interactive latency."
       },
       {
         "dimension": "security",
-        "detail": "Caches and batch files hold prompts and outputs. Encrypt them, limit retention, and do not put a shared cache across tenants without isolation."
+        "note": "Caches and batch files hold prompts and outputs. Encrypt them, limit retention, and do not put a shared cache across tenants without isolation."
       },
       {
         "dimension": "resilience",
-        "detail": "Reserved capacity targets steadier throughput. Batch waits for capacity. Design a retry that does not double-submit a paid side effect."
+        "note": "Reserved capacity targets steadier throughput. Batch waits for capacity. Design a retry that does not double-submit a paid side effect."
       },
       {
         "dimension": "operations",
-        "detail": "Watch token counts, throttles, and endpoint idle time. A dashboard of GPU utilization matters only if someone can scale the endpoint down."
+        "note": "Watch token counts, throttles, and endpoint idle time. A dashboard of GPU utilization matters only if someone can scale the endpoint down."
       },
       {
         "dimension": "complexity",
-        "detail": "Two paths, interactive and batch, are worth it when the latency classes differ. One Standard tier is enough for a single low-volume assistant."
+        "note": "Two paths, interactive and batch, are worth it when the latency classes differ. One Standard tier is enough for a single low-volume assistant."
       }
     ],
     "referenceFlow": [
@@ -678,27 +678,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "A real cache hit avoids origin egress. Shield, price classes, and invalidations each have a charge that must remove more cost than they add."
+        "note": "A real cache hit avoids origin egress. Shield, price classes, and invalidations each have a charge that must remove more cost than they add."
       },
       {
         "dimension": "performance",
-        "detail": "Hits at the edge are faster for shared objects. A unique cache key makes every viewer wait on the origin anyway."
+        "note": "Hits at the edge are faster for shared objects. A unique cache key makes every viewer wait on the origin anyway."
       },
       {
         "dimension": "security",
-        "detail": "Use origin access control for S3. Do not cache authenticated payloads in a shared key, and do not open the bucket to the world to save a behavior."
+        "note": "Use origin access control for S3. Do not cache authenticated payloads in a shared key, and do not open the bucket to the world to save a behavior."
       },
       {
         "dimension": "resilience",
-        "detail": "An origin group helps when the secondary is warm. A price class that drops a nearby edge can hurt viewers during a regional edge issue."
+        "note": "An origin group helps when the secondary is warm. A price class that drops a nearby edge can hurt viewers during a regional edge issue."
       },
       {
         "dimension": "operations",
-        "detail": "Watch cache-hit ratio and origin request count by behavior. A falling hit ratio usually means the cache key grew."
+        "note": "Watch cache-hit ratio and origin request count by behavior. A falling hit ratio usually means the cache key grew."
       },
       {
         "dimension": "complexity",
-        "detail": "Separate static and dynamic behaviors are worth more than one behavior that forwards everything. Shield is an extra moving part."
+        "note": "Separate static and dynamic behaviors are worth more than one behavior that forwards everything. Shield is an extra moving part."
       }
     ],
     "referenceFlow": [
@@ -837,27 +837,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "Removing NAT processing for S3 and DynamoDB is the first saving. Extra interface endpoints and extra NAT Gateways must earn their hourly charges in avoided cross-AZ or processing fees."
+        "note": "Removing NAT processing for S3 and DynamoDB is the first saving. Extra interface endpoints and extra NAT Gateways must earn their hourly charges in avoided cross-AZ or processing fees."
       },
       {
         "dimension": "performance",
-        "detail": "Endpoints keep AWS API traffic on the Amazon network and avoid a NAT bottleneck. They do not accelerate traffic to an arbitrary website."
+        "note": "Endpoints keep AWS API traffic on the Amazon network and avoid a NAT bottleneck. They do not accelerate traffic to an arbitrary website."
       },
       {
         "dimension": "security",
-        "detail": "Gateway and interface endpoints support a private data perimeter and endpoint policies. A public IP plus a security group is a weaker substitute."
+        "note": "Gateway and interface endpoints support a private data perimeter and endpoint policies. A public IP plus a security group is a weaker substitute."
       },
       {
         "dimension": "resilience",
-        "detail": "A NAT and interface endpoint in each Availability Zone you rely on avoids a single-AZ egress failure. A gateway endpoint is a route, not a zonal appliance you patch."
+        "note": "A NAT and interface endpoint in each Availability Zone you rely on avoids a single-AZ egress failure. A gateway endpoint is a route, not a zonal appliance you patch."
       },
       {
         "dimension": "operations",
-        "detail": "Watch NAT bytes and cross-AZ bytes in Cost Explorer. A sudden NAT increase often means a new workload missed the endpoint."
+        "note": "Watch NAT bytes and cross-AZ bytes in Cost Explorer. A sudden NAT increase often means a new workload missed the endpoint."
       },
       {
         "dimension": "complexity",
-        "detail": "A handful of endpoints plus zonal NAT is simpler than a full firewall mesh, and more complex than one NAT. Choose from the byte mix, not from a diagram habit."
+        "note": "A handful of endpoints plus zonal NAT is simpler than a full firewall mesh, and more complex than one NAT. Choose from the byte mix, not from a diagram habit."
       }
     ],
     "referenceFlow": [
@@ -1000,27 +1000,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "Continuous replication buys latency with transfer plus a full extra copy and, for DynamoDB, extra writes. Backups buy retention with a cadence you control."
+        "note": "Continuous replication buys latency with transfer plus a full extra copy and, for DynamoDB, extra writes. Backups buy retention with a cadence you control."
       },
       {
         "dimension": "performance",
-        "detail": "Global tables and CRR of hot objects cut cross-Region read latency for the data you included. Cold data does not get faster in a Region that never reads it."
+        "note": "Global tables and CRR of hot objects cut cross-Region read latency for the data you included. Cold data does not get faster in a Region that never reads it."
       },
       {
         "dimension": "security",
-        "detail": "Replicas need the same encryption, bucket policies, and key access. A second Region is another place to leak, not an automatic control."
+        "note": "Replicas need the same encryption, bucket policies, and key access. A second Region is another place to leak, not an automatic control."
       },
       {
         "dimension": "resilience",
-        "detail": "CRR and global tables support Regional loss of the replicated subset. They also replicate bad writes. Keep a backup whose retention is independent of the live replica."
+        "note": "CRR and global tables support Regional loss of the replicated subset. They also replicate bad writes. Keep a backup whose retention is independent of the live replica."
       },
       {
         "dimension": "operations",
-        "detail": "Monitor replication latency and the destination bill. A filter that is too wide shows up as transfer, not as an alarm on the application."
+        "note": "Monitor replication latency and the destination bill. A filter that is too wide shows up as transfer, not as an alarm on the application."
       },
       {
         "dimension": "complexity",
-        "detail": "Two replication modes for two data classes is simpler than one maximum setting that finance will eventually turn off in a crisis."
+        "note": "Two replication modes for two data classes is simpler than one maximum setting that finance will eventually turn off in a crisis."
       }
     ],
     "referenceFlow": [
@@ -1158,27 +1158,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "Transit Gateway charges for attachments and processing of broad traffic. PrivateLink charges for endpoint hours and the bytes of one service. Peering avoids that processing and does not scale operationally."
+        "note": "Transit Gateway charges for attachments and processing of broad traffic. PrivateLink charges for endpoint hours and the bytes of one service. Peering avoids that processing and does not scale operationally."
       },
       {
         "dimension": "performance",
-        "detail": "Extra hops through a hub or a firewall add latency. A local endpoint or a direct peer is the shorter path when the traffic matrix allows it."
+        "note": "Extra hops through a hub or a firewall add latency. A local endpoint or a direct peer is the shorter path when the traffic matrix allows it."
       },
       {
         "dimension": "security",
-        "detail": "PrivateLink does not expose the consumer network. A Transit Gateway without segmented route tables exposes far more than the one service you meant to share."
+        "note": "PrivateLink does not expose the consumer network. A Transit Gateway without segmented route tables exposes far more than the one service you meant to share."
       },
       {
         "dimension": "resilience",
-        "detail": "Multi-AZ attachments and endpoints avoid a single appliance. A peering mesh fails in smaller pieces and is harder to reason about during an incident."
+        "note": "Multi-AZ attachments and endpoints avoid a single appliance. A peering mesh fails in smaller pieces and is harder to reason about during an incident."
       },
       {
         "dimension": "operations",
-        "detail": "One hub with many route tables is operable. A mesh of peering connections is not, once the VPC count grows. Endpoint services need a provider load balancer to run."
+        "note": "One hub with many route tables is operable. A mesh of peering connections is not, once the VPC count grows. Endpoint services need a provider load balancer to run."
       },
       {
         "dimension": "complexity",
-        "detail": "Two patterns side by side, a hub for east-west and PrivateLink for shared APIs, are simpler than forcing one product to do both jobs badly."
+        "note": "Two patterns side by side, a hub for east-west and PrivateLink for shared APIs, are simpler than forcing one product to do both jobs badly."
       }
     ],
     "referenceFlow": [
@@ -1317,27 +1317,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "A global profile can change the token rate. Verify it. The larger levers are fewer tokens, caching, batch, and not running idle endpoints in extra Regions."
+        "note": "A global profile can change the token rate. Verify it. The larger levers are fewer tokens, caching, batch, and not running idle endpoints in extra Regions."
       },
       {
         "dimension": "performance",
-        "detail": "Cross-Region routing can relieve throttling and can add latency. It is not a faster path for a giant prompt you could have shortened."
+        "note": "Cross-Region routing can relieve throttling and can add latency. It is not a faster path for a giant prompt you could have shortened."
       },
       {
         "dimension": "security",
-        "detail": "Destinations must match residency. SCP exceptions for global routing widen the data perimeter. Treat that as a security approval."
+        "note": "Destinations must match residency. SCP exceptions for global routing widen the data perimeter. Treat that as a security approval."
       },
       {
         "dimension": "resilience",
-        "detail": "A geographic profile spreads capacity inside the geography. It is not a tested application failover. Add retries and an approved fallback model if the availability target requires them."
+        "note": "A geographic profile spreads capacity inside the geography. It is not a tested application failover. Add retries and an approved fallback model if the availability target requires them."
       },
       {
         "dimension": "operations",
-        "detail": "Log the source Region and the profile ID. A surprise destination shows up as a compliance issue, not as a useful cost anomaly."
+        "note": "Log the source Region and the profile ID. A surprise destination shows up as a compliance issue, not as a useful cost anomaly."
       },
       {
         "dimension": "complexity",
-        "detail": "One approved profile is enough. A matrix of Regional endpoints plus a global profile plus a private copy is how token cost and review cost both rise."
+        "note": "One approved profile is enough. A matrix of Regional endpoints plus a global profile plus a private copy is how token cost and review cost both rise."
       }
     ],
     "referenceFlow": [
@@ -1474,27 +1474,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "Tags do not reduce the AWS bill by themselves. They stop shared spend from being unowned, which is what makes later reductions assignable."
+        "note": "Tags do not reduce the AWS bill by themselves. They stop shared spend from being unowned, which is what makes later reductions assignable."
       },
       {
         "dimension": "performance",
-        "detail": "Tagging has no meaningful data-plane performance cost. A huge number of irrelevant tags does add noise to automation."
+        "note": "Tagging has no meaningful data-plane performance cost. A huge number of irrelevant tags does add noise to automation."
       },
       {
         "dimension": "security",
-        "detail": "Tags are visible to people who can read billing and, often, the resource. Do not store secrets or sensitive classifications that billing viewers should not see."
+        "note": "Tags are visible to people who can read billing and, often, the resource. Do not store secrets or sensitive classifications that billing viewers should not see."
       },
       {
         "dimension": "resilience",
-        "detail": "A missing tag does not fail over anything. It does make a cost incident harder to route to the owning team."
+        "note": "A missing tag does not fail over anything. It does make a cost incident harder to route to the owning team."
       },
       {
         "dimension": "operations",
-        "detail": "Someone must own the dictionary and the activation list. Unactivated keys feel like a technical success and produce an empty report."
+        "note": "Someone must own the dictionary and the activation list. Unactivated keys feel like a technical success and produce an empty report."
       },
       {
         "dimension": "complexity",
-        "detail": "Five stable keys are enough. A twenty-key taxonomy will be bypassed. Put extra dimensions in cost categories if finance needs them later."
+        "note": "Five stable keys are enough. A twenty-key taxonomy will be bypassed. Put extra dimensions in cost categories if finance needs them later."
       }
     ],
     "referenceFlow": [
@@ -1631,27 +1631,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "Explorer is included in the analysis workflow. CUR storage and Athena scans grow with hourly grain and resource IDs. Keep the grain you will query."
+        "note": "Explorer is included in the analysis workflow. CUR storage and Athena scans grow with hourly grain and resource IDs. Keep the grain you will query."
       },
       {
         "dimension": "performance",
-        "detail": "Neither tool changes application performance. An Athena query over an unbounded hourly history is the slow and costly report."
+        "note": "Neither tool changes application performance. An Athena query over an unbounded hourly history is the slow and costly report."
       },
       {
         "dimension": "security",
-        "detail": "Resource IDs and tags in a CUR bucket are sensitive. Encrypt the bucket, limit principals, and do not publish it beside a public data lake."
+        "note": "Resource IDs and tags in a CUR bucket are sensitive. Encrypt the bucket, limit principals, and do not publish it beside a public data lake."
       },
       {
         "dimension": "resilience",
-        "detail": "A report in S3 survives a console outage and can be copied to a second account. A screenshot does not."
+        "note": "A report in S3 survives a console outage and can be copied to a second account. A screenshot does not."
       },
       {
         "dimension": "operations",
-        "detail": "Partition the report and document whether numbers are amortized or unblended. Mixed views create false variances."
+        "note": "Partition the report and document whether numbers are amortized or unblended. Mixed views create false variances."
       },
       {
         "dimension": "complexity",
-        "detail": "Explorer plus one daily CUR is the usual pair. Add hourly only for a stated investigative need."
+        "note": "Explorer plus one daily CUR is the usual pair. Add hourly only for a stated investigative need."
       }
     ],
     "referenceFlow": [
@@ -1793,27 +1793,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "Enforcement does not lower a rate. It makes the bill attributable. Config rules have their own evaluation charges. Compare current pricing before you evaluate every resource type every hour."
+        "note": "Enforcement does not lower a rate. It makes the bill attributable. Config rules have their own evaluation charges. Compare current pricing before you evaluate every resource type every hour."
       },
       {
         "dimension": "performance",
-        "detail": "These controls sit on the management plane. They do not change packet performance. A broken SCP changes availability if deploys and scale-outs fail."
+        "note": "These controls sit on the management plane. They do not change packet performance. A broken SCP changes availability if deploys and scale-outs fail."
       },
       {
         "dimension": "security",
-        "detail": "SCPs are a security and governance tool. A tag SCP that is too wide is an availability incident. Keep the condition on create actions and keep a break-glass role."
+        "note": "SCPs are a security and governance tool. A tag SCP that is too wide is an availability incident. Keep the condition on create actions and keep a break-glass role."
       },
       {
         "dimension": "resilience",
-        "detail": "Detective Config rules survive an SCP gap. They do not stop the untagged resource from running until someone acts."
+        "note": "Detective Config rules survive an SCP gap. They do not stop the untagged resource from running until someone acts."
       },
       {
         "dimension": "operations",
-        "detail": "Test in a non-production OU. Log SCP denies. A silent deny looks like a service outage to the application team."
+        "note": "Test in a non-production OU. Log SCP denies. A silent deny looks like a service outage to the application team."
       },
       {
         "dimension": "complexity",
-        "detail": "Three controls with three jobs are simpler than one mega-policy nobody can change. Document which APIs are preventive and which are detective."
+        "note": "Three controls with three jobs are simpler than one mega-policy nobody can change. Document which APIs are preventive and which are detective."
       }
     ],
     "referenceFlow": [
@@ -1954,27 +1954,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "Showback does not reduce the bill. It assigns it. The saving comes later, when the owner can see the NAT or the idle task reservation."
+        "note": "Showback does not reduce the bill. It assigns it. The saving comes later, when the owner can see the NAT or the idle task reservation."
       },
       {
         "dimension": "performance",
-        "detail": "Allocation features do not change runtime performance. Oversized task memory reservations do, and they also draw split cost."
+        "note": "Allocation features do not change runtime performance. Oversized task memory reservations do, and they also draw split cost."
       },
       {
         "dimension": "security",
-        "detail": "CUR extracts used for chargeback contain resource identifiers and sometimes prompts metadata only if you put them there. Keep the bucket tight. Do not add prompt text to a finance file."
+        "note": "CUR extracts used for chargeback contain resource identifiers and sometimes prompts metadata only if you put them there. Keep the bucket tight. Do not add prompt text to a finance file."
       },
       {
         "dimension": "resilience",
-        "detail": "A documented split survives a staff change. A spreadsheet ratio does not survive the person who wrote it."
+        "note": "A documented split survives a staff change. A spreadsheet ratio does not survive the person who wrote it."
       },
       {
         "dimension": "operations",
-        "detail": "Revisit ratios when a team moves out. A proportional rule updates itself. A fixed percentage will not."
+        "note": "Revisit ratios when a team moves out. A proportional rule updates itself. A fixed percentage will not."
       },
       {
         "dimension": "complexity",
-        "detail": "A few cost-category rules plus container split data are enough. A rule per microservice is a second billing system."
+        "note": "A few cost-category rules plus container split data are enough. A rule per microservice is a second billing system."
       }
     ],
     "referenceFlow": [
@@ -2117,27 +2117,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "Budgets and anomaly detection are cheap relative to the incidents they catch. Too many alerts are expensive in ignored pages, not in service fees."
+        "note": "Budgets and anomaly detection are cheap relative to the incidents they catch. Too many alerts are expensive in ignored pages, not in service fees."
       },
       {
         "dimension": "performance",
-        "detail": "Alerts do not change performance. A shutdown action does, and it will look like a performance incident if it hits production."
+        "note": "Alerts do not change performance. A shutdown action does, and it will look like a performance incident if it hits production."
       },
       {
         "dimension": "security",
-        "detail": "A budget action that can attach an SCP is a privileged automation. Protect that workflow like a pipeline, not like an email filter."
+        "note": "A budget action that can attach an SCP is a privileged automation. Protect that workflow like a pipeline, not like an email filter."
       },
       {
         "dimension": "resilience",
-        "detail": "Stopping non-production protects the bill. Stopping production to save a forecast protects neither the bill nor the service."
+        "note": "Stopping non-production protects the bill. Stopping production to save a forecast protects neither the bill nor the service."
       },
       {
         "dimension": "operations",
-        "detail": "Name an owner per budget and per monitor. A shared inbox is how both tools quietly fail."
+        "note": "Name an owner per budget and per monitor. A shared inbox is how both tools quietly fail."
       },
       {
         "dimension": "complexity",
-        "detail": "One budget and one anomaly monitor per product is enough to start. A budget per microservice will be unmaintained."
+        "note": "One budget and one anomaly monitor per product is enough to start. A budget per microservice will be unmaintained."
       }
     ],
     "referenceFlow": [
@@ -2279,27 +2279,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "Colder classes cut storage and add monitoring, retrieval, or access charges. The win depends on how often the bytes are actually read and on the current minimums."
+        "note": "Colder classes cut storage and add monitoring, retrieval, or access charges. The win depends on how often the bytes are actually read and on the current minimums."
       },
       {
         "dimension": "performance",
-        "detail": "Instant Retrieval and Standard stay millisecond-class. Flexible Retrieval and Deep Archive make the caller wait. EFS Archive is not a hot working set."
+        "note": "Instant Retrieval and Standard stay millisecond-class. Flexible Retrieval and Deep Archive make the caller wait. EFS Archive is not a hot working set."
       },
       {
         "dimension": "security",
-        "detail": "Storage class does not change encryption or bucket policy. A replica lifecycle must not drop encryption or object lock you required on the source."
+        "note": "Storage class does not change encryption or bucket policy. A replica lifecycle must not drop encryption or object lock you required on the source."
       },
       {
         "dimension": "resilience",
-        "detail": "These classes remain highly durable. They do not replace a backup or a second Region. A lifecycle expiry is a durability event if it is wrong."
+        "note": "These classes remain highly durable. They do not replace a backup or a second Region. A lifecycle expiry is a durability event if it is wrong."
       },
       {
         "dimension": "operations",
-        "detail": "Tag or prefix data by access class so a lifecycle cannot freeze the wrong prefix. Test a restore before you depend on it."
+        "note": "Tag or prefix data by access class so a lifecycle cannot freeze the wrong prefix. Test a restore before you depend on it."
       },
       {
         "dimension": "complexity",
-        "detail": "One Intelligent-Tiering rule for unknown data plus one explicit lifecycle for known archives is enough. A unique rule per application folder becomes unreviewable."
+        "note": "One Intelligent-Tiering rule for unknown data plus one explicit lifecycle for known archives is enough. A unique rule per application folder becomes unreviewable."
       }
     ],
     "referenceFlow": [
@@ -2441,27 +2441,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "gp3 stops you paying for empty space or for io2 you do not measure. io2 is justified when the IOPS ceiling or durability requirement is real."
+        "note": "gp3 stops you paying for empty space or for io2 you do not measure. io2 is justified when the IOPS ceiling or durability requirement is real."
       },
       {
         "dimension": "performance",
-        "detail": "gp2 burst feels fast until credits empty. gp3 and io2 provision a sustained number. Queue depth and instance throughput caps can still limit you."
+        "note": "gp2 burst feels fast until credits empty. gp3 and io2 provision a sustained number. Queue depth and instance throughput caps can still limit you."
       },
       {
         "dimension": "security",
-        "detail": "Volume type does not change encryption. Keep EBS encryption on when you modify the type. Do not copy a volume to an unencrypted scratch disk to speed a migration."
+        "note": "Volume type does not change encryption. Keep EBS encryption on when you modify the type. Do not copy a volume to an unencrypted scratch disk to speed a migration."
       },
       {
         "dimension": "resilience",
-        "detail": "io2's durability story matters for a volume that is a single copy. It does not replace snapshots or Multi-AZ. gp3 plus snapshots can be the more resilient design if io2 was one volume in one zone with no backup."
+        "note": "io2's durability story matters for a volume that is a single copy. It does not replace snapshots or Multi-AZ. gp3 plus snapshots can be the more resilient design if io2 was one volume in one zone with no backup."
       },
       {
         "dimension": "operations",
-        "detail": "Modify one volume, watch burst balance and latency, then continue. A fleet-wide type change on a Friday is how you discover an instance throughput limit."
+        "note": "Modify one volume, watch burst balance and latency, then continue. A fleet-wide type change on a Friday is how you discover an instance throughput limit."
       },
       {
         "dimension": "complexity",
-        "detail": "One gp3 standard and an exception path to io2 is operable. A mix of grown gp2, gp3, and io2 with no measurement is not."
+        "note": "One gp3 standard and an exception path to io2 is operable. A mix of grown gp2, gp3, and io2 with no measurement is not."
       }
     ],
     "referenceFlow": [
@@ -2599,27 +2599,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "On-demand and Serverless buy flexibility. Provisioned and reserved forms buy a lower rate for a floor you truly run. I/O-Optimized buys predictable I/O by raising other rates."
+        "note": "On-demand and Serverless buy flexibility. Provisioned and reserved forms buy a lower rate for a floor you truly run. I/O-Optimized buys predictable I/O by raising other rates."
       },
       {
         "dimension": "performance",
-        "detail": "A too-low provisioned cap throttles. A too-high Serverless minimum wastes money and does not make queries faster than the workload requires."
+        "note": "A too-low provisioned cap throttles. A too-high Serverless minimum wastes money and does not make queries faster than the workload requires."
       },
       {
         "dimension": "security",
-        "detail": "Capacity mode and storage configuration do not change encryption or IAM. A cost migration must not disable encryption or public-access protections to go faster."
+        "note": "Capacity mode and storage configuration do not change encryption or IAM. A cost migration must not disable encryption or public-access protections to go faster."
       },
       {
         "dimension": "resilience",
-        "detail": "On-demand absorbs a surprise spike that a tight provisioned table would throttle. It does not replace backups or a second Region."
+        "note": "On-demand absorbs a surprise spike that a tight provisioned table would throttle. It does not replace backups or a second Region."
       },
       {
         "dimension": "operations",
-        "detail": "Mode switches and storage-configuration changes need a test window. Verify current cooldowns. A commitment is an operations object you must track through migrations."
+        "note": "Mode switches and storage-configuration changes need a test window. Verify current cooldowns. A commitment is an operations object you must track through migrations."
       },
       {
         "dimension": "complexity",
-        "detail": "Two modes for two table shapes are simpler than one peak setting for every table. A database commitment adds a renewal to the calendar."
+        "note": "Two modes for two table shapes are simpler than one peak setting for every table. A database commitment adds a renewal to the calendar."
       }
     ],
     "referenceFlow": [
@@ -2758,27 +2758,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "Fewer copies, coarser points after the recovery window, and expiry at the real retention dominate the saving. Cold storage helps only when restore time allows it."
+        "note": "Fewer copies, coarser points after the recovery window, and expiry at the real retention dominate the saving. Cold storage helps only when restore time allows it."
       },
       {
         "dimension": "performance",
-        "detail": "Snapshot and backup windows consume I/O. A continuous hourly copy of a quiet volume is a cost problem more than a performance one. A restore from cold storage is slower."
+        "note": "Snapshot and backup windows consume I/O. A continuous hourly copy of a quiet volume is a cost problem more than a performance one. A restore from cold storage is slower."
       },
       {
         "dimension": "security",
-        "detail": "Vault Lock and a second-account copy are ransomware controls. They cost storage. An unlocked vault in the same account is cheaper and weaker."
+        "note": "Vault Lock and a second-account copy are ransomware controls. They cost storage. An unlocked vault in the same account is cheaper and weaker."
       },
       {
         "dimension": "resilience",
-        "detail": "Retention must cover the detection time of a bad write or an encryption event. A one-day expiry is not resilient if you notice incidents on day three."
+        "note": "Retention must cover the detection time of a bad write or an encryption event. A one-day expiry is not resilient if you notice incidents on day three."
       },
       {
         "dimension": "operations",
-        "detail": "Tag resources into the plan and test a restore. An untested vault is a bill, not a recovery strategy. DLM is less to operate when EBS is the only scope."
+        "note": "Tag resources into the plan and test a restore. An untested vault is a bill, not a recovery strategy. DLM is less to operate when EBS is the only scope."
       },
       {
         "dimension": "complexity",
-        "detail": "One AWS Backup plan with two lifecycle stages is easier than a DLM policy plus four native backup consoles plus a manual cross-Region script."
+        "note": "One AWS Backup plan with two lifecycle stages is easier than a DLM policy plus four native backup consoles plus a manual cross-Region script."
       }
     ],
     "referenceFlow": [
@@ -2921,27 +2921,27 @@
     "tradeoffs": [
       {
         "dimension": "cost",
-        "detail": "The saving is ingested volume, cardinality, and retention. Exporting everything to S3 without filtering just moves the bill and can add a second copy."
+        "note": "The saving is ingested volume, cardinality, and retention. Exporting everything to S3 without filtering just moves the bill and can add a second copy."
       },
       {
         "dimension": "performance",
-        "detail": "Synchronous debug logging on the request path adds latency. Sampling traces removes that tax and still leaves enough spans to debug a class of errors."
+        "note": "Synchronous debug logging on the request path adds latency. Sampling traces removes that tax and still leaves enough spans to debug a class of errors."
       },
       {
         "dimension": "security",
-        "detail": "Request bodies in logs are a data leak and a cost. Drop them. Restrict the log bucket. A cheaper log class is not a reason to broaden access."
+        "note": "Request bodies in logs are a data leak and a cost. Drop them. Restrict the log bucket. A cheaper log class is not a reason to broaden access."
       },
       {
         "dimension": "resilience",
-        "detail": "You cannot debug what you never kept. Keep errors and a sample. A zero-log design is not a cost design. It is an incident with no timeline."
+        "note": "You cannot debug what you never kept. Keep errors and a sample. A zero-log design is not a cost design. It is an incident with no timeline."
       },
       {
         "dimension": "operations",
-        "detail": "Own retention per log group. A default of never-expire is how dev logs become permanent. Review Container Insights on clusters that nobody pages."
+        "note": "Own retention per log group. A default of never-expire is how dev logs become permanent. Review Container Insights on clusters that nobody pages."
       },
       {
         "dimension": "complexity",
-        "detail": "One filtered production pipeline and a thinner dev pipeline is simpler than five full-fidelity tools enabled in every account."
+        "note": "One filtered production pipeline and a thinner dev pipeline is simpler than five full-fidelity tools enabled in every account."
       }
     ],
     "referenceFlow": [

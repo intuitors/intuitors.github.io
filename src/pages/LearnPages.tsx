@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ALL_SKILLS, DOMAINS, domainById, taskById } from "../content/blueprint";
-import { LESSON_BY_SKILL } from "../content/lessons";
-import { questionsForSkill } from "../content/questions";
+import { loadLesson } from "../content/loadLessons";
+import { questionsForSkillFrom } from "../content/loadQuestions";
+import { useQuestionCatalogue } from "../lib/useQuestionCatalogue";
 import { SERVICES } from "../content/handbook";
 import { masteryMap, statusOf } from "../lib/catalog";
 import { gradeSelection } from "../lib/scoring";
@@ -10,8 +11,46 @@ import { buildStudyPlan } from "../lib/studyPlan";
 import { canSkipSkill, MASTERY_LABEL } from "../lib/mastery";
 import { useLearner } from "../state/LearnerContext";
 import { uid } from "../lib/learner";
+import { visualsForSkill } from "../visual/catalog";
 import { Crumbs, Empty, Flow, Meter, Pill } from "../ui/widgets";
-import type { MasteryStatus, Question } from "../types";
+import type { Lesson, MasteryStatus, Question } from "../types";
+
+interface LessonIndexRow {
+  skillId: string;
+  minutes: number;
+  services: string[];
+}
+
+function useLessonIndex(): Map<string, LessonIndexRow> | null {
+  const [index, setIndex] = useState<Map<string, LessonIndexRow> | null>(null);
+  useEffect(() => {
+    let live = true;
+    void import("../content/lessonIndex.json").then((module) => {
+      if (!live) return;
+      const rows = module.default as LessonIndexRow[];
+      setIndex(new Map(rows.map((row) => [row.skillId, row])));
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return index;
+}
+
+function useLesson(skillId: string): Lesson | null | undefined {
+  const [lesson, setLesson] = useState<Lesson | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    setLesson(undefined);
+    void loadLesson(skillId).then((found) => {
+      if (live) setLesson(found);
+    });
+    return () => {
+      live = false;
+    };
+  }, [skillId]);
+  return lesson;
+}
 
 const STATUSES: MasteryStatus[] = ["not_started", "learning", "practicing", "needs_revision", "proficient", "mastered"];
 
@@ -100,6 +139,8 @@ export function ExplorerPage() {
   const q = params.get("q") ?? "";
   const service = params.get("service") ?? "";
   const difficulty = params.get("difficulty") ?? "";
+  const catalogue = useQuestionCatalogue(Boolean(difficulty));
+  const lessonIndex = useLessonIndex();
   const time = params.get("time") ?? "";
   const setFilter = (patch: Record<string, string>) => {
     const merged = { status, domain, q, service, difficulty, time, ...patch };
@@ -107,11 +148,11 @@ export function ExplorerPage() {
     for (const [key, value] of Object.entries(merged)) if (value) next.set(key, value);
     setParams(next);
   };
-  const skills = ALL_SKILLS.filter((skill) => {
+  const skills = !lessonIndex ? [] : ALL_SKILLS.filter((skill) => {
     if (domain && skill.domainId !== domain) return false;
     if (status && statusOf(map, skill.id) !== status) return false;
-    const lesson = LESSON_BY_SKILL.get(skill.id);
-    const checks = questionsForSkill(skill.id);
+    const lesson = lessonIndex.get(skill.id);
+    const checks = catalogue ? questionsForSkillFrom(catalogue.questions, skill.id) : [];
     if (service) {
       const entry = SERVICES.find((item) => item.name === service);
       const tokens = [service, ...(entry?.aliases ?? [])].map((token) => token.toLowerCase()).filter((token) => token.length > 2);
@@ -119,7 +160,7 @@ export function ExplorerPage() {
       const hit = names.some((name) => tokens.some((token) => name.includes(token) || token.includes(name)));
       if (!hit) return false;
     }
-    if (difficulty && !checks.some((item) => item.difficulty === difficulty)) return false;
+    if (difficulty && catalogue && !checks.some((item) => item.difficulty === difficulty)) return false;
     const minutes = lesson?.minutes ?? skill.minutes;
     if (time === "short" && minutes > 15) return false;
     if (time === "medium" && (minutes < 16 || minutes > 30)) return false;
@@ -187,7 +228,7 @@ export function ExplorerPage() {
           <input value={q} onChange={(event) => setFilter({ q: event.target.value })} placeholder="Skill id or wording" />
         </label>
       </form>
-      <p className="muted">{skills.length} skills</p>
+      <p className="muted">{lessonIndex ? `${skills.length} skills` : "Loading lesson details…"}</p>
       <ul className="list">
         {skills.map((skill) => (
           <li key={skill.id}>
@@ -238,15 +279,17 @@ export function DomainPage() {
 export function LessonPage() {
   const { skillId = "" } = useParams();
   const skill = ALL_SKILLS.find((item) => item.id === skillId);
-  const lesson = LESSON_BY_SKILL.get(skillId);
+  const lesson = useLesson(skillId);
+  const catalogue = useQuestionCatalogue();
   const { state, dispatch } = useLearner();
   const map = masteryMap(state);
-  if (!skill || !lesson) {
+  if (!skill || lesson === null) {
     return <Empty title="Lesson not available">This skill is in the blueprint, but its lesson file is not loaded yet.</Empty>;
   }
+  if (!lesson) return <p role="status">Loading this lesson…</p>;
   const domain = domainById(skill.domainId);
   const task = taskById(skill.taskId);
-  const checks = questionsForSkill(skill.id);
+  const checks = catalogue ? questionsForSkillFrom(catalogue.questions, skill.id) : [];
   const progress = state.lessonProgress[skill.id];
   const bookmarked = state.bookmarks.some((item) => item.id === `skill:${skill.id}`);
   const scenarioCorrect = state.attempts.some((attempt) => attempt.questionId === `q-apply-${skill.id}` && attempt.correct);
@@ -280,6 +323,13 @@ export function LessonPage() {
       </header>
       {prerequisites.length > 0 ? (
         <p className="callout">Learn this first: {prerequisites.map((item) => <Link key={item.id} to={`/learn/${item.id}`}> {item.id}</Link>)}</p>
+      ) : null}
+      {visualsForSkill(skill.id).length > 0 ? (
+        <p className="callout">
+          Explore the architecture: {visualsForSkill(skill.id).map((visual) => (
+            <Link key={visual.id} to={visual.href}> {visual.title}</Link>
+          ))}
+        </p>
       ) : null}
       <section className="card">
         <h2>What you need to know</h2>
@@ -336,9 +386,13 @@ export function LessonPage() {
       </section>
       <section className="card stack">
         <h2>Knowledge check</h2>
-        <p className="muted">{checks.length} mapped item{checks.length === 1 ? "" : "s"}. The target is at least three, including one scenario.</p>
-        {checks.length < 3 ? <p className="callout">This skill has fewer than three assessment items. Treat that as a content gap, not as mastery.</p> : null}
-        <KnowledgeCheck questions={checks.slice(0, 3)} />
+        {catalogue ? (
+          <>
+            <p className="muted">{checks.length} mapped item{checks.length === 1 ? "" : "s"}. The target is at least three, including one scenario.</p>
+            {checks.length < 3 ? <p className="callout">This skill has fewer than three assessment items. Treat that as a content gap, not as mastery.</p> : null}
+            <KnowledgeCheck questions={checks.slice(0, 3)} />
+          </>
+        ) : <p role="status">Loading assessment items…</p>}
       </section>
       <section className="card">
         <h2>Key takeaways</h2>

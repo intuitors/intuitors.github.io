@@ -37,14 +37,32 @@
         "note": "Use one only when the organization has already standardized on it. On this exam, AWS-native declarative deployment still centers on CloudFormation, including templates the CDK synthesizes."
       }
     ],
-    "tradeoffs": {
-      "cost": "Stacks and synthesis are not the cost driver. You pay for the resources the template leaves behind, so unused constructs and retained resources matter.",
-      "performance": "IaC does not speed up the workload. A change set adds a preview that slows careless updates and shortens recovery from a bad one.",
-      "security": "The IAM and network rules in the template are the blast radius of every deploy. CDK defaults can be wider than a least-privilege policy you would have written by hand.",
-      "resilience": "Deletion and update behavior decide whether a bad deploy destroys data. Drift detection and stack policies reduce surprise replacements. They do not replace backups.",
-      "operations": "One stack per lifecycle boundary is easier to change than a single mega-stack. Cross-stack exports increase coordination when you delete or move resources.",
-      "complexity": "CDK removes boilerplate and increases the distance between code and the deployed resources. Reviewers need the language and CloudFormation."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Stacks and synthesis are not the cost driver. You pay for the resources the template leaves behind, so unused constructs and retained resources matter."
+      },
+      {
+        "dimension": "performance",
+        "note": "IaC does not speed up the workload. A change set adds a preview that slows careless updates and shortens recovery from a bad one."
+      },
+      {
+        "dimension": "security",
+        "note": "The IAM and network rules in the template are the blast radius of every deploy. CDK defaults can be wider than a least-privilege policy you would have written by hand."
+      },
+      {
+        "dimension": "resilience",
+        "note": "Deletion and update behavior decide whether a bad deploy destroys data. Drift detection and stack policies reduce surprise replacements. They do not replace backups."
+      },
+      {
+        "dimension": "operations",
+        "note": "One stack per lifecycle boundary is easier to change than a single mega-stack. Cross-stack exports increase coordination when you delete or move resources."
+      },
+      {
+        "dimension": "complexity",
+        "note": "CDK removes boilerplate and increases the distance between code and the deployed resources. Reviewers need the language and CloudFormation."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Author",
@@ -182,14 +200,32 @@
         "note": "Narrow what one role can do. They do not evaluate CloudFormation resource properties across the organization and they are not SCPs."
       }
     ],
-    "tradeoffs": {
-      "cost": "Hooks, Aspects, and SCPs add little direct service cost. Config rule evaluations and remediation automation do, and noisy rules increase that cost.",
-      "performance": "A failing Hook delays the stack operation until the template is compliant. That is deliberate. Config latency means the bad resource can exist for a period.",
-      "security": "Proactive failure stops the bad create. Detective remediation is a second line. SCPs cap APIs even if IAM in the account is wrong.",
-      "resilience": "A Hook in FAIL mode can block an urgent repair if the rule is wrong. Keep a break-glass path that is audited, not a disabled control nobody remembers.",
-      "operations": "Three controls mean three places to update a policy. Write the requirement once and map it to synth, hook, Config, or SCP based on timing.",
-      "complexity": "Teams confuse these tools because all of them are called policy. The operating model has to say when each one runs and what it cannot see."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Hooks, Aspects, and SCPs add little direct service cost. Config rule evaluations and remediation automation do, and noisy rules increase that cost."
+      },
+      {
+        "dimension": "performance",
+        "note": "A failing Hook delays the stack operation until the template is compliant. That is deliberate. Config latency means the bad resource can exist for a period."
+      },
+      {
+        "dimension": "security",
+        "note": "Proactive failure stops the bad create. Detective remediation is a second line. SCPs cap APIs even if IAM in the account is wrong."
+      },
+      {
+        "dimension": "resilience",
+        "note": "A Hook in FAIL mode can block an urgent repair if the rule is wrong. Keep a break-glass path that is audited, not a disabled control nobody remembers."
+      },
+      {
+        "dimension": "operations",
+        "note": "Three controls mean three places to update a policy. Write the requirement once and map it to synth, hook, Config, or SCP based on timing."
+      },
+      {
+        "dimension": "complexity",
+        "note": "Teams confuse these tools because all of them are called policy. The operating model has to say when each one runs and what it cannot see."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Encode the rule",
@@ -328,14 +364,32 @@
         "note": "Choose it for configuration and for secrets that do not need Secrets Manager rotation. You still encrypt with KMS and still keep the value out of the template."
       }
     ],
-    "tradeoffs": {
-      "cost": "Do not memorize a price. Secrets Manager is the usual fit when rotation is required. Parameter Store is the usual fit for a large set of simple configuration values. Verify current pricing if cost is a real constraint.",
-      "performance": "Resolve secrets at runtime or deploy time and cache them with a reload path. Fetching a secret on every request adds latency and can hit request limits. Verify current limits before you depend on them.",
-      "security": "Resource policies, KMS key policies, and IAM together decide who can read. Dynamic references avoid putting the secret in the template. Outputs and build logs can undo that.",
-      "resilience": "Rotation must have a current version the app can use. A failed rotation that cuts over too early causes an outage. Keep the previous version until consumers have moved.",
-      "operations": "Rotation functions, VPC access to the database, and application reload are operational work. A SecureString without rotation is simpler and insufficient when rotation is the requirement.",
-      "complexity": "Two stores is fine when the decision rule is clear. One store used for everything usually means either no rotation or configuration mixed into a rotation workflow."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Do not memorize a price. Secrets Manager is the usual fit when rotation is required. Parameter Store is the usual fit for a large set of simple configuration values. Verify current pricing if cost is a real constraint."
+      },
+      {
+        "dimension": "performance",
+        "note": "Resolve secrets at runtime or deploy time and cache them with a reload path. Fetching a secret on every request adds latency and can hit request limits. Verify current limits before you depend on them."
+      },
+      {
+        "dimension": "security",
+        "note": "Resource policies, KMS key policies, and IAM together decide who can read. Dynamic references avoid putting the secret in the template. Outputs and build logs can undo that."
+      },
+      {
+        "dimension": "resilience",
+        "note": "Rotation must have a current version the app can use. A failed rotation that cuts over too early causes an outage. Keep the previous version until consumers have moved."
+      },
+      {
+        "dimension": "operations",
+        "note": "Rotation functions, VPC access to the database, and application reload are operational work. A SecureString without rotation is simpler and insufficient when rotation is the requirement."
+      },
+      {
+        "dimension": "complexity",
+        "note": "Two stores is fine when the decision rule is clear. One store used for everything usually means either no rotation or configuration mixed into a rotation workflow."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Classify",
@@ -472,14 +526,32 @@
         "note": "The exam tool for the same template across accounts and Regions. Choose service-managed or self-managed based on whether Organizations should own the targeting."
       }
     ],
-    "tradeoffs": {
-      "cost": "You pay for the resources each instance creates. A stack set aimed at every Region by habit multiplies idle baselines. Target the Regions you actually operate.",
-      "performance": "Fan-out has operation settings for concurrency and failure tolerance. Verify them. They do not change the performance of the workload the template creates.",
-      "security": "The stack set administration role is a high-value path into many accounts. Scope who can update the set. SCPs still apply to the APIs the instances call.",
-      "resilience": "Failure tolerance lets the operation continue when some instances fail, which you then must repair. A partial rollout is not success.",
-      "operations": "One template is easier to reason about than forty copies. Parameters and OU targeting still need a change review, because one mistake updates many accounts.",
-      "complexity": "Service-managed permissions remove role boilerplate and tie you to Organizations. Self-managed permissions are more wiring and more control over roles."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "You pay for the resources each instance creates. A stack set aimed at every Region by habit multiplies idle baselines. Target the Regions you actually operate."
+      },
+      {
+        "dimension": "performance",
+        "note": "Fan-out has operation settings for concurrency and failure tolerance. Verify them. They do not change the performance of the workload the template creates."
+      },
+      {
+        "dimension": "security",
+        "note": "The stack set administration role is a high-value path into many accounts. Scope who can update the set. SCPs still apply to the APIs the instances call."
+      },
+      {
+        "dimension": "resilience",
+        "note": "Failure tolerance lets the operation continue when some instances fail, which you then must repair. A partial rollout is not success."
+      },
+      {
+        "dimension": "operations",
+        "note": "One template is easier to reason about than forty copies. Parameters and OU targeting still need a change review, because one mistake updates many accounts."
+      },
+      {
+        "dimension": "complexity",
+        "note": "Service-managed permissions remove role boilerplate and tie you to Organizations. Self-managed permissions are more wiring and more control over roles."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Define the baseline",
@@ -613,14 +685,32 @@
         "note": "Acceptable when the organization already runs one, as long as the artifact, the deploy permissions, and the promotion gates are still explicit. The exam examples are the AWS Code* services."
       }
     ],
-    "tradeoffs": {
-      "cost": "Pipelines and build minutes cost money. Verify current pricing. A rebuild in every account multiplies build cost and still fails the promotion requirement.",
-      "performance": "Build and deploy time is release latency, not user latency. Cache dependencies deliberately. Do not skip tests to make the pipeline look fast.",
-      "security": "The pipeline role is powerful. Scope it per stage. Do not store production secrets in the pipeline definition or the repository.",
-      "resilience": "A failed stage should stop promotion. If the only copy of the build spec lives on a laptop, you do not have a pipeline.",
-      "operations": "Separate source, build, and deploy responsibilities so logs tell you which stage failed. One undifferentiated script is harder to approve and harder to roll back.",
-      "complexity": "More stages add gates you must own. Too few stages collapse testing, approval, and production into one surprise."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Pipelines and build minutes cost money. Verify current pricing. A rebuild in every account multiplies build cost and still fails the promotion requirement."
+      },
+      {
+        "dimension": "performance",
+        "note": "Build and deploy time is release latency, not user latency. Cache dependencies deliberately. Do not skip tests to make the pipeline look fast."
+      },
+      {
+        "dimension": "security",
+        "note": "The pipeline role is powerful. Scope it per stage. Do not store production secrets in the pipeline definition or the repository."
+      },
+      {
+        "dimension": "resilience",
+        "note": "A failed stage should stop promotion. If the only copy of the build spec lives on a laptop, you do not have a pipeline."
+      },
+      {
+        "dimension": "operations",
+        "note": "Separate source, build, and deploy responsibilities so logs tell you which stage failed. One undifferentiated script is harder to approve and harder to roll back."
+      },
+      {
+        "dimension": "complexity",
+        "note": "More stages add gates you must own. Too few stages collapse testing, approval, and production into one surprise."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Source",
@@ -767,14 +857,32 @@
         "note": "A narrower image scan. Do not describe it as if it were Inspector enhanced scanning or as if it covered every language package."
       }
     ],
-    "tradeoffs": {
-      "cost": "Enhanced scanning and continuous rescans cost more than a single basic scan. Verify current pricing. Skipping the scan is cheaper until the incident.",
-      "performance": "Scanning adds release latency. Shift it before promotion so production traffic is not the test environment.",
-      "security": "Gate on findings and verify signatures. A scan stored in a ticket does not stop a deploy role that ignores it.",
-      "resilience": "A false positive can block a release. Give security a reviewed exception path. Do not disable the gate globally.",
-      "operations": "You must patch base images and rebuild. The pipeline cannot apt-get its way out of a digest that is already in production without a new promotion.",
-      "complexity": "Scan results, signatures, and digests are three identifiers. Promotion should record all three so an incident names the artifact."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Enhanced scanning and continuous rescans cost more than a single basic scan. Verify current pricing. Skipping the scan is cheaper until the incident."
+      },
+      {
+        "dimension": "performance",
+        "note": "Scanning adds release latency. Shift it before promotion so production traffic is not the test environment."
+      },
+      {
+        "dimension": "security",
+        "note": "Gate on findings and verify signatures. A scan stored in a ticket does not stop a deploy role that ignores it."
+      },
+      {
+        "dimension": "resilience",
+        "note": "A false positive can block a release. Give security a reviewed exception path. Do not disable the gate globally."
+      },
+      {
+        "dimension": "operations",
+        "note": "You must patch base images and rebuild. The pipeline cannot apt-get its way out of a digest that is already in production without a new promotion."
+      },
+      {
+        "dimension": "complexity",
+        "note": "Scan results, signatures, and digests are three identifiers. Promotion should record all three so an incident names the artifact."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Build once",
@@ -914,14 +1022,32 @@
         "note": "Isolates accounts but breaks the requirement to promote one artifact. Use it only when each account is intentionally a separate release."
       }
     ],
-    "tradeoffs": {
-      "cost": "One build shared by many accounts avoids repeated build minutes. Cross-Region artifact copy has data-transfer cost. Verify it rather than guessing.",
-      "performance": "Promotion of a digest is faster and more predictable than a rebuild. Pipeline latency is still dominated by tests and approvals.",
-      "security": "Scoped assume-role plus key and bucket policies beats a long-lived key. A trust policy that is too wide recreates the admin key.",
-      "resilience": "If the tooling account is down, promotions stop. Keep the last approved artifact deployable and limit who can delete it.",
-      "operations": "You now debug IAM, KMS, and the deploy action together. Name the role and the key in the runbook so on-call is not guessing which deny won.",
-      "complexity": "More accounts mean more policies that must move together. Document the minimum set: trust, deploy permissions, bucket, and key."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "One build shared by many accounts avoids repeated build minutes. Cross-Region artifact copy has data-transfer cost. Verify it rather than guessing."
+      },
+      {
+        "dimension": "performance",
+        "note": "Promotion of a digest is faster and more predictable than a rebuild. Pipeline latency is still dominated by tests and approvals."
+      },
+      {
+        "dimension": "security",
+        "note": "Scoped assume-role plus key and bucket policies beats a long-lived key. A trust policy that is too wide recreates the admin key."
+      },
+      {
+        "dimension": "resilience",
+        "note": "If the tooling account is down, promotions stop. Keep the last approved artifact deployable and limit who can delete it."
+      },
+      {
+        "dimension": "operations",
+        "note": "You now debug IAM, KMS, and the deploy action together. Name the role and the key in the runbook so on-call is not guessing which deny won."
+      },
+      {
+        "dimension": "complexity",
+        "note": "More accounts mean more policies that must move together. Document the minimum set: trust, deploy permissions, bucket, and key."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Build in tooling",
@@ -1053,14 +1179,32 @@
         "note": "Still valid for a small rubric if you record the set, the reviewers, and the decision. It is harder to repeat in a pipeline and easier to skip."
       }
     ],
-    "tradeoffs": {
-      "cost": "Evaluation jobs and human review cost money and time. Verify current pricing. Shipping a bad prompt is not free either. Do not invent a price to justify skipping the gate.",
-      "performance": "Evaluation latency is release latency. It is not inference latency. A faster model can still fail the quality bar.",
-      "security": "Prompt datasets can contain sensitive text. Restrict the bucket, the job role, and who can read the report. Do not copy production secrets into the dataset.",
-      "resilience": "A gate that nobody can override will block an urgent safety fix. A gate that everyone overrides will never block a regression. Write the exception path.",
-      "operations": "You must version the dataset, the candidate, and the baseline together. Otherwise you cannot explain why this release was allowed.",
-      "complexity": "Automatic scores, human scores, and agent traces do not collapse into one number. Say which evidence blocks promotion."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Evaluation jobs and human review cost money and time. Verify current pricing. Shipping a bad prompt is not free either. Do not invent a price to justify skipping the gate."
+      },
+      {
+        "dimension": "performance",
+        "note": "Evaluation latency is release latency. It is not inference latency. A faster model can still fail the quality bar."
+      },
+      {
+        "dimension": "security",
+        "note": "Prompt datasets can contain sensitive text. Restrict the bucket, the job role, and who can read the report. Do not copy production secrets into the dataset."
+      },
+      {
+        "dimension": "resilience",
+        "note": "A gate that nobody can override will block an urgent safety fix. A gate that everyone overrides will never block a regression. Write the exception path."
+      },
+      {
+        "dimension": "operations",
+        "note": "You must version the dataset, the candidate, and the baseline together. Otherwise you cannot explain why this release was allowed."
+      },
+      {
+        "dimension": "complexity",
+        "note": "Automatic scores, human scores, and agent traces do not collapse into one number. Say which evidence blocks promotion."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Baseline",
@@ -1197,14 +1341,32 @@
         "note": "Choose when spare capacity is tight and a slower rollback is acceptable. Do not describe it as an instant shift back."
       }
     ],
-    "tradeoffs": {
-      "cost": "Blue/green overlaps two environments, so you pay for both during the bake. Rolling usually needs less spare capacity. Canary overlap depends on the platform.",
-      "performance": "A bad canary limits how many users feel the regression. A rolling mix can put every user on a random version. Bake time delays the full release on purpose.",
-      "security": "Two versions mean two patch levels for a while. Do not leave the old environment forever because rollback was convenient.",
-      "resilience": "Traffic shift back is faster than replacing a fleet again, but only if the old version and its data contract still work.",
-      "operations": "You must bind alarms to the new target. A single fleet-wide alarm can rollback a good release or miss a bad slice.",
-      "complexity": "Aliases, test listeners, and two task sets are more moving parts than an in-place roll. They exist to make rollback mechanical."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Blue/green overlaps two environments, so you pay for both during the bake. Rolling usually needs less spare capacity. Canary overlap depends on the platform."
+      },
+      {
+        "dimension": "performance",
+        "note": "A bad canary limits how many users feel the regression. A rolling mix can put every user on a random version. Bake time delays the full release on purpose."
+      },
+      {
+        "dimension": "security",
+        "note": "Two versions mean two patch levels for a while. Do not leave the old environment forever because rollback was convenient."
+      },
+      {
+        "dimension": "resilience",
+        "note": "Traffic shift back is faster than replacing a fleet again, but only if the old version and its data contract still work."
+      },
+      {
+        "dimension": "operations",
+        "note": "You must bind alarms to the new target. A single fleet-wide alarm can rollback a good release or miss a bad slice."
+      },
+      {
+        "dimension": "complexity",
+        "note": "Aliases, test listeners, and two task sets are more moving parts than an in-place roll. They exist to make rollback mechanical."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "State the rollback",
@@ -1342,14 +1504,32 @@
         "note": "Enough for a single managed service's saturation. Not enough when the question is which of your hops caused the latency."
       }
     ],
-    "tradeoffs": {
-      "cost": "Custom metrics, log ingestion, and trace sampling all cost money. Verify current pricing. High-cardinality dimensions and 100 percent trace retention are the usual surprises.",
-      "performance": "Synchronous export on the request path can add latency. Batch and sample. Do not log a full payload on every success.",
-      "security": "Traces and logs capture headers and identifiers. Scrub secrets and personal data at the instrumentation edge. Restrict who can query them.",
-      "resilience": "Telemetry must fail open. A full disk or a blocked collector endpoint should not take down checkout.",
-      "operations": "You own sampling, retention, and the correlation id. Without an owner, each squad emits a different shape and the join fails.",
-      "complexity": "Three signals are more work than one dashboard. One signal is cheaper and leaves the incident unexplained."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Custom metrics, log ingestion, and trace sampling all cost money. Verify current pricing. High-cardinality dimensions and 100 percent trace retention are the usual surprises."
+      },
+      {
+        "dimension": "performance",
+        "note": "Synchronous export on the request path can add latency. Batch and sample. Do not log a full payload on every success."
+      },
+      {
+        "dimension": "security",
+        "note": "Traces and logs capture headers and identifiers. Scrub secrets and personal data at the instrumentation edge. Restrict who can query them."
+      },
+      {
+        "dimension": "resilience",
+        "note": "Telemetry must fail open. A full disk or a blocked collector endpoint should not take down checkout."
+      },
+      {
+        "dimension": "operations",
+        "note": "You own sampling, retention, and the correlation id. Without an owner, each squad emits a different shape and the join fails."
+      },
+      {
+        "dimension": "complexity",
+        "note": "Three signals are more work than one dashboard. One signal is cheaper and leaves the incident unexplained."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Instrument",
@@ -1491,14 +1671,32 @@
         "note": "Useful when you already standardized on it. You then own scrape config, cardinality, and retention. It is not required just to satisfy this exam example."
       }
     ],
-    "tradeoffs": {
-      "cost": "More tasks and higher metric resolution increase CloudWatch cost. Verify current Container Insights pricing. Scraping everything at one-second granularity is a common overrun.",
-      "performance": "The agent or the managed collector uses some CPU. It should be small relative to the workload. Do not sidecar a heavy scraper on a tiny task without measuring.",
-      "security": "Metrics can reveal service names and topology. Restrict dashboard access. Do not put secrets into container labels that become dimensions.",
-      "resilience": "Loss of metrics is not loss of the service, but a silent collector means you scale blind. Alarm on missing container metrics.",
-      "operations": "One managed view is less toil than a private scraper, until you need a metric it does not emit. Check the gap before the incident.",
-      "complexity": "Container metrics, application metrics, and traces overlap in conversation and not in data. Assign each one a question."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "More tasks and higher metric resolution increase CloudWatch cost. Verify current Container Insights pricing. Scraping everything at one-second granularity is a common overrun."
+      },
+      {
+        "dimension": "performance",
+        "note": "The agent or the managed collector uses some CPU. It should be small relative to the workload. Do not sidecar a heavy scraper on a tiny task without measuring."
+      },
+      {
+        "dimension": "security",
+        "note": "Metrics can reveal service names and topology. Restrict dashboard access. Do not put secrets into container labels that become dimensions."
+      },
+      {
+        "dimension": "resilience",
+        "note": "Loss of metrics is not loss of the service, but a silent collector means you scale blind. Alarm on missing container metrics."
+      },
+      {
+        "dimension": "operations",
+        "note": "One managed view is less toil than a private scraper, until you need a metric it does not emit. Check the gap before the incident."
+      },
+      {
+        "dimension": "complexity",
+        "note": "Container metrics, application metrics, and traces overlap in conversation and not in data. Assign each one a question."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Enable",
@@ -1630,14 +1828,32 @@
         "note": "Lower build cost and worse investigations. Accept it only for small environments with no central retention duty."
       }
     ],
-    "tradeoffs": {
-      "cost": "Ingestion, Firehose, and S3 all cost money. Verify pricing. The lever you control is the filter and the hot retention, not a fictional free tier.",
-      "performance": "Subscriptions are asynchronous to the request path, but a huge filter can lag. Do not block the application on archive delivery.",
-      "security": "The archive account is a new crown jewel. Least privilege on the bucket, the key, and the destination policy matters as much as collection.",
-      "resilience": "A destination outage should backlog or drop telemetry according to an explicit choice, not stall the workload. The archive must outlive the source log group.",
-      "operations": "You own filter patterns, encryption, and lifecycle. Undocumented subscriptions get broken on the next OU change.",
-      "complexity": "Account-level collection is less toil than one filter per log group, where the feature fits. Verify it instead of assuming every log is included."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Ingestion, Firehose, and S3 all cost money. Verify pricing. The lever you control is the filter and the hot retention, not a fictional free tier."
+      },
+      {
+        "dimension": "performance",
+        "note": "Subscriptions are asynchronous to the request path, but a huge filter can lag. Do not block the application on archive delivery."
+      },
+      {
+        "dimension": "security",
+        "note": "The archive account is a new crown jewel. Least privilege on the bucket, the key, and the destination policy matters as much as collection."
+      },
+      {
+        "dimension": "resilience",
+        "note": "A destination outage should backlog or drop telemetry according to an explicit choice, not stall the workload. The archive must outlive the source log group."
+      },
+      {
+        "dimension": "operations",
+        "note": "You own filter patterns, encryption, and lifecycle. Undocumented subscriptions get broken on the next OU change."
+      },
+      {
+        "dimension": "complexity",
+        "note": "Account-level collection is less toil than one filter per log group, where the feature fits. Verify it instead of assuming every log is included."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Create the archive",
@@ -1773,14 +1989,32 @@
         "note": "Right for a metric nobody should be woken for. Wrong for user-facing failure."
       }
     ],
-    "tradeoffs": {
-      "cost": "Alarms and notifications have a price. Verify it. The expensive failure is a noisy page that trains people to ignore the channel, not the alarm object itself.",
-      "performance": "Alarm evaluation is not instantaneous. A one-minute blip may be inside the period. Match the window to how fast you can safely react.",
-      "security": "The runbook role can change infrastructure. Scope it to the one fix. An SNS topic policy that lets anyone publish will spoof pages.",
-      "resilience": "If the only notification path is one email box, you do not have a response. Use at least the on-call path the team rehearses.",
-      "operations": "Every page needs an owner and a next step. Composite alarms and maintenance windows cut toil. Unowned alarms become clutter.",
-      "complexity": "More alarms feel safer and create noise. Fewer alarms feel clean and miss the outage. Tie each page to a decision."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Alarms and notifications have a price. Verify it. The expensive failure is a noisy page that trains people to ignore the channel, not the alarm object itself."
+      },
+      {
+        "dimension": "performance",
+        "note": "Alarm evaluation is not instantaneous. A one-minute blip may be inside the period. Match the window to how fast you can safely react."
+      },
+      {
+        "dimension": "security",
+        "note": "The runbook role can change infrastructure. Scope it to the one fix. An SNS topic policy that lets anyone publish will spoof pages."
+      },
+      {
+        "dimension": "resilience",
+        "note": "If the only notification path is one email box, you do not have a response. Use at least the on-call path the team rehearses."
+      },
+      {
+        "dimension": "operations",
+        "note": "Every page needs an owner and a next step. Composite alarms and maintenance windows cut toil. Unowned alarms become clutter."
+      },
+      {
+        "dimension": "complexity",
+        "note": "More alarms feel safer and create noise. Fewer alarms feel clean and miss the outage. Tie each page to a decision."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Choose the symptom",
@@ -1922,14 +2156,32 @@
         "note": "Necessary before promotion and blind to what users did after launch. Do not stop there."
       }
     ],
-    "tradeoffs": {
-      "cost": "Full prompt archival and human scoring cost more than latency metrics. Verify pricing. Sample the quality path instead of logging every token forever.",
-      "performance": "Inference latency is the user-facing performance metric. Quality checks should be asynchronous so they do not add to that latency.",
-      "security": "Prompts can be personal or confidential. IAM, encryption, and retention apply. Do not copy them into a wider log account without a rule.",
-      "resilience": "A throttled model is a dependency failure. Use backoff, a quota request, and a fallback answer that does not pretend the model succeeded.",
-      "operations": "You now have two on-call questions: is it up, and is it right. Give them different alarms so the latency page is not the quality review.",
-      "complexity": "Agent traces are harder than a single InvokeModel latency. Start with tool success and task completion before you invent a composite score."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Full prompt archival and human scoring cost more than latency metrics. Verify pricing. Sample the quality path instead of logging every token forever."
+      },
+      {
+        "dimension": "performance",
+        "note": "Inference latency is the user-facing performance metric. Quality checks should be asynchronous so they do not add to that latency."
+      },
+      {
+        "dimension": "security",
+        "note": "Prompts can be personal or confidential. IAM, encryption, and retention apply. Do not copy them into a wider log account without a rule."
+      },
+      {
+        "dimension": "resilience",
+        "note": "A throttled model is a dependency failure. Use backoff, a quota request, and a fallback answer that does not pretend the model succeeded."
+      },
+      {
+        "dimension": "operations",
+        "note": "You now have two on-call questions: is it up, and is it right. Give them different alarms so the latency page is not the quality review."
+      },
+      {
+        "dimension": "complexity",
+        "note": "Agent traces are harder than a single InvokeModel latency. Start with tool success and task completion before you invent a composite score."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Operational alarms",
@@ -2066,14 +2318,32 @@
         "note": "Real browsers and real sessions. Best when the question is actual experience, and useless during a traffic drought."
       }
     ],
-    "tradeoffs": {
-      "cost": "Each canary run and each RUM event has a price. Verify it. Script the few journeys that matter instead of clicking every page.",
-      "performance": "Canaries should not load the production dependency enough to become traffic. RUM's snippet must stay small enough that it is not the performance problem.",
-      "security": "Canary credentials are secrets. Store them properly. RUM data can be personal. Minimize it and control who queries it.",
-      "resilience": "A canary that depends on the same broken identity provider as users will fail with them, which is what you want. A canary that uses a back door will stay green while customers are down.",
-      "operations": "Canaries need maintenance when the UI changes. Give them an owner or they become permanent false pages.",
-      "complexity": "Two tools overlap in conversation. Write down which failures come from the canary and which reviews come from RUM."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Each canary run and each RUM event has a price. Verify it. Script the few journeys that matter instead of clicking every page."
+      },
+      {
+        "dimension": "performance",
+        "note": "Canaries should not load the production dependency enough to become traffic. RUM's snippet must stay small enough that it is not the performance problem."
+      },
+      {
+        "dimension": "security",
+        "note": "Canary credentials are secrets. Store them properly. RUM data can be personal. Minimize it and control who queries it."
+      },
+      {
+        "dimension": "resilience",
+        "note": "A canary that depends on the same broken identity provider as users will fail with them, which is what you want. A canary that uses a back door will stay green while customers are down."
+      },
+      {
+        "dimension": "operations",
+        "note": "Canaries need maintenance when the UI changes. Give them an owner or they become permanent false pages."
+      },
+      {
+        "dimension": "complexity",
+        "note": "Two tools overlap in conversation. Write down which failures come from the canary and which reviews come from RUM."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Pick the journey",
@@ -2206,14 +2476,32 @@
         "note": "Good for saturation and bad as the only description of the customer promise."
       }
     ],
-    "tradeoffs": {
-      "cost": "SLOs ride on telemetry you already collect, plus Application Signals. More SLIs mean more review time. Verify pricing before you enable every service by default.",
-      "performance": "The SLO does not speed the service. A latency SLI makes the performance target explicit so scaling work has a finish line.",
-      "security": "Service maps can reveal internal application names. Restrict who can view them. Do not put payloads into the SLI.",
-      "resilience": "An honest SLO shows when redundancy is insufficient. A vanity SLO hides the gap until the contract is already broken.",
-      "operations": "Fewer, user-facing pages beat a folder of resource alarms. Someone must own the burn review or the objective rots.",
-      "complexity": "Burn alerts and dependency math are easy to overbuild. Start with one availability SLI and one latency SLI whose targets the business wrote down."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "SLOs ride on telemetry you already collect, plus Application Signals. More SLIs mean more review time. Verify pricing before you enable every service by default."
+      },
+      {
+        "dimension": "performance",
+        "note": "The SLO does not speed the service. A latency SLI makes the performance target explicit so scaling work has a finish line."
+      },
+      {
+        "dimension": "security",
+        "note": "Service maps can reveal internal application names. Restrict who can view them. Do not put payloads into the SLI."
+      },
+      {
+        "dimension": "resilience",
+        "note": "An honest SLO shows when redundancy is insufficient. A vanity SLO hides the gap until the contract is already broken."
+      },
+      {
+        "dimension": "operations",
+        "note": "Fewer, user-facing pages beat a folder of resource alarms. Someone must own the burn review or the objective rots."
+      },
+      {
+        "dimension": "complexity",
+        "note": "Burn alerts and dependency math are easy to overbuild. Start with one availability SLI and one latency SLI whose targets the business wrote down."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Name the SLI",
@@ -2352,14 +2640,32 @@
         "note": "Use it when the ceiling is your own fleet and the quota already has headroom. Scaling into a hard quota only multiplies throttling."
       }
     ],
-    "tradeoffs": {
-      "cost": "Quota increases are not a discount. More capacity can cost more. The waste is discovering the cap during the launch. Verify any quota-request lead time rather than assuming it is instant.",
-      "performance": "Throttling is the performance symptom of a quota. Scaling the wrong tier does not reduce that latency.",
-      "security": "A runbook that can request changes or edit fleets needs a narrow role and an approval when the change is wide.",
-      "resilience": "A rehearsed route from alarm to runbook beats a channel that depends on one person noticing a graph.",
-      "operations": "You own the list of quotas that matter. A tool without an owner will not be checked before the next launch.",
-      "complexity": "EventBridge rules multiply quickly. Start with the few events that have a written action."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Quota increases are not a discount. More capacity can cost more. The waste is discovering the cap during the launch. Verify any quota-request lead time rather than assuming it is instant."
+      },
+      {
+        "dimension": "performance",
+        "note": "Throttling is the performance symptom of a quota. Scaling the wrong tier does not reduce that latency."
+      },
+      {
+        "dimension": "security",
+        "note": "A runbook that can request changes or edit fleets needs a narrow role and an approval when the change is wide."
+      },
+      {
+        "dimension": "resilience",
+        "note": "A rehearsed route from alarm to runbook beats a channel that depends on one person noticing a graph."
+      },
+      {
+        "dimension": "operations",
+        "note": "You own the list of quotas that matter. A tool without an owner will not be checked before the next launch."
+      },
+      {
+        "dimension": "complexity",
+        "note": "EventBridge rules multiply quickly. Start with the few events that have a written action."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Find the ceiling",
@@ -2507,14 +2813,32 @@
         "note": "Necessary when the user is waiting and a queue cannot hide the dependency. Apply them in the client or the edge, not only in a diagram."
       }
     ],
-    "tradeoffs": {
-      "cost": "Failing fast avoids paying for calls that will time out. Over-large bulkheads double idle capacity. Verify concurrency cost instead of isolating everything by default.",
-      "performance": "Backoff adds latency to a successful retry. A breaker holds latency down by not waiting. A rate limit trades throughput for stability.",
-      "security": "Idempotency keys and client identity are not secrets by themselves, but logs of payment retries can be sensitive. A breaker must not fail open into an admin path.",
-      "resilience": "These patterns contain blast radius. They do not fix the broken dependency. You still need a person or a runbook for the cause.",
-      "operations": "Each threshold needs an owner. A breaker that flaps will page more than the original outage.",
-      "complexity": "Four patterns at every call is how designs become unreadable. Place them at the dependency boundary where the symptom appears."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Failing fast avoids paying for calls that will time out. Over-large bulkheads double idle capacity. Verify concurrency cost instead of isolating everything by default."
+      },
+      {
+        "dimension": "performance",
+        "note": "Backoff adds latency to a successful retry. A breaker holds latency down by not waiting. A rate limit trades throughput for stability."
+      },
+      {
+        "dimension": "security",
+        "note": "Idempotency keys and client identity are not secrets by themselves, but logs of payment retries can be sensitive. A breaker must not fail open into an admin path."
+      },
+      {
+        "dimension": "resilience",
+        "note": "These patterns contain blast radius. They do not fix the broken dependency. You still need a person or a runbook for the cause."
+      },
+      {
+        "dimension": "operations",
+        "note": "Each threshold needs an owner. A breaker that flaps will page more than the original outage."
+      },
+      {
+        "dimension": "complexity",
+        "note": "Four patterns at every call is how designs become unreadable. Place them at the dependency boundary where the symptom appears."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Make it safe to repeat",
@@ -2647,14 +2971,32 @@
         "note": "Use it when the forecast matches reality. Keep a reactive policy. Verify the service supports it. Do not use it as the only plan for a one-off event."
       }
     ],
-    "tradeoffs": {
-      "cost": "Pre-scaling spends money before the users arrive, which is the point of a schedule or a forecast. Leaving a large minimum overnight spends it for nothing. Spot or smaller tasks are a separate cost choice.",
-      "performance": "Late scale-out is user latency. Warmup and a scheduled floor exist so the first minute of the peak is not the scale-out.",
-      "security": "Scaling policies are not a security control. A scale-out role that can change unrelated stacks is too wide.",
-      "resilience": "A policy that scales on a bad metric can flap the fleet. A forecast that is wrong on event day needs tracking or a manual schedule as backup.",
-      "operations": "You must revisit schedules when the business calendar changes. A forecast hides that until it is wrong. Put the known events on a calendar anyway.",
-      "complexity": "Three policies at once can fight. Decide which one owns the minimum during the peak and test scale-in so you do not strand capacity or kill it early."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Pre-scaling spends money before the users arrive, which is the point of a schedule or a forecast. Leaving a large minimum overnight spends it for nothing. Spot or smaller tasks are a separate cost choice."
+      },
+      {
+        "dimension": "performance",
+        "note": "Late scale-out is user latency. Warmup and a scheduled floor exist so the first minute of the peak is not the scale-out."
+      },
+      {
+        "dimension": "security",
+        "note": "Scaling policies are not a security control. A scale-out role that can change unrelated stacks is too wide."
+      },
+      {
+        "dimension": "resilience",
+        "note": "A policy that scales on a bad metric can flap the fleet. A forecast that is wrong on event day needs tracking or a manual schedule as backup."
+      },
+      {
+        "dimension": "operations",
+        "note": "You must revisit schedules when the business calendar changes. A forecast hides that until it is wrong. Put the known events on a calendar anyway."
+      },
+      {
+        "dimension": "complexity",
+        "note": "Three policies at once can fight. Decide which one owns the minimum during the peak and test scale-in so you do not strand capacity or kill it early."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Name the shape",
@@ -2793,14 +3135,32 @@
         "note": "Right for Lambda when retries are exhausted or a batch fails. Verify the current behavior, and design the destination as carefully as the function."
       }
     ],
-    "tradeoffs": {
-      "cost": "Replacing tasks and retrying invocations costs compute. A crash loop is the expensive version. A circuit breaker limits that loop.",
-      "performance": "A grace period that is too short flaps. One that is too long keeps a bad instance. Tune it from boot time, and verify the current default before you rely on it.",
-      "security": "A retry of a privileged action can repeat a write. Idempotency keys should not become a new secret in an open log.",
-      "resilience": "Automatic replacement is the self-healing path for a bad host. It is not resilience if every replacement boots the same broken image.",
-      "operations": "You need a way to tell a health-check replacement from a failed deployment. Different controls, different runbooks.",
-      "complexity": "Three Lambda retry models are more to explain than one number. One number will be wrong for two of the models."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Replacing tasks and retrying invocations costs compute. A crash loop is the expensive version. A circuit breaker limits that loop."
+      },
+      {
+        "dimension": "performance",
+        "note": "A grace period that is too short flaps. One that is too long keeps a bad instance. Tune it from boot time, and verify the current default before you rely on it."
+      },
+      {
+        "dimension": "security",
+        "note": "A retry of a privileged action can repeat a write. Idempotency keys should not become a new secret in an open log."
+      },
+      {
+        "dimension": "resilience",
+        "note": "Automatic replacement is the self-healing path for a bad host. It is not resilience if every replacement boots the same broken image."
+      },
+      {
+        "dimension": "operations",
+        "note": "You need a way to tell a health-check replacement from a failed deployment. Different controls, different runbooks."
+      },
+      {
+        "dimension": "complexity",
+        "note": "Three Lambda retry models are more to explain than one number. One number will be wrong for two of the models."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Define healthy",
@@ -2941,14 +3301,32 @@
         "note": "Acceptable for a novel incident while you learn. Not acceptable as the steady-state design for patching and known drift."
       }
     ],
-    "tradeoffs": {
-      "cost": "Automation documents are inexpensive relative to the incidents they shorten. Patch windows that reboot everything at once can cost revenue, which is why concurrency exists.",
-      "performance": "A patch window can reduce capacity while instances reboot. Schedule it, and keep the service's minimum healthy count in mind.",
-      "security": "The document role is the new privileged path. Scope it. Log every execution. Do not pass raw credentials into parameters.",
-      "resilience": "Rate-limited patching and a capacity ceiling keep automation inside the availability budget. An unbounded document is a self-inflicted failure.",
-      "operations": "Separate documents are easier to approve and to version. A single mega-document hides which task ran.",
-      "complexity": "Approvals slow you down on purpose. Use them on security group and production scale changes, not on a read-only diagnostic."
-    },
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "note": "Automation documents are inexpensive relative to the incidents they shorten. Patch windows that reboot everything at once can cost revenue, which is why concurrency exists."
+      },
+      {
+        "dimension": "performance",
+        "note": "A patch window can reduce capacity while instances reboot. Schedule it, and keep the service's minimum healthy count in mind."
+      },
+      {
+        "dimension": "security",
+        "note": "The document role is the new privileged path. Scope it. Log every execution. Do not pass raw credentials into parameters."
+      },
+      {
+        "dimension": "resilience",
+        "note": "Rate-limited patching and a capacity ceiling keep automation inside the availability budget. An unbounded document is a self-inflicted failure."
+      },
+      {
+        "dimension": "operations",
+        "note": "Separate documents are easier to approve and to version. A single mega-document hides which task ran."
+      },
+      {
+        "dimension": "complexity",
+        "note": "Approvals slow you down on purpose. Use them on security group and production scale changes, not on a read-only diagnostic."
+      }
+    ],
     "referenceFlow": [
       {
         "step": "Split the tasks",

@@ -2,9 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ALL_SKILLS, DOMAINS, EXAM_FACTS, MOCK_DOMAIN_COUNTS, taskById } from "../content/blueprint";
 import { examCalibration, questionTimings, skillTally } from "../lib/analytics";
-import { FLASHCARDS } from "../content/cards";
-import { QUESTION_BY_ID, QUESTIONS } from "../content/questions";
-import { SCENARIOS } from "../content/scenarios";
+import { useQuestionCatalogue } from "../lib/useQuestionCatalogue";
 import { masteryMap, statusOf, weakSkillIds } from "../lib/catalog";
 import { buildMixedQuiz, buildMockExam, selectAdaptive, selectByFilter } from "../lib/exam";
 import { clock, pct, plural } from "../lib/format";
@@ -14,8 +12,49 @@ import { gradeSelection } from "../lib/scoring";
 import { scoreScenario } from "../lib/scenarioScore";
 import { isDue } from "../lib/srs";
 import { useLearner } from "../state/LearnerContext";
-import type { DomainId, PracticeSession, Question, ScenarioDecision } from "../types";
+import type { ArchitectureScenario, DomainId, Flashcard, PracticeSession, Question, ScenarioDecision } from "../types";
+
+let flashcardPromise: Promise<Flashcard[]> | null = null;
+function loadFlashcardBank(): Promise<Flashcard[]> {
+  flashcardPromise ??= import("../content/cards").then((module) => module.FLASHCARDS);
+  return flashcardPromise;
+}
+
+function useFlashcardBank(): Flashcard[] | null {
+  const [cards, setCards] = useState<Flashcard[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    void loadFlashcardBank().then((loaded) => {
+      if (live) setCards(loaded);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return cards;
+}
+
+let scenarioPromise: Promise<ArchitectureScenario[]> | null = null;
+function loadScenarioBank(): Promise<ArchitectureScenario[]> {
+  scenarioPromise ??= import("../content/scenarios").then((module) => module.SCENARIOS);
+  return scenarioPromise;
+}
+
+function useScenarioBank(): ArchitectureScenario[] | null {
+  const [scenarios, setScenarios] = useState<ArchitectureScenario[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    void loadScenarioBank().then((loaded) => {
+      if (live) setScenarios(loaded);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return scenarios;
+}
 import { BookmarkButton } from "../ui/actions";
+import { visualsForSkills } from "../visual/catalog";
 import { Empty, Modal, Pill, SelectableFlow } from "../ui/widgets";
 import { NoteBox } from "./LearnPages";
 
@@ -41,6 +80,9 @@ export function PracticePage() {
   const [scenarioOnly, setScenarioOnly] = useState(false);
   const [notice, setNotice] = useState("");
   const map = masteryMap(state);
+  const catalogue = useQuestionCatalogue();
+  const QUESTIONS = catalogue?.questions ?? [];
+  const QUESTION_BY_ID = catalogue?.byId ?? new Map<string, Question>();
 
   const start = (session: PracticeSession) => {
     dispatch({ type: "start-practice", session });
@@ -77,6 +119,7 @@ export function PracticePage() {
   };
 
   useEffect(() => {
+    if (!catalogue) return;
     if (params.get("preset") !== "diagnostic") return;
     if (state.practice?.mode === "diagnostic" && !state.practice.submittedAt) return;
     const ids = (["d1", "d2", "d3", "d4", "d5"] as DomainId[]).flatMap((id) =>
@@ -85,8 +128,9 @@ export function PracticePage() {
     if (ids.length === 0) return;
     launch("Diagnostic", ids, "diagnostic", "end", undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params]);
+  }, [params, catalogue]);
 
+  if (!catalogue) return <p role="status">Loading the question bank…</p>;
   const incorrectIds = latestWrong(state.attempts);
   const singleQuestion = params.get("question");
 
@@ -188,6 +232,7 @@ function latestWrong(attempts: { questionId: string; correct: boolean; at: strin
 export function PracticeSessionPage() {
   const { state, dispatch } = useLearner();
   const session = state.practice;
+  const catalogue = useQuestionCatalogue(Boolean(session));
   const [now, setNow] = useState(Date.now());
   const [confirm, setConfirm] = useState(false);
   useEffect(() => {
@@ -197,9 +242,9 @@ export function PracticeSessionPage() {
   }, [session?.timed, session?.id]);
 
   useEffect(() => {
-    if (!session?.submittedAt || session.mode !== "diagnostic") return;
+    if (!catalogue || !session?.submittedAt || session.mode !== "diagnostic") return;
     if (state.diagnostic?.sessionId === session.id) return;
-    const questions = session.questionIds.map((id) => QUESTION_BY_ID.get(id)).filter((item): item is Question => Boolean(item));
+    const questions = session.questionIds.map((id) => catalogue.byId.get(id)).filter((item): item is Question => Boolean(item));
     const byDomain = new Map<DomainId, { correct: number; total: number }>();
     let correct = 0;
     for (const question of questions) {
@@ -213,17 +258,30 @@ export function PracticeSessionPage() {
     }
     const weak = [...byDomain.entries()].filter(([, bucket]) => bucket.total > 0 && bucket.correct / bucket.total < 0.7).map(([id]) => id);
     dispatch({ type: "save-diagnostic", at: session.submittedAt, sessionId: session.id, correct, total: questions.length, weakDomainIds: weak });
-  }, [session, state.diagnostic?.sessionId, dispatch]);
+  }, [catalogue, session, state.diagnostic?.sessionId, dispatch]);
 
   useEffect(() => {
-    if (!session?.timed || session.submittedAt || session.durationSeconds == null) return;
+    if (!catalogue || !session?.timed || session.submittedAt || session.durationSeconds == null) return;
     const elapsed = Math.floor((now - new Date(session.startedAt).getTime()) / 1000);
     if (session.durationSeconds - elapsed > 0) return;
-    const questions = session.questionIds.map((id) => QUESTION_BY_ID.get(id)).filter((item): item is Question => Boolean(item));
+    const questions = session.questionIds.map((id) => catalogue.byId.get(id)).filter((item): item is Question => Boolean(item));
+    if (questions.length === 0) return;
     dispatch({ type: "submit-practice", at: new Date().toISOString(), questions });
-  }, [session, now, dispatch]);
+  }, [catalogue, session, now, dispatch]);
+
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const revealedId = session?.revealMode === "each"
+    ? (session.responses[session.questionIds[session.currentIndex] ?? ""]?.revealed ? session.questionIds[session.currentIndex] : "")
+    : (session?.submittedAt ?? "");
+  useEffect(() => {
+    if (!revealedId) return;
+    feedbackRef.current?.focus();
+  }, [revealedId]);
 
   if (!session) return <Empty title="No quiz in progress" action={<Link className="btn primary" to="/practice">Choose a quiz</Link>}>Start a quiz from the practice centre.</Empty>;
+  if (!catalogue) return <p role="status">Loading the question bank…</p>;
+  const QUESTIONS = catalogue.questions;
+  const QUESTION_BY_ID = catalogue.byId;
   const question = QUESTION_BY_ID.get(session.questionIds[session.currentIndex] ?? "");
   const remaining = session.durationSeconds ? session.durationSeconds - Math.floor((now - new Date(session.startedAt).getTime()) / 1000) : null;
   if (!question) return <Empty title="This question is missing">The session points at an id that is not in the bank.</Empty>;
@@ -257,15 +315,16 @@ export function PracticeSessionPage() {
         {remaining !== null ? <div className={remaining < 60 ? "timer warn" : "timer"} aria-hidden="true">{clock(Math.max(0, remaining))}</div> : null}
       </div>
       <p className="muted">Question {session.currentIndex + 1} of {session.questionIds.length} · {plural(answered, "answered")} · {question.primarySkillId} · {question.difficulty}</p>
+      <button className="skip" type="button" onClick={() => document.getElementById("practice-question")?.focus()}>Skip question numbers</button>
       <div className="qnav" aria-label="Question navigator">
         {session.questionIds.map((id, index) => (
-          <button key={id} type="button" className={[index === session.currentIndex ? "current" : "", (session.responses[id]?.selected.length ?? 0) > 0 ? "answered" : "", session.responses[id]?.flagged ? "flagged" : ""].join(" ")} onClick={() => dispatch({ type: "navigate-practice", index, at: new Date().toISOString() })}>
+          <button key={id} type="button" className={[index === session.currentIndex ? "current" : "", (session.responses[id]?.selected.length ?? 0) > 0 ? "answered" : "", session.responses[id]?.flagged ? "flagged" : ""].join(" ")} aria-label={`Question ${index + 1}`} onClick={() => dispatch({ type: "navigate-practice", index, at: new Date().toISOString() })}>
             {index + 1}
           </button>
         ))}
       </div>
       {question.caseStudyBrief ? <p className="callout"><strong>{question.caseStudyTitle}.</strong> {question.caseStudyBrief}</p> : null}
-      <p>{question.stem}</p>
+      <p id="practice-question" tabIndex={-1}>{question.stem}</p>
       {question.type === "multi" ? <p>Select {question.selectCount}. {response.selected.length} selected.</p> : null}
       <div className="stack">
         {options.map((option) => {
@@ -300,7 +359,7 @@ export function PracticeSessionPage() {
         {!session.submittedAt ? <button className="btn" type="button" onClick={() => setConfirm(true)}>Submit quiz</button> : null}
         <button className="btn ghost" type="button" onClick={() => dispatch({ type: "clear-practice" })}>Leave session</button>
       </div>
-      {revealed ? <Explanation question={question} selected={response.selected} similar={similar} /> : null}
+      {revealed ? <div ref={feedbackRef} id="practice-feedback" tabIndex={-1}><Explanation question={question} selected={response.selected} similar={similar} /></div> : null}
       {session.submittedAt ? <QuizSummary session={session} onReview={(index) => dispatch({ type: "navigate-practice", index, at: new Date().toISOString() })} /> : null}
       {confirm ? (
         <Modal title="Submit this quiz?" onClose={() => setConfirm(false)}>
@@ -317,8 +376,9 @@ export function PracticeSessionPage() {
 
 function Explanation({ question, selected, similar }: { question: Question; selected: string[]; similar?: Question }) {
   const { dispatch, state } = useLearner();
+  const cards = useFlashcardBank();
   const grade = gradeSelection(question, selected);
-  const relatedCard = FLASHCARDS.find((item) => item.skillIds.includes(question.primarySkillId));
+  const relatedCard = cards?.find((item) => item.skillIds.includes(question.primarySkillId));
   const [detail, setDetail] = useState("");
   const [category, setCategory] = useState<"accuracy" | "ambiguity" | "typo" | "other">("ambiguity");
   return (
@@ -337,6 +397,13 @@ function Explanation({ question, selected, similar }: { question: Question; sele
         ))}
       </ul>
       <p>Related lesson: <Link to={`/learn/${question.primarySkillId}`}>{question.primarySkillId}</Link></p>
+      {!grade.correct && visualsForSkills(question.skillIds).length > 0 ? (
+        <p>
+          Explore the architecture: {visualsForSkills(question.skillIds).map((visual) => (
+            <Link key={visual.id} className="btn" to={visual.href}>{visual.title}</Link>
+          ))}
+        </p>
+      ) : null}
       {relatedCard ? <p>Related flashcard: <Link to={`/cards?card=${relatedCard.id}`}>{relatedCard.front.slice(0, 80)}</Link></p> : null}
       {question.sources.length > 0 ? (
         <ul>{question.sources.map((source, index) => <li key={`${source.url}-${index}`}><a href={source.url}>{source.title}</a></li>)}</ul>
@@ -365,13 +432,17 @@ function Explanation({ question, selected, similar }: { question: Question; sele
         setDetail("");
       }}>
         <h3>Report a problem</h3>
-        <select value={category} onChange={(event) => setCategory(event.target.value as typeof category)}>
-          <option value="accuracy">Accuracy</option>
-          <option value="ambiguity">Ambiguity</option>
-          <option value="typo">Typo</option>
-          <option value="other">Other</option>
-        </select>
-        <textarea value={detail} onChange={(event) => setDetail(event.target.value)} required placeholder="What looks wrong?" />
+        <label>Problem type
+          <select value={category} onChange={(event) => setCategory(event.target.value as typeof category)}>
+            <option value="accuracy">Accuracy</option>
+            <option value="ambiguity">Ambiguity</option>
+            <option value="typo">Typo</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label>What looks wrong?
+          <textarea value={detail} onChange={(event) => setDetail(event.target.value)} required placeholder="What looks wrong?" />
+        </label>
         <button className="btn" type="submit">Save report locally</button>
       </form>
     </section>
@@ -379,7 +450,9 @@ function Explanation({ question, selected, similar }: { question: Question; sele
 }
 
 function QuizSummary({ session, onReview }: { session: PracticeSession; onReview: (index: number) => void }) {
-  const questions = session.questionIds.map((id) => QUESTION_BY_ID.get(id)).filter((item): item is Question => Boolean(item));
+  const catalogue = useQuestionCatalogue();
+  if (!catalogue) return <p role="status">Loading the question bank…</p>;
+  const questions = session.questionIds.map((id) => catalogue.byId.get(id)).filter((item): item is Question => Boolean(item));
   const correct = questions.filter((question) => gradeSelection(question, session.responses[question.id]?.selected ?? []).correct).length;
   const incorrectIndex = questions.findIndex((question) => !gradeSelection(question, session.responses[question.id]?.selected ?? []).correct);
   const unansweredIndex = session.questionIds.findIndex((id) => (session.responses[id]?.selected.length ?? 0) === 0);
@@ -401,10 +474,11 @@ function QuizSummary({ session, onReview }: { session: PracticeSession; onReview
 export function ExamHomePage() {
   const { state, dispatch } = useLearner();
   const navigate = useNavigate();
-  const bank = QUESTIONS.filter((question) => question.origin === "bank");
+  const catalogue = useQuestionCatalogue();
+  const bank = (catalogue?.questions ?? []).filter((question) => question.origin === "bank");
   const [block, setBlock] = useState("");
   const start = () => {
-    if (state.exam) return;
+    if (!catalogue || state.exam) return;
     const avoid = [...new Set(state.exams.flatMap((exam) => exam.questionIds))];
     const paper = buildMockExam(bank, uid("exam"), avoid);
     if (paper.questionIds.length < 75 || paper.shortages.length > 0) {
@@ -440,9 +514,11 @@ export function ExamHomePage() {
         <ul>
           {EXAM_FACTS.scoringNotes.map((note) => <li key={note}>{note}</li>)}
         </ul>
-        <button className="btn primary" type="button" onClick={start} disabled={Boolean(state.exam)}>
-          {state.exam ? "An exam is already open" : "Start a 75-question exam"}
-        </button>
+        {catalogue ? (
+          <button className="btn primary" type="button" onClick={start} disabled={Boolean(state.exam)}>
+            {state.exam ? "An exam is already open" : "Start a 75-question exam"}
+          </button>
+        ) : <p role="status">Loading the question bank…</p>}
         {state.exam ? <Link to="/exam/session">Resume the open exam</Link> : null}
         {block ? <p className="callout" role="status">{block}</p> : null}
       </section>
@@ -470,17 +546,20 @@ export function ExamSessionPage() {
   const [ack, setAck] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const warned = useRef(false);
+  const catalogue = useQuestionCatalogue(Boolean(session));
+  const QUESTION_BY_ID = catalogue?.byId;
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
-  const question = session ? QUESTION_BY_ID.get(session.questionIds[session.currentIndex] ?? "") : undefined;
+  const question = session && QUESTION_BY_ID ? QUESTION_BY_ID.get(session.questionIds[session.currentIndex] ?? "") : undefined;
   const remaining = session ? session.durationSeconds - Math.floor((now - new Date(session.startedAt).getTime()) / 1000) : 0;
 
   const submit = () => {
-    if (!session || claimedExamIds.has(session.id)) return;
-    claimedExamIds.add(session.id);
+    if (!session || !QUESTION_BY_ID || claimedExamIds.has(session.id)) return;
     const questions = session.questionIds.map((id) => QUESTION_BY_ID.get(id)).filter((item): item is Question => Boolean(item));
+    if (questions.length === 0) return;
+    claimedExamIds.add(session.id);
     const id = session.id;
     dispatch({ type: "submit-exam", questions, at: new Date().toISOString() });
     navigate(`/exam/results/${id}`);
@@ -505,7 +584,7 @@ export function ExamSessionPage() {
     submit();
     // Submit once when the clock reaches zero. claimedExamIds blocks a second call.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session?.id, remaining <= 0]);
+  }, [session?.id, remaining <= 0, catalogue]);
 
   useEffect(() => {
     if (!session || remaining <= 0) return;
@@ -520,6 +599,7 @@ export function ExamSessionPage() {
     }
   }, [remaining, session, state.preferences.sound, state.preferences.haptics, state.preferences.timerWarningMinutes]);
 
+  if (session && !catalogue) return <p role="status">Loading the question bank…</p>;
   if (!session || !question) return <Empty title="No exam in progress" action={<Link className="btn primary" to="/exam">Exam centre</Link>}>Start a mock when you want a timed sitting.</Empty>;
   const response = session.responses[question.id] ?? { selected: [] };
   const options = orderedOptions(question, session.optionOrder[question.id]);
@@ -543,12 +623,13 @@ export function ExamSessionPage() {
         <div className="sr" aria-live="polite">{announcement}</div>
       </div>
       <p className="muted">{unanswered} unanswered · {flagged} flagged · explanations stay hidden until you submit</p>
-      <div className="qnav">
+      <button className="skip" type="button" onClick={() => document.getElementById("exam-question")?.focus()}>Skip question numbers</button>
+      <div className="qnav" aria-label="Question navigator">
         {session.questionIds.map((id, index) => (
-          <button key={id} className={[index === session.currentIndex ? "current" : "", (session.responses[id]?.selected.length ?? 0) > 0 ? "answered" : "", session.responses[id]?.flagged ? "flagged" : ""].join(" ")} type="button" onClick={() => dispatch({ type: "navigate-exam", index, at: new Date().toISOString() })}>{index + 1}</button>
+          <button key={id} className={[index === session.currentIndex ? "current" : "", (session.responses[id]?.selected.length ?? 0) > 0 ? "answered" : "", session.responses[id]?.flagged ? "flagged" : ""].join(" ")} type="button" aria-label={`Question ${index + 1}`} onClick={() => dispatch({ type: "navigate-exam", index, at: new Date().toISOString() })}>{index + 1}</button>
         ))}
       </div>
-      <p><strong>{session.currentIndex + 1}.</strong> {question.stem}</p>
+      <p id="exam-question" tabIndex={-1}><strong>{session.currentIndex + 1}.</strong> {question.stem}</p>
       {question.type === "multi" ? <p>Select {question.selectCount}. {response.selected.length} selected.</p> : null}
       <div className="stack">
         {options.map((option) => (
@@ -588,8 +669,11 @@ export function ExamSessionPage() {
 export function ExamResultsPage() {
   const { attemptId = "" } = useParams();
   const { state } = useLearner();
+  const catalogue = useQuestionCatalogue();
   const attempt = state.exams.find((item) => item.id === attemptId);
   if (!attempt) return <Empty title="Result not found">That attempt is not in local history.</Empty>;
+  if (!catalogue) return <p role="status">Loading the question bank…</p>;
+  const QUESTION_BY_ID = catalogue.byId;
   const missed = attempt.questionIds.map((id) => QUESTION_BY_ID.get(id)).filter((question): question is Question => Boolean(question) && !gradeSelection(question!, attempt.responses[question!.id]?.selected ?? []).correct);
   const questions = attempt.questionIds.map((id) => QUESTION_BY_ID.get(id)).filter((item): item is Question => Boolean(item));
   const skills = skillTally(questions, attempt.responses).sort((a, b) => a.correct / a.total - b.correct / b.total);
@@ -702,7 +786,8 @@ export function FlashcardPage() {
   const [deckName, setDeckName] = useState("");
   const [deckId, setDeckId] = useState(params.get("card") ? "all" : "due");
   const focusId = params.get("card");
-  const cards = useMemo(() => [...FLASHCARDS, ...state.personalCards], [state.personalCards]);
+  const bank = useFlashcardBank();
+  const cards = useMemo(() => [...(bank ?? []), ...state.personalCards], [bank, state.personalCards]);
   const filtered = cards.filter((card) => {
     if (focusId) return card.id === focusId;
     if (domainId && !card.domainIds.includes(domainId)) return false;
@@ -755,7 +840,7 @@ export function FlashcardPage() {
         <input value={deckName} onChange={(event) => setDeckName(event.target.value)} placeholder="New deck name" />
         <button className="btn" type="submit">Create deck</button>
       </form>
-      {!card ? <Empty title="No cards in this deck">Change the filter, or wait until a card is due.</Empty> : (
+      {!bank ? <p role="status">Loading flashcards…</p> : !card ? <Empty title="No cards in this deck">Change the filter, or wait until a card is due.</Empty> : (
         <article className="card stack">
           <div className="cluster">
             <Pill>{card.kind}</Pill>
@@ -785,14 +870,14 @@ export function FlashcardPage() {
 }
 
 export function LabPage() {
-  const scenarios = SCENARIOS;
+  const scenarios = useScenarioBank();
   return (
     <div className="stack">
       <header>
         <h1>Scenario lab</h1>
         <p className="lede">Multi-step architecture decisions with partial credit only when the rubric allows it. A wrong choice on a multi-select zeroes that decision.</p>
       </header>
-      {scenarios.length === 0 ? <Empty title="No scenarios loaded">Scenario files have not been added yet.</Empty> : (
+      {!scenarios ? <p role="status">Loading scenarios…</p> : scenarios.length === 0 ? <Empty title="No scenarios loaded">Scenario files have not been added yet.</Empty> : (
         <ul className="list">
           {scenarios.map((scenario) => (
             <li key={scenario.id}>
@@ -810,11 +895,13 @@ export function LabPage() {
 
 export function ScenarioPage() {
   const { scenarioId = "" } = useParams();
-  const scenario = SCENARIOS.find((item) => item.id === scenarioId);
+  const scenarios = useScenarioBank();
+  const scenario = scenarios?.find((item) => item.id === scenarioId) ?? null;
   const { dispatch } = useLearner();
   const [answers, setAnswers] = useState<Record<string, { selected: string[]; ordered: string[] }>>({});
   const [result, setResult] = useState<ReturnType<typeof scoreScenario> | null>(null);
   const scored = useRef(false);
+  if (!scenarios) return <p role="status">Loading this scenario…</p>;
   if (!scenario) return <Empty title="Scenario not found">That case is not in the catalogue.</Empty>;
   const ensure = (decision: ScenarioDecision) => answers[decision.id] ?? { selected: [], ordered: decision.options.map((option) => option.id) };
 

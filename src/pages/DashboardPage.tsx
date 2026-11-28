@@ -134,6 +134,11 @@ export function DashboardPage() {
         </article>
       </section>
       <p className="callout">Readiness is an estimate from your practice, not a guarantee that you will pass, and not a conversion into the official 100–1,000 scaled score.</p>
+      <article className="card stack">
+        <h2>Visual studio</h2>
+        <p>Five interactive architecture prototypes: a landing zone, Transit Gateway, disaster recovery, event-driven patterns, and a database decision tree.</p>
+        <Link className="btn" to="/studio">Open the visual studio</Link>
+      </article>
     </div>
   );
 }

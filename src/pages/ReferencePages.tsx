@@ -6,6 +6,7 @@ import { searchDocuments, type SearchDocument } from "../lib/search";
 import { useLearner } from "../state/LearnerContext";
 import { BookmarkButton } from "../ui/actions";
 import { Crumbs, Empty, Flow, Pill } from "../ui/widgets";
+import { visualsForService } from "../visual/catalog";
 import { NoteBox } from "./LearnPages";
 import type { DomainId, ServiceScope } from "../types";
 
@@ -190,6 +191,12 @@ export function ServicePage() {
           <ul>{related.map((item) => <li key={item.id}><Link to={`/handbook/compare/${item.id}`}>{item.title}</Link></li>)}</ul>
         </section>
       ) : null}
+      {visualsForService(service.id).length > 0 ? (
+        <section className="card">
+          <h2>Visual studio</h2>
+          <ul>{visualsForService(service.id).map((visual) => <li key={visual.id}><Link to={visual.href}>{visual.title}</Link></li>)}</ul>
+        </section>
+      ) : null}
       <section className="card">
         <h2>Sources</h2>
         <ul>{service.sources.map((source) => <li key={source.url}><a href={source.url}>{source.title}</a>{source.verified ? ` · checked ${source.verified}` : ""}</li>)}</ul>
@@ -359,6 +366,7 @@ const KIND_LABEL: Record<SearchDocument["kind"], string> = {
   glossary: "Glossary",
   scenario: "Scenario",
   comparison: "Comparison",
+  visual: "Visual",
 };
 
 export function SearchPage() {
@@ -369,7 +377,9 @@ export function SearchPage() {
   useEffect(() => {
     let live = true;
     void import("../lib/searchCorpus").then((module) => {
-      if (live) setCorpus(module.searchCorpus());
+      void module.searchCorpus().then((documents) => {
+        if (live) setCorpus(documents);
+      });
     });
     return () => {
       live = false;

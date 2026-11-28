@@ -5,7 +5,7 @@
   --bg-muted: #e7e0d4;
   --ink: #1c1915;
   --ink-soft: #5e584e;
-  --line: #d5cbbd;
+  --line: #867f68;
   --accent: #0e5f5c;
   --accent-ink: #f7fffd;
   --copper: #8a4e22;
@@ -39,7 +39,7 @@
   --bg-muted: #27302c;
   --ink: #f3efe6;
   --ink-soft: #c3bbb0;
-  --line: #3a4641;
+  --line: #717973;
   --accent: #7fd1c8;
   --accent-ink: #10211f;
   --copper: #e0b089;
@@ -130,7 +130,7 @@ p { margin: 0.4rem 0; }
   position: sticky; top: 0; background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(8px); z-index: 2;
 }
-.menu-btn { display: none; }
+
 .search-form { flex: 1; display: flex; gap: 0.4rem; }
 .search-form input, input, select, textarea {
   font: inherit; color: inherit; background: var(--bg-elev);
@@ -158,6 +158,7 @@ textarea { width: 100%; min-height: 7rem; }
   background: var(--bg-elev); color: var(--ink); padding: 0.45rem 0.85rem;
   cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;
 }
+button.menu-btn { display: none; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .btn.danger { background: var(--bad); color: white; border-color: transparent; }
 .btn.ghost { background: transparent; }
@@ -229,9 +230,10 @@ button.card { font: inherit; text-align: left; cursor: pointer; color: inherit; 
   .sidebar {
     position: fixed; z-index: 4; transform: translateX(-105%); width: min(84vw, 300px);
     transition: transform 160ms ease;
+    visibility: hidden;
   }
-  .sidebar.open { transform: none; }
-  .menu-btn { display: inline-flex; }
+  .sidebar.open { transform: none; visibility: visible; }
+  button.menu-btn { display: inline-flex; }
   .grid.two, .grid.three, .grid.four { grid-template-columns: 1fr; }
   .topbar { padding-inline: 0.7rem; }
 }
