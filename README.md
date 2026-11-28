@@ -42,7 +42,7 @@ Vite prints a local URL, usually `http://localhost:4173`. That server is the pro
 
 ### GitHub Pages at the site root
 
-This fits a user or organization site at `https://<user>.github.io/`, or a custom domain whose files are the contents of `dist/`. This repository does not include a GitHub Actions workflow.
+This fits a user or organization site at `https://<user>.github.io/`, or a custom domain whose files are the contents of `dist/`. `.github/workflows/pages.yml` builds this repository on `main`, copies `dist/index.html` to `dist/404.html`, and publishes the organization site at `https://intuitors.github.io/`.
 
 Routes such as `/studio/landing-zone` exist in the browser. A refresh or a pasted link has no file at that path. Before you upload, copy `dist/index.html` to `dist/404.html`. GitHub Pages returns that file for a missing path, and the app reads the URL. The HTTP status is still 404. That is the Pages fallback.
 
