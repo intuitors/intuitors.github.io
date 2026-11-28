@@ -1,0 +1,2612 @@
+[
+  {
+    "skillId": "4.1.1",
+    "minutes": 12,
+    "services": [
+      "AWS Migration Hub",
+      "AWS Application Discovery Service"
+    ],
+    "needToKnow": "A migration wave is a set of applications that cut over together because they share data, a synchronous call, or a maintenance window. Portfolio assessment turns an inventory into that sequence. Start from business owners, criticality, and runtime dependencies, not from a server spreadsheet. Systems that write the same database, or that call each other inside a user request, belong in one wave. Shared foundations such as identity, DNS, and network connectivity are built or moved before the applications that need them. Early waves should be low risk so the landing zone, the operators, and the rollback path are proven before revenue systems move. Every wave needs entry criteria, a rehearsal, and a measured cutover.",
+    "whyItMatters": "A stateless tier moved ahead of the database it calls creates a long, fragile bridge and often a failed cutover. Discovery exists to find those edges before a date is promised. Leadership sees a calendar. Architects have to show which systems cannot be split and which pilot will teach the organization without putting peak revenue on the first attempt.",
+    "howItWorks": [
+      "Inventory applications, databases, file shares, batch jobs, and external endpoints, and name an owner for each.",
+      "Map runtime dependencies from connection and job evidence, and treat stale diagrams as a hint rather than proof.",
+      "Score criticality, coupling, and data gravity so shared databases and synchronous calls become wave anchors.",
+      "Cluster anything that must cut over together, then sequence foundations and low-risk systems ahead of those anchors.",
+      "Define entry criteria, a rehearsal, a rollback, and exit criteria before the window is booked."
+    ],
+    "deeper": "Direction of dependency matters. A reporting store can often follow its source. A checkout path that reads prices synchronously cannot leave its data behind without a designed bridge, and a bridge across sites is extra scope, not a default. Unknown owners and unmapped batch jobs are blockers. Revisit the map after each wave because retiring a system removes edges and sometimes reveals hidden jobs. When a configuration database and live connections disagree, believe the live connections for sequencing and the owner record for accountability.",
+    "whenToChoose": [
+      "Many applications must move and a single cutover would put the whole business at risk.",
+      "Diagrams are older than the running estate, or owners disagree about who calls whom.",
+      "Several systems share a database, a file share, or a hard latency path.",
+      "You need a pilot to prove the landing zone before core revenue systems move."
+    ],
+    "whenNotToChoose": [
+      "The scope is already one isolated application and one known data store.",
+      "Dependencies are proven and the only remaining choice is the migration pattern.",
+      "Collecting more inventory would delay a one-system deadline that is already fully mapped."
+    ],
+    "alternatives": [
+      {
+        "name": "Big-bang cutover",
+        "note": "Only for a small estate that has been fully rehearsed. The blast radius is the whole business."
+      },
+      {
+        "name": "Move when touched",
+        "note": "Avoids a program office but leaves shared data and identity unordered, so later cutovers collide."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "Discovery and extra waves cost program time. That is usually cheaper than repeating a failed core cutover."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "Wave design does not speed the application. A temporary cross-site bridge can add latency you did not budget."
+      },
+      {
+        "dimension": "security",
+        "assessment": "Inventory data is as sensitive as the estate. Scope collection credentials and keep the map access tight."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "Early pilots prove rollback while the source estate is still intact for later waves."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "Too many tiny waves exhaust the same operators. Too few waves hide coupling until the window."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "Real dependency graphs are messy. Cluster on shared data stores and synchronous calls instead of every packet."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "Collect",
+        "detail": "Owners, servers, data stores, batch calendars, and external parties."
+      },
+      {
+        "step": "Map",
+        "detail": "Runtime connections and jobs that the diagrams missed."
+      },
+      {
+        "step": "Cluster",
+        "detail": "Applications that share a cutover boundary."
+      },
+      {
+        "step": "Sequence",
+        "detail": "Foundations, then a low-risk pilot, then wave anchors."
+      },
+      {
+        "step": "Rehearse",
+        "detail": "Entry criteria and rollback before anyone changes production traffic."
+      }
+    ],
+    "scenario": {
+      "context": "Harborline Retail runs about 140 applications in two data centers. Checkout writes a shared Oracle database that also feeds overnight replenishment. Replenishment mounts a pricing file share. Store controllers call checkout synchronously for prices. The landing zone has never carried a production application. Peak season is four months away. A program manager wants the stateless checkout web tier moved next month and Oracle left behind until the following quarter so the first win looks smaller.",
+      "recommendation": "Do not split checkout from Oracle or the pricing share. Use a low-coupling brochure application as the pilot to prove identity, network, and rollback. Place checkout, Oracle, replenishment, and the share in one later wave with a rehearsed cutover, finished before peak season. A server list is not that plan."
+    },
+    "traps": [
+      "Treating a server inventory as if it were already a wave plan.",
+      "Moving a stateless tier first while its synchronous database stays behind.",
+      "Scheduling the most critical system as wave one to show progress."
+    ],
+    "takeaways": [
+      "Waves follow cutover boundaries, not organization charts.",
+      "Shared databases and synchronous calls are wave anchors.",
+      "Prove the landing zone with a low-risk pilot before core systems.",
+      "Unknown owners and unmapped batch jobs block a wave."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html"
+    ],
+    "contentStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Harborline Retail wants the stateless checkout web tier in next month's wave and the shared Oracle database plus pricing file share a quarter later. Store controllers read prices synchronously through checkout, and replenishment uses both Oracle and the share. The landing zone has never held production traffic. Which plan is sound?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "The decisive constraints are the synchronous store call and the shared Oracle and file-share data gravity. A pilot that does not use those dependencies can prove the landing zone. Checkout cannot move without them.",
+      "decisiveClues": [
+        "Synchronous pricing calls",
+        "Shared Oracle database",
+        "Pricing file share used by replenishment",
+        "Landing zone not yet proven"
+      ],
+      "services": [
+        "AWS Migration Hub"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Move checkout next month and leave Oracle on premises, using a private network path for synchronous calls until the database wave.",
+          "correct": false,
+          "why": "That split puts a synchronous revenue path across an unproven bridge and leaves replenishment behind its data."
+        },
+        {
+          "id": "b",
+          "text": "Move all 140 applications in one weekend so dependencies cannot be split.",
+          "correct": false,
+          "why": "A big-bang of an unmapped estate maximizes blast radius before the landing zone is proven."
+        },
+        {
+          "id": "c",
+          "text": "Pilot a low-coupling application to prove the landing zone, then cut over checkout, Oracle, replenishment, and the pricing share together.",
+          "correct": true,
+          "why": "The synchronous path and the shared data stores are one cutover boundary. The pilot teaches the platform without moving that boundary early."
+        },
+        {
+          "id": "d",
+          "text": "Move Oracle first so the cloud database is ready, and point on-premises checkout at it across the wide-area network.",
+          "correct": false,
+          "why": "The user path is still split, and store traffic now depends on a remote database during peak preparation."
+        }
+      ]
+    }
+  },
+  {
+    "skillId": "4.1.2",
+    "minutes": 14,
+    "services": [
+      "AWS Transform MGN",
+      "AWS Transform",
+      "Amazon EC2"
+    ],
+    "needToKnow": "AWS Transform MGN, previously AWS Application Migration Service, is the rehost path. It continuously replicates source servers at block level into a staging area and launches them as Amazon EC2 instances for tests and then for cutover. The source keeps serving traffic during replication and during a test launch. Cutover is a short application window: fence writes, launch the cutover instance from the replicated disks, shift traffic, validate, and finalize. Finalizing stops replication and discards the staging resources. It is not a standing disaster-recovery pair. AWS Transform is a separate exam-guide name for broader modernization. Do not treat every Transform feature as the MGN replication engine. Verify current product boundaries before you depend on a console name.",
+    "whyItMatters": "Rehost is how a large, supported estate leaves a data center when a rewrite is not funded. MGN matters because the bulk of the data copy happens before the window. Teams that snapshot once, or rebuild servers by hand, spend the window copying. The exam trap is to hear the Transform brand and answer with a refactor, or to finalize cutover and still claim ongoing replication.",
+    "howItWorks": [
+      "Install the replication agent, or install it at scale with the connector, so each supported source server streams block changes.",
+      "Replication resources in a staging subnet hold the copy while the source stays in production.",
+      "When replication is healthy, launch test instances. The source keeps serving. Fix boot, drivers, networking, and licensing.",
+      "At cutover, fence source writes, launch cutover instances from the current replicated state, and move traffic.",
+      "After validation, finalize. Replication stops. Post-launch actions can adjust the instance; they do not decompose the application."
+    ],
+    "deeper": "MGN is application-agnostic because it copies disks, not transactions. That helps a fast exit and still requires an application-level write fence so the cutover instance is not missing commits. A cutover instance does not keep receiving source writes after launch, so a long period with both sides open will diverge. A new test launch replaces the previous test instance. Stalled or lagging replication is a cutover blocker. Supported operating systems are a design constraint. Verify the current MGN documentation rather than assuming every appliance can be rehosted. The Transform MGN FAQ checked on 28 November 2026 says Application Migration Service was renamed to AWS Transform MGN, that the capabilities and replication engine stayed, and that AWS Transform is the broader workflow that can drive discovery, wave planning, and rehost while the MGN console remains the hands-on path. Supported operating systems still change in the release notes. This lesson stays needs-review for that list, not for the rename itself.",
+    "whenToChoose": [
+      "The goal is lift-and-shift onto EC2 with a short cutover and the operating systems are supported.",
+      "Many servers must move and hand-built images will not scale.",
+      "You can rehearse with test launches while production remains on the source.",
+      "Rehost is an explicit first step, and replatform or refactor is a later, separately funded decision."
+    ],
+    "whenNotToChoose": [
+      "The same change window must redesign the service, move a database onto a managed engine, or split a monolith.",
+      "You need ongoing multi-Region recovery after the move. Finalizing MGN ends replication.",
+      "The source platform is unsupported or cannot run the agent. Verify before you promise the pattern."
+    ],
+    "alternatives": [
+      {
+        "name": "AWS Elastic Disaster Recovery",
+        "note": "Continuous block replication for drills, recovery, and failback. It is not a migration you finalize and walk away from."
+      },
+      {
+        "name": "Replatform or refactor",
+        "note": "Choose these when the requirement is less operations or a new architecture, not a faithful copy of the server."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "You pay for staging replication until cutover is finalized, and you avoid a rewrite in the exit window. Verify current pricing rather than assuming a free period."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "Block replication is designed not to require a long copy during cutover. Application performance still depends on the test and right-sized launch templates."
+      },
+      {
+        "dimension": "security",
+        "assessment": "Agents and staging networks are new privileged paths. Scope them to migration subnets and remove them at finalize."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "Test launches reduce cutover surprise. Finalizing removes the replica, so resilience after the move is a separate design."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "Waves, applications, and templates scale better than manual builds. Someone still owns lag, licensing, and the write fence."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "The server copy is simpler than a refactor and easier to misunderstand as modernization. Keep the product boundary explicit."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "Replicate",
+        "detail": "Agent-based continuous block copy into a staging subnet while the source serves users."
+      },
+      {
+        "step": "Test",
+        "detail": "Launch test instances from healthy replication without stopping the source."
+      },
+      {
+        "step": "Fence",
+        "detail": "Stop source writes for the application so the cutover image is complete."
+      },
+      {
+        "step": "Cut over",
+        "detail": "Launch cutover instances, shift traffic, and validate the business transaction."
+      },
+      {
+        "step": "Finalize",
+        "detail": "Stop replication and release staging resources only after the new side is accepted."
+      }
+    ],
+    "scenario": {
+      "context": "Lumenforge Industrial must leave its data center in six months. Plant scheduling runs on 80 Windows and Linux virtual machines whose operating systems are supported. The vendor will not certify a rewrite this year. Operators can take a short per-application outage on weekends and want rehearsals that do not stop production. A director has labeled the program AWS Transform modernization and expects microservices plus ongoing replication back to the data center. That data center contract ends in month six.",
+      "recommendation": "Use AWS Transform MGN to rehost: replicate, test-launch, cut over by wave, then finalize. Keep microservice work out of this exit. Do not leave the expiring site as a disaster-recovery target. Say explicitly that broader AWS Transform modernization features are a different decision, and verify current product boundaries before procurement language is frozen. This item is needs-review because that naming boundary still moves."
+    },
+    "traps": [
+      "Finalizing cutover and still describing MGN as the disaster-recovery replica.",
+      "Treating the AWS Transform name as proof that the rehost also refactors the application.",
+      "Leaving the source writable after the cutover instance is launched, then serving a diverged copy."
+    ],
+    "takeaways": [
+      "AWS Transform MGN is block-level rehost, formerly Application Migration Service.",
+      "Test while the source is live; finalize stops replication.",
+      "AWS Transform is the broader modernization name. Verify the current boundary.",
+      "A rewrite or ongoing disaster recovery is a different service decision."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/mgn/latest/ug/what-is-application-migration-service.html",
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-in-scope-services.html"
+    ],
+    "contentStatus": "needs-review",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Lumenforge must exit a data center in six months. Eighty supported virtual machines run plant scheduling. No rewrite is certified. The team can rehearse without stopping production and then take a short weekend cutover. A sponsor asks to use AWS Transform so the same project creates microservices and keeps replication to the old site after the contract ends. What should the team do?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "Supported servers, a short cutover, and live rehearsals point to AWS Transform MGN. The rewrite and the post-exit replica are not properties of that rehost. Verify product boundaries because AWS Transform is also a separate exam-guide name.",
+      "decisiveClues": [
+        "Supported operating systems",
+        "No certified rewrite",
+        "Rehearsal without stopping production",
+        "Old site contract ends"
+      ],
+      "services": [
+        "AWS Transform MGN",
+        "AWS Transform"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Rehost with AWS Transform MGN: continuous replication, test launches, cutover, then finalize. Schedule any refactor later, and do not use the expiring site as disaster recovery. Verify current Transform versus MGN boundaries.",
+          "correct": true,
+          "why": "The requirements match block-level rehost. Finalizing ends replication, the old site will not exist, and the Transform brand does not by itself authorize a refactor."
+        },
+        {
+          "id": "b",
+          "text": "Use Elastic Disaster Recovery, then finalize cutover so replication stops and the servers are considered migrated.",
+          "correct": false,
+          "why": "Elastic Disaster Recovery is for ongoing recovery and failback, not for a migration lifecycle that ends replication as the success condition."
+        },
+        {
+          "id": "c",
+          "text": "Adopt AWS Transform modernization features to split scheduling into microservices during the exit because the sponsor used the Transform name.",
+          "correct": false,
+          "why": "That conflates the broader modernization family with MGN rehost and ignores the vendor's refusal to certify a rewrite."
+        },
+        {
+          "id": "d",
+          "text": "Take one snapshot the week of exit and import images, skipping test launches to save time.",
+          "correct": false,
+          "why": "A late one-time copy puts the data transfer inside the window and skips the rehearsal MGN test launches are for."
+        }
+      ]
+    }
+  },
+  {
+    "skillId": "4.1.3",
+    "minutes": 12,
+    "services": [
+      "AWS Database Migration Service",
+      "AWS DataSync",
+      "AWS Schema Conversion Tool"
+    ],
+    "needToKnow": "AWS Database Migration Service moves database data. A full load plus change data capture keeps the source online until a short cutover, which is the usual path onto Amazon RDS or Aurora. Heterogeneous engine changes also need schema and SQL conversion. AWS Schema Conversion Tool is the in-scope conversion companion; verify whether your workflow also uses DMS schema conversion, and still test application SQL. AWS DataSync moves file and object data among NFS, SMB, HDFS, object storage, and services such as Amazon S3, Amazon EFS, and Amazon FSx. It is not a transactional log applier. Choose the tool from the shape of the data, not from the fact that both stores sit in one data center.",
+    "whyItMatters": "The wrong copy tool either cannot keep up with commits or does not understand files. An open database copied as files is not a consistent target. A database migration task aimed at a static archive adds friction and still misses share metadata. Professional questions turn on downtime, open transactions, and whether the target is an engine or a file system.",
+    "howItWorks": [
+      "Classify each store as a transactional database, a file share, or an object archive.",
+      "For a short database downtime window, full-load and capture changes, then fence writes, let capture catch up, and repoint the application.",
+      "For a heterogeneous engine, convert schema and validate SQL before cutover. Data movement alone does not make queries valid.",
+      "For shares and object trees, run DataSync, keep the metadata you need, and schedule a final incremental sync inside the window if the share must match the cutover.",
+      "Retire the migration path after cutover so two writers do not remain by accident."
+    ],
+    "deeper": "Change-data lag is a cutover gate. If the target applies changes slower than the source commits, a plan measured in minutes is false until you tune or reduce load. Full load also reads the source heavily, so schedule it when the business can tolerate that. DataSync fits one-time and repeated file migration, including a final incremental pass. It will not replay database transactions. Ongoing read scale after go-live is a replica or a managed global feature, not a migration task left running. Network paths and identity for both tools should exist only for the migration endpoints.",
+    "whenToChoose": [
+      "Use DMS when the source and target are databases and downtime must stay short.",
+      "Use schema conversion plus DMS when the engine changes and SQL behavior must be proven.",
+      "Use DataSync when the payload is files or objects and incremental sync until cutover is enough.",
+      "Use both in one program when a database and a share have different shapes, even if one business owns both."
+    ],
+    "whenNotToChoose": [
+      "Do not use DataSync as the consistency mechanism for an open OLTP database.",
+      "Do not use DMS as the primary tool for a large unstructured share.",
+      "Do not leave a migration replication task in place and call it production high availability."
+    ],
+    "alternatives": [
+      {
+        "name": "Native backup and restore or engine replicas",
+        "note": "Often simpler for a homogeneous move, and weaker when you need a managed heterogeneous cutover."
+      },
+      {
+        "name": "AWS Transform MGN block replication",
+        "note": "Moves the whole server, including database files on disk, but does not convert schema or land you on a managed engine."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "You pay for replication instances or DataSync transfers during the move, and you avoid a long outage window."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "Full load can stress the source. CDC and DataSync incremental passes are what make the final window short."
+      },
+      {
+        "dimension": "security",
+        "assessment": "Migration endpoints are privileged. Restrict paths, encrypt in transit, and remove tasks after cutover."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "A rehearsed catch-up is more recoverable than a weekend file copy of an open database."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "Someone must watch lag and task failures. A green full load is not permission to cut over."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "Two tools are simpler than bending one tool across data shapes. Schema conversion adds real test scope."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "Classify",
+        "detail": "Database transactions versus files or objects."
+      },
+      {
+        "step": "Convert",
+        "detail": "Schema and SQL only when the engine changes."
+      },
+      {
+        "step": "Load",
+        "detail": "Full load for the database, or an initial DataSync pass for the share."
+      },
+      {
+        "step": "Catch up",
+        "detail": "CDC lag or a final incremental file sync as the cutover gate."
+      },
+      {
+        "step": "Repoint",
+        "detail": "Fence writers, validate, then retire the migration task."
+      }
+    ],
+    "scenario": {
+      "context": "Orchard Books runs an ERP on SQL Server that must move to Aurora PostgreSQL. The business will accept at most 30 minutes without writes. A separate 40 TB image archive lives on an SMB share and must land in Amazon S3. The archive is not inside the SQL Server data files. A proposal says to DataSync both stores because both are data, and to finish the database by copying the volume onto a new instance and calling it PostgreSQL.",
+      "recommendation": "Convert schema and SQL, then use DMS full load plus change data capture for SQL Server to Aurora, with lag as the gate for the 30-minute window. Use DataSync for the SMB archive into S3. Do not block-copy the SQL Server volume and present it as a PostgreSQL migration. Retire both tasks after validation."
+    },
+    "traps": [
+      "Choosing DataSync because the word data applies to a live relational database.",
+      "Running a heterogeneous DMS task with no schema or application SQL tests.",
+      "Treating change-data lag as a dashboard nicety instead of the cutover gate."
+    ],
+    "takeaways": [
+      "DMS moves databases, including full load and change data capture.",
+      "DataSync moves files and objects, including a final incremental sync.",
+      "Heterogeneous engines need conversion and SQL tests, not only row copy.",
+      "Turn migration tasks off after cutover. They are not the high-availability design."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html",
+      "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html"
+    ],
+    "contentStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Orchard Books must move a live SQL Server ERP to Aurora PostgreSQL with no more than 30 minutes of write downtime, and must copy a 40 TB SMB image archive to Amazon S3. The archive is not stored inside the database files. Which design fits?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "Thirty minutes of write downtime requires database change capture after a full load, plus schema conversion because the engine changes. The SMB archive is a DataSync workload.",
+      "decisiveClues": [
+        "30-minute write downtime",
+        "Engine change to Aurora PostgreSQL",
+        "SMB archive separate from the database"
+      ],
+      "services": [
+        "AWS Database Migration Service",
+        "AWS DataSync",
+        "AWS Schema Conversion Tool"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Use DataSync for the database and the archive, because both are data that must reach AWS.",
+          "correct": false,
+          "why": "DataSync does not apply database transactions. An open SQL Server copy would not be a consistent PostgreSQL database."
+        },
+        {
+          "id": "b",
+          "text": "Schema-convert and use DMS full load plus change data capture for SQL Server to Aurora. Use DataSync for the SMB archive to S3.",
+          "correct": true,
+          "why": "The database needs transactional catch-up inside a short write fence. The share is a file migration. The tools match the data shapes."
+        },
+        {
+          "id": "c",
+          "text": "Rehost the SQL Server volume with block replication and open those files as Aurora PostgreSQL.",
+          "correct": false,
+          "why": "Block copy preserves the original engine's files. It does not convert SQL Server into Aurora PostgreSQL."
+        },
+        {
+          "id": "d",
+          "text": "Use DMS to copy the SMB files and use DataSync change data capture for SQL Server.",
+          "correct": false,
+          "why": "That swaps the tools. DMS is the database path and DataSync is the file path."
+        }
+      ]
+    }
+  },
+  {
+    "skillId": "4.1.4",
+    "minutes": 12,
+    "services": [
+      "Amazon RDS",
+      "Amazon Aurora",
+      "Amazon ECS",
+      "AWS Lambda"
+    ],
+    "needToKnow": "Replatform keeps the application's behavior and changes the platform so AWS operates more of the stack. Common moves are a self-managed database to Amazon RDS or Amazon Aurora, a virtual-machine process to Amazon ECS, or a small scheduled job to AWS Lambda. You are not decomposing the domain into new services. You accept managed-service rules: supported engines and versions, no arbitrary host access on RDS, task definitions instead of snowflake servers, and a runtime that actually fits the job. The benefit is less patching and managed failover inside the service. The cost is any feature or agent the managed service does not offer. Multi-AZ on the new database is a zonal availability choice, not a multi-Region disaster-recovery decision.",
+    "whyItMatters": "Many exits recreate the same patching burden on Amazon EC2. Replatform is the middle path when a rewrite will not finish, but staying self-managed will not meet staffing or recovery goals. Exam questions separate it from rehost, which preserves servers, and refactor, which changes structure. The deciding requirement is usually operational overhead, plus proof the managed service supports what the application already uses.",
+    "howItWorks": [
+      "List components whose operations hurt and whose external behavior can stay the same.",
+      "Map engine version, extensions, agents, and job shape to the managed service. An unsupported feature stops the pattern.",
+      "Migrate the database with a rehearsed DMS or native path onto Multi-AZ RDS or Aurora when zonal availability is required.",
+      "Containerize an existing long-running process for ECS instead of inventing new service boundaries.",
+      "Move only short, idempotent, event-shaped jobs to Lambda. Leave long-lived local-disk workers off Lambda."
+    ],
+    "deeper": "Read replicas on the new platform are for read scale unless you deliberately promote them. Promotion lag is not the recovery point of a synchronous Multi-AZ standby, and neither construct is a Regional disaster plan. ECS on Fargate removes instance patching. ECS on EC2 keeps it. Connection pooling, timeout behavior, and secret rotation change during a database replatform even when SQL stays. Budget tests for those edges. A slow cloud database complaint is often a pooling or index problem uncovered by the move, not a reason to abandon the pattern without evidence.",
+    "whenToChoose": [
+      "The outcome is less patching or a supported managed engine, and business behavior can stay.",
+      "The engine, extensions, and runtime are supported, or the gaps are replaceable.",
+      "A refactor would outlast the staffing or data-center deadline.",
+      "You can test the existing application on the managed target before cutover."
+    ],
+    "whenNotToChoose": [
+      "A mandatory operating-system agent or engine feature is absent on the managed service.",
+      "The real pain is independent release of different business capabilities. That is a refactor.",
+      "The only goal is to leave hardware quickly and the database platform cannot change in this window. That is rehost."
+    ],
+    "alternatives": [
+      {
+        "name": "Rehost with AWS Transform MGN",
+        "note": "Fastest faithful copy of the servers, and the operating-system patching stays with you."
+      },
+      {
+        "name": "Refactor",
+        "note": "Justified when bounded contexts must release, scale, or fail independently. It is a larger change than replatform."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "You trade instance and license operations for managed-service charges. Model the real bill. Do not assume managed always costs less."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "Managed engines and Fargate remove host tuning. You can still miss performance if pooling and storage choices are wrong."
+      },
+      {
+        "dimension": "security",
+        "assessment": "You lose arbitrary host access. Gain managed patching, encryption options, and a smaller custom admin surface."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "Multi-AZ managed databases improve zonal failover. They do not replace backups or a Regional design."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "The team stops patching hosts and starts managing task definitions, parameters, and service quotas."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "Replatform is less complex than microservices and more complex than a straight rehost because behavior must be retested on new constraints."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "Fit",
+        "detail": "Confirm engine, extensions, and job shape against the managed service."
+      },
+      {
+        "step": "Migrate data",
+        "detail": "Rehearse the database path and a short write fence."
+      },
+      {
+        "step": "Retarget compute",
+        "detail": "Run the same application as tasks, or as functions only when the job fits."
+      },
+      {
+        "step": "Prove",
+        "detail": "Test behavior, pooling, and failover inside one Region."
+      },
+      {
+        "step": "Cut over",
+        "detail": "Shift traffic and keep a source rollback until validation ends."
+      }
+    ],
+    "scenario": {
+      "context": "Plover Media runs a Java monolith and PostgreSQL on virtual machines. Two engineers spend most of each week patching hosts. The board wants that operational work gone this year. No product rewrite is funded, and no business capability needs its own release train. The PostgreSQL features they use are supported on Aurora PostgreSQL. A consultant recommends fifteen microservices and a move of the long-running monolith onto Lambda because Lambda is managed.",
+      "recommendation": "Replatform the database to Aurora PostgreSQL and run the same monolith as a service on Amazon ECS. Use a rehearsed migration and test pooling. Do not split service boundaries and do not put the long-lived process on Lambda. Treat a Regional recovery objective, if one appears later, as a separate design from Multi-AZ."
+    },
+    "traps": [
+      "Calling a move to ECS a refactor when boundaries and behavior did not change.",
+      "Treating a read replica as the Multi-AZ failover, or Multi-AZ as multi-Region recovery.",
+      "Putting a long-running process that needs local disk and a resident session onto Lambda."
+    ],
+    "takeaways": [
+      "Replatform changes the platform and keeps behavior.",
+      "RDS, Aurora, ECS, and Lambda are typical targets only when the workload fits.",
+      "Unsupported extensions stop the pattern.",
+      "Multi-AZ is zonal high availability, not a Regional disaster plan."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html"
+    ],
+    "contentStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Plover Media wants host patching gone this year. A Java monolith and feature-compatible PostgreSQL run on virtual machines. No rewrite is funded, and no capability needs an independent release. Which approach meets that requirement?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "The requirement is operational overhead, not a new architecture and not merely a data-center exit. Supported PostgreSQL features make Aurora a fit. ECS keeps the same application without a microservice program.",
+      "decisiveClues": [
+        "Patching is the pain",
+        "No funded rewrite",
+        "Features supported on Aurora PostgreSQL",
+        "No independent release requirement"
+      ],
+      "services": [
+        "Amazon Aurora",
+        "Amazon ECS"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Rehost onto EC2 with AWS Transform MGN and keep self-managed PostgreSQL so the cutover is fastest.",
+          "correct": false,
+          "why": "Rehost preserves the patching burden that the board asked to remove."
+        },
+        {
+          "id": "b",
+          "text": "Decompose the monolith into microservices before leaving the virtual machines, because managed platforms imply new boundaries.",
+          "correct": false,
+          "why": "New boundaries are a refactor. Nothing in the requirement asks for independent release, and no rewrite is funded."
+        },
+        {
+          "id": "c",
+          "text": "Move the long-running monolith to Lambda and keep session state on local disk so there are no servers to patch.",
+          "correct": false,
+          "why": "Lambda fits short event-shaped work. A resident process with local disk does not become a fit because the service is managed."
+        },
+        {
+          "id": "d",
+          "text": "Replatform PostgreSQL to Aurora PostgreSQL and run the same monolith on Amazon ECS, after a rehearsed data migration.",
+          "correct": true,
+          "why": "Behavior stays, supported database operations move to Aurora, and the application tier stops being a set of patched virtual machines."
+        }
+      ]
+    }
+  },
+  {
+    "skillId": "4.1.5",
+    "minutes": 12,
+    "services": [
+      "Amazon API Gateway",
+      "AWS Lambda",
+      "Amazon ECS",
+      "Elastic Load Balancing"
+    ],
+    "needToKnow": "Refactor changes structure so teams can release, scale, and fail more independently. Microservices are justified by bounded contexts and different change rates, not by a target count of services. Serverless adoption fits event-driven or spiky work that matches the function model. The strangler fig pattern puts a stable facade in front of the legacy system and moves one capability at a time. The old path keeps serving everything else. Each extracted capability needs its own data ownership. Otherwise you moved the code and left a shared database as the hidden monolith. A big-bang rewrite is the opposite pattern: nothing is proven until the end, while the legacy system keeps changing.",
+    "whyItMatters": "Long rewrites fail because the business cannot wait and the old system does not freeze. Strangler fig makes modernization observable: one capability, one cut, one rollback. The exam also punishes needless microservices. If the pain is patching, replatform. If one capability must ship daily and another ships monthly, and they share a deployment and a database, that seam is the refactor.",
+    "howItWorks": [
+      "Name the capability that changes fastest or that must fail independently.",
+      "Place a facade where clients already integrate, such as an API or an event router.",
+      "Build the new path beside the old one and dual-run or compare results until they match.",
+      "Give the new capability a store it owns. Integrate with an API or events, not with cross-service table joins.",
+      "Shift only that capability's traffic. Delete the old path after it meets operational targets, then repeat."
+    ],
+    "deeper": "Two services writing one set of tables will couple their releases forever. Prefer an expand-and-contract change for the schema. A chain of synchronous microservices recreates the monolith's latency and availability with more timeouts. Give each new service an owner, a pipeline, and health signals before you extract the next. Serverless pieces belong where work is short-lived and idempotent. A refactor that cannot release independently is a new repository, not a new architecture. Keep the legacy system deployable until the facade no longer needs it.",
+    "whenToChoose": [
+      "Independent release, scale, or failure is an explicit requirement for a named capability.",
+      "You can fund a facade, a separate store, and a period of two paths.",
+      "The team can operate more than one deployable unit.",
+      "The legacy system must stay in production while the new path earns trust."
+    ],
+    "whenNotToChoose": [
+      "The only pain is patching, backups, or a data-center exit. Replatform or rehost.",
+      "Nobody can name the first bounded context, but the plan creates many services anyway.",
+      "A hard exit date leaves no time to dual-run. Move the platform first and refactor after."
+    ],
+    "alternatives": [
+      {
+        "name": "Replatform",
+        "note": "Same boundaries on RDS, Aurora, ECS, or a fitting Lambda job. Less change, no new release independence."
+      },
+      {
+        "name": "Replace with a product",
+        "note": "Rational when the capability is commodity. You still need a controlled cutover if the old system must keep running."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "Two paths cost more until you delete the old one. A big-bang rewrite can cost more if it never finishes."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "Independent scale helps the hot capability. Synchronous chains between new services can be slower than the monolith."
+      },
+      {
+        "dimension": "security",
+        "assessment": "Each new service needs its own identity, secrets, and data access. A shared database account undoes that separation."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "A failed new path can be shifted back at the facade. A shared database makes that rollback much harder."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "You operate more pipelines and on-call surfaces. That is justified only for seams that need it."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "Strangler fig is more complex than replatform and less reckless than a full rewrite."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "Name the seam",
+        "detail": "One capability with a real reason to change independently."
+      },
+      {
+        "step": "Facade",
+        "detail": "A stable entry point that can send traffic either way."
+      },
+      {
+        "step": "Own the data",
+        "detail": "New writes go to a store the new service owns."
+      },
+      {
+        "step": "Dual-run",
+        "detail": "Compare results, then shift only that capability."
+      },
+      {
+        "step": "Retire",
+        "detail": "Remove the old path when operations meet the target."
+      }
+    ],
+    "scenario": {
+      "context": "Sable Analytics ships pricing-rule changes every day, but those changes wait on a monthly monolith release that also contains billing. Pricing and billing share tables and one pipeline. The business has not asked to rewrite billing. A proposal creates twenty services in one release and lets them join the existing tables. Another proposal only moves the monolith to containers and calls the release problem solved.",
+      "recommendation": "Strangle pricing first. Put a facade on pricing reads and writes, give pricing its own store, and dual-run until results match. Stop billing from writing pricing tables. Leave billing in the monolith. Do not decompose the estate in one release, and do not expect a container move alone to create an independent pricing release."
+    },
+    "traps": [
+      "A big-bang rewrite with no production traffic until the end.",
+      "Microservices that still share one database and one deployment.",
+      "Refactoring because a migration program needs a modern label when the requirement was only to exit or to stop patching."
+    ],
+    "takeaways": [
+      "Strangler fig moves one capability at a time behind a facade.",
+      "Data ownership has to move with the code.",
+      "Independent release is the reason to refactor, not a service count.",
+      "Replatform when the pain is the platform rather than the boundaries."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html"
+    ],
+    "contentStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Pricing rules at Sable Analytics change daily but ship only with a monthly monolith that also contains billing. The two capabilities share tables. Billing behavior is stable. Which first step matches the constraint?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "The requirement is an independent pricing release, not a platform exit and not a rewrite of billing. Strangler fig plus data ownership is the smallest design that meets it.",
+      "decisiveClues": [
+        "Pricing changes daily",
+        "Billing ships monthly",
+        "Shared tables",
+        "Billing was not asked to change"
+      ],
+      "services": [
+        "Amazon API Gateway",
+        "Amazon ECS"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Put a facade in front of pricing, extract pricing with its own store, dual-run, and leave billing in the monolith.",
+          "correct": true,
+          "why": "The daily change rate is the seam. Owning the pricing data lets pricing ship without the monthly billing release."
+        },
+        {
+          "id": "b",
+          "text": "Rewrite pricing and billing in a new platform and cut over when both are complete.",
+          "correct": false,
+          "why": "A big-bang rewrite holds the daily pricing need hostage to an unproven replacement of a stable capability."
+        },
+        {
+          "id": "c",
+          "text": "Move the monolith to Amazon ECS without splitting the pipeline or the tables.",
+          "correct": false,
+          "why": "Replatform reduces host operations. It does not give pricing its own release if the deployable and the schema stay shared."
+        },
+        {
+          "id": "d",
+          "text": "Split the monolith into many services in one release that still write the original shared tables.",
+          "correct": false,
+          "why": "Shared tables keep the releases coupled, and a wide first cut has no dual-run safety."
+        }
+      ]
+    }
+  },
+  {
+    "skillId": "4.1.6",
+    "minutes": 12,
+    "services": [
+      "AWS Transform"
+    ],
+    "needToKnow": "Legacy modernization is a spectrum, not a single product action. You can replatform a mainframe workload onto a compatible runtime so existing programs and batch keep their behavior while the data-center contract ends. You can refactor selected transaction families and their data into a cloud-oriented application and a relational store. Or you can replace a commodity function with a package and integrate it. Stable workloads are poor rewrite candidates. Frequently changing, differentiating workloads are better refactor candidates. Data sets and downstream file contracts need an explicit map and a parallel run. AWS groups broader modernization under the AWS Transform name. Decide the pattern first, and verify current product packaging rather than freezing a tool slogan. Code that compiles is not evidence the business totals match.",
+    "whyItMatters": "Mainframe and legacy exits fail when the program picks a slogan instead of a pattern. A compatible runtime preserves batch calendars and keeps a specialized operating model. A refactor can remove that platform constraint but needs equivalence tests the business trusts. Record formats, job schedules, and downstream feeds dominate the design more than the choice of compute.",
+    "howItWorks": [
+      "Inventory online transactions, batch jobs, data sets, and the feeds other systems consume.",
+      "Classify each workload: preserve behavior, change the implementation, or replace it.",
+      "For preservation, plan a compatible runtime, data migration, and a parallel comparison that includes batch.",
+      "For refactor, cut by transaction family behind the existing interface, with equivalence tests, not by source file.",
+      "Reconcile counts, totals, and a business sample before cutover, and keep a fallback until that window closes."
+    ],
+    "deeper": "Downstream systems often decode fixed-width files and scheduler names. Changing a record layout is an integration project, not a side effect of conversion. A parallel run that only compares a few screens misses end-of-month batch. Mainframe identities and data-set authorizations do not map one-for-one onto IAM, so decide which controls must be equivalent. Unsupported languages and specialized peripherals are reasons to keep or replace a slice rather than block the whole exit. If only one subsystem differentiates the business, refactor that part and replatform the stable rest.",
+    "whenToChoose": [
+      "A contract or skills deadline forces the workload off the legacy platform.",
+      "Behavior must stay and a compatible runtime covers the languages and the batch model.",
+      "A subset of transactions changes often enough to justify refactor, and equivalence tests can be built.",
+      "A commodity module can be replaced without rewriting the differentiating core."
+    ],
+    "whenNotToChoose": [
+      "Batch jobs and downstream file contracts are not inventoried yet.",
+      "The plan converts code and has no data reconciliation.",
+      "The business wants new capabilities and zero behavior change in the same first release. Sequence those programs."
+    ],
+    "alternatives": [
+      {
+        "name": "Integrate and leave the platform",
+        "note": "Valid when the legacy estate is still sustainable and only a new channel is required. It does not meet an exit deadline."
+      },
+      {
+        "name": "Rehost surrounding x86 servers only",
+        "note": "A wave decision for the distributed estate. It does not modernize the mainframe workload itself."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "A compatible runtime usually costs less program risk and can cost more long-term specialized operations than a successful refactor."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "Preserving batch avoids surprise runtime changes. A refactor can remove batch bottlenecks only after equivalence is proven."
+      },
+      {
+        "dimension": "security",
+        "assessment": "Identity and data-set controls must be redesigned deliberately. A converter does not invent least privilege."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "Parallel run and fallback protect the exit. Cutting over on a compile without totals removes that safety."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "The stable slice should keep a familiar operating model. The changing slice needs a team that can own the new runtime."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "Two patterns in one estate are simpler than rewriting everything and harder than pretending one tool fits all."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "Inventory",
+        "detail": "Online work, batch, data sets, and downstream contracts."
+      },
+      {
+        "step": "Classify",
+        "detail": "Preserve, refactor, or replace each family."
+      },
+      {
+        "step": "Parallel run",
+        "detail": "Compare behavior and totals, including batch, against the legacy system."
+      },
+      {
+        "step": "Reconcile",
+        "detail": "Business sign-off on counts and samples before traffic moves."
+      },
+      {
+        "step": "Cut over a slice",
+        "detail": "Move one family and keep fallback until the window closes."
+      }
+    ],
+    "scenario": {
+      "context": "Copperline Mining must exit a mainframe in 18 months. Payroll is stable COBOL and batch, with downstream files that other systems already parse. Shipment-planning transactions change every quarter and are the source of complaints. A vendor offers to convert the entire estate to a new architecture in one release and to cut over when the code compiles. The payroll team wants proof that month-end totals match before any payroll user moves.",
+      "recommendation": "Replatform payroll onto a compatible runtime and require a parallel batch reconciliation, including downstream files. Refactor shipment planning in transaction slices behind its current interface, with data reconciliation. Do not convert the whole mainframe in one release, and do not rewrite payroll because it is stable. Verify current AWS Transform packaging when a product is selected, but do not let the product name choose the pattern."
+    },
+    "traps": [
+      "Equating modernize with rewrite everything.",
+      "Ignoring batch calendars and downstream file contracts.",
+      "Declaring success when converted code compiles, before totals reconcile."
+    ],
+    "takeaways": [
+      "Preserve stable workloads. Refactor the ones that must change.",
+      "Parallel runs have to include batch, not only screens.",
+      "Data reconciliation is a cutover gate.",
+      "Verify current modernization product names, and decide the pattern first."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html"
+    ],
+    "contentStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Copperline Mining has 18 months to leave a mainframe. Payroll is stable batch COBOL with fixed downstream files. Shipment planning changes every quarter. Which program is the best fit?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "Pattern follows change rate and exit risk. Payroll needs behavioral preservation and batch proof. Shipment planning can be refactored in slices. Compilation is not reconciliation.",
+      "decisiveClues": [
+        "18-month exit",
+        "Stable payroll batch",
+        "Shipment planning changes quarterly",
+        "Downstream fixed files"
+      ],
+      "services": [
+        "AWS Transform"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Convert the entire mainframe to a new architecture and cut over when compilation succeeds.",
+          "correct": false,
+          "why": "A single rewrite ignores stability differences and treats compilation as business equivalence."
+        },
+        {
+          "id": "b",
+          "text": "Replatform payroll with parallel batch and file reconciliation. Refactor shipment planning in slices with data reconciliation.",
+          "correct": true,
+          "why": "Stable payroll should keep behavior. The changing, differentiating planning work is the refactor candidate. Totals remain the gate."
+        },
+        {
+          "id": "c",
+          "text": "Rewrite payroll first because stable code is easier to reimagine, and leave shipment planning on the mainframe indefinitely.",
+          "correct": false,
+          "why": "Stability is a reason to preserve payroll, not to rewrite it. Planning is the part that needs change."
+        },
+        {
+          "id": "d",
+          "text": "Integrate new screens to the mainframe and do nothing else, since the exit date is only a preference.",
+          "correct": false,
+          "why": "Integration without an exit can be valid when the platform may stay. Here the deadline requires the workload to leave."
+        }
+      ]
+    }
+  },
+  {
+    "skillId": "4.2.1",
+    "minutes": 13,
+    "services": [
+      "AWS Elastic Disaster Recovery",
+      "AWS Backup",
+      "Amazon Route 53"
+    ],
+    "needToKnow": "Recovery point objective is how much data loss the business accepts, measured as time. Recovery time objective is how long until the business function works again. Cost rises as either target gets tighter, and active/active is not the default winner. Backup and restore keeps copies and rebuilds later. It is usually the cheapest and the slowest. Pilot light keeps critical data replicated and little or no idle application capacity, so the recovery point can be small while compute is launched at failover. Warm standby runs a scaled-down but real stack that you grow, which shortens recovery time and costs more every month. Active/active serves from more than one site continuously. It meets the tightest objectives only when the application and the data design allow it. Choose the cheapest pattern that meets the stated targets.",
+    "whyItMatters": "Questions give a customer RTO, a customer RPO, and a budget sentence. Those numbers are business targets, not AWS defaults. A design that beats the targets and violates the budget is wrong. A cheap design that misses a stated recovery point is also wrong. You have to say which requirement eliminated the neighboring pattern, including a measured restore when the scenario provides one.",
+    "howItWorks": [
+      "Write the RPO, the RTO, and what recovered means for a real business transaction.",
+      "Record budget constraints in design terms, such as no full-time second stack or no continuous replication.",
+      "Reject backup and restore when backup frequency misses the RPO or a measured restore misses the RTO.",
+      "Reject pilot light when launching and validating compute cannot finish inside the RTO.",
+      "Choose warm standby when a scaled-down running stack is affordable and launch-from-zero is too slow. Choose active/active only when both sites must serve, or the RTO leaves no startup window, and data conflicts are designed."
+    ],
+    "deeper": "Patterns compose, but the user-facing pattern is the slowest part. A continuously replicated database with compute that does not exist until failover is still pilot light. Warm standby means the recovery site can take the journey after a scale-up or traffic shift, not after a from-scratch install. If one Region is only a replica you never serve, you do not have active/active. Multi-AZ meets an Availability Zone objective inside one Region. It is not a Regional disaster design. A cross-Region read replica is asynchronous. Promoting it does not give the same recovery point as a synchronous Multi-AZ standby.",
+    "whenToChoose": [
+      "Backup and restore when the RTO is long, the RPO is no tighter than the backup interval, and a restore test fits.",
+      "Pilot light when continuous data replication meets the RPO and the RTO allows compute to be launched.",
+      "Warm standby when the RTO is too short to install the stack and a scaled-down second stack is funded.",
+      "Active/active only when both Regions carry production traffic or near-zero RTO is required and consistency is designed."
+    ],
+    "whenNotToChoose": [
+      "Do not choose active/active because it sounds safest when the budget forbids a second full footprint or the data model cannot handle it.",
+      "Do not choose backup and restore when a measured restore misses the RTO or the backup interval misses the RPO.",
+      "Do not answer a Regional disaster requirement with Multi-AZ alone."
+    ],
+    "alternatives": [
+      {
+        "name": "Elastic Disaster Recovery as the mechanism",
+        "note": "Often how pilot light is implemented for servers. It is not a fifth business pattern."
+      },
+      {
+        "name": "Multi-AZ only",
+        "note": "Acceptable when the business explicitly accepts Regional loss. It is an availability design, not the Regional patterns above."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "Backup and restore is cheapest. Pilot light adds replication cost. Warm standby and active/active pay for running capacity all month."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "Tighter RTO removes startup delay by already running capacity. Active/active also spends capacity on live traffic in both places."
+      },
+      {
+        "dimension": "security",
+        "assessment": "A second site is another identity and network boundary. Active/active increases the chance of split writes if fencing is weak."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "Resilience improves only for the failures the pattern actually covers. Multi-AZ does not cover a Region."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "The tighter pattern has more to test: promotion, scale-up, conflict handling, and failback."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "Active/active is the most complex. Do not buy that complexity when pilot light or even backups meet the written targets."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "State targets",
+        "detail": "Customer RPO, RTO, and the transaction that means recovered."
+      },
+      {
+        "step": "State constraints",
+        "detail": "What the business will not pay for or will not operate."
+      },
+      {
+        "step": "Eliminate",
+        "detail": "Drop patterns that miss a measured restore, a backup interval, or a budget sentence."
+      },
+      {
+        "step": "Select",
+        "detail": "Keep the cheapest remaining pattern that still meets both targets."
+      },
+      {
+        "step": "Separate scope",
+        "detail": "Say clearly whether the design is zonal only or Regional."
+      }
+    ],
+    "scenario": {
+      "context": "Tidewell Credit Union sets an RPO of 15 minutes and an RTO of 4 hours for loan origination. Both numbers are Tidewell's targets. They will not pay for a second full production stack or for traffic served from two Regions. A restore test of the nightly backup took 11 hours. They can fund continuous database replication and are willing to launch application servers at failover time. Multi-AZ is already on. Leadership asks whether the most resilient pattern should be chosen anyway.",
+      "recommendation": "Use pilot light. Continuous replication can meet a 15-minute RPO, and four hours is enough to launch and check compute. Nightly backup and restore misses both the measured 11-hour restore and the recovery point. Warm standby and active/active spend money Tidewell refused for a target that does not need a pre-built full stack. Multi-AZ does not meet a Regional objective."
+    },
+    "traps": [
+      "Picking active/active because it is the most resilient label.",
+      "Treating Multi-AZ as multi-Region, or a read replica as a synchronous Regional failover.",
+      "Quoting an AWS default RTO for a pattern. The scenario's target and the restore evidence decide."
+    ],
+    "takeaways": [
+      "Match backup and restore, pilot light, warm standby, or active/active to RTO, RPO, and cost.",
+      "Active/active is not always best.",
+      "A measured restore can eliminate backup and restore even when backups exist.",
+      "Multi-AZ does not answer a Regional disaster requirement."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html"
+    ],
+    "contentStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Tidewell Credit Union requires a 15-minute RPO and a 4-hour RTO for loan origination. A nightly backup restore test took 11 hours. They refuse to run a second full production stack or to serve two Regions at once. They will fund continuous data replication. Multi-AZ is already enabled. Which pattern fits?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "The 11-hour restore kills backup and restore. The refusal to fund a full second stack kills warm standby and active/active. Continuous replication plus launch-at-failover is pilot light. Multi-AZ is the wrong scope.",
+      "decisiveClues": [
+        "RPO 15 minutes",
+        "RTO 4 hours",
+        "Restore test took 11 hours",
+        "No budget for a second full stack"
+      ],
+      "services": [
+        "AWS Backup",
+        "AWS Elastic Disaster Recovery"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Active/active, because the tightest resilience option should be selected whenever a second Region is discussed.",
+          "correct": false,
+          "why": "They refused a second full footprint and dual live traffic. The RTO does not force that complexity."
+        },
+        {
+          "id": "b",
+          "text": "Backup and restore from the nightly vault, because backups already exist.",
+          "correct": false,
+          "why": "The 11-hour restore misses the 4-hour RTO, and a nightly backup misses a 15-minute RPO."
+        },
+        {
+          "id": "c",
+          "text": "Pilot light: keep data continuously replicated and launch application compute at failover time.",
+          "correct": true,
+          "why": "Replication can meet the RPO. Four hours covers launch and validation. The design avoids a full-time second stack."
+        },
+        {
+          "id": "d",
+          "text": "No additional pattern. Multi-AZ already provides a Regional RPO of 15 minutes.",
+          "correct": false,
+          "why": "Multi-AZ is synchronous protection inside one Region. It does not survive a Regional outage."
+        }
+      ]
+    }
+  },
+  {
+    "skillId": "4.2.2",
+    "minutes": 12,
+    "services": [
+      "AWS Elastic Disaster Recovery",
+      "AWS Backup",
+      "AWS Transform MGN"
+    ],
+    "needToKnow": "AWS Elastic Disaster Recovery continuously replicates server volumes at block level into a staging area in a target Region or account. Staging is built to use inexpensive storage and minimal compute while you wait. You can launch non-disruptive drill instances or real recovery instances from the current state or an earlier point in time. Recovered servers are launched to run on AWS. After the event you can stay on AWS or replicate back and fail back to the original site. This is an ongoing recovery control. It is not AWS Backup, which stores scheduled recovery points under backup plans and vaults. It is also not a finished AWS Transform MGN migration. Finalizing that migration stops replication on purpose.",
+    "whyItMatters": "Pilot light for servers is hard to hand-build from snapshots. Elastic Disaster Recovery is the managed continuous-replication service for that outcome. Calling Backup continuous replication produces a design that cannot meet a short RPO. Calling a finalized migration a disaster-recovery pair removes the replica at the moment you declare success. The service has to match whether you are leaving the source forever or standing ready to return.",
+    "howItWorks": [
+      "Install the replication agent on supported sources. Replication targets a staging subnet you configure.",
+      "Watch replication health and lag. A stalled server is not ready for a drill or a disaster.",
+      "Run non-disruptive drills by launching drill instances. Include application checks, not only a boot.",
+      "For a real event, launch recovery instances from the latest point or a selected earlier point, then shift traffic.",
+      "Fence the source so it cannot keep taking writes. Fail back only when the original site is trustworthy again."
+    ],
+    "deeper": "Point-in-time launch matters when corruption or ransomware, not only site loss, is the threat. The newest block copy may already contain the damage. A drill that only proves the instance reached running is incomplete. Include a business transaction and any dependency that was not on that server, such as DNS or a database recovered separately. Networking, identity, and launch settings for the recovery instances must exist before the disaster. Elastic Disaster Recovery does not design your second VPC for you. If the business can tolerate last night's backup, continuous replication may be the wrong spend. Keep Backup when retention and governance are still requirements.",
+    "whenToChoose": [
+      "Servers must be recoverable with continuous replication, including on-premises sources into AWS.",
+      "You need non-disruptive drills and a choice of recovery point.",
+      "Failback to the original site is required after a temporary failover.",
+      "The business pattern is pilot light or rapid server recovery rather than a native managed-database replica."
+    ],
+    "whenNotToChoose": [
+      "The need is backup policy, retention, and cross-account vaults. Use AWS Backup.",
+      "The need is a one-time rehost after which replication should stop. Use AWS Transform MGN and finalize.",
+      "The database should fail over as a managed engine. Prefer that engine's replication rather than only an opaque disk copy."
+    ],
+    "alternatives": [
+      {
+        "name": "AWS Backup",
+        "note": "Scheduled recovery points, retention, and organizational governance. The RPO is the backup interval plus any copy delay."
+      },
+      {
+        "name": "Engine-native cross-Region replication",
+        "note": "Better when you are already on a managed engine and want database-level promotion instead of block recovery of the old server."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "Staging is meant to cost less than a full idle copy of production. It still costs more than backups alone. Verify current pricing."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "Launch is designed to be faster than rebuilding from a cold backup. Achieved recovery time still includes application checks."
+      },
+      {
+        "dimension": "security",
+        "assessment": "Agents and staging subnets are sensitive. Scope them, and isolate drill instances from production writes."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "Continuous replication supports a short RPO. Point-in-time choice supports recovery from corruption, which the latest point may not."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "You operate replication health, drills, and a failback plan. Backup jobs do not disappear if you still need retention."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "Block recovery is simpler than redesigning the application and less appropriate than native database failover when you already have it."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "Replicate",
+        "detail": "Continuous block copy into low-cost staging in the recovery area."
+      },
+      {
+        "step": "Drill",
+        "detail": "Launch non-disruptive instances and test a real transaction."
+      },
+      {
+        "step": "Recover",
+        "detail": "Launch from the current or an earlier point and fence the source."
+      },
+      {
+        "step": "Shift",
+        "detail": "Move traffic only after the recovery instance passes the journey check."
+      },
+      {
+        "step": "Fail back",
+        "detail": "Replicate to the restored original site on purpose. Do not assume it is automatic."
+      }
+    ],
+    "scenario": {
+      "context": "Marlowe Hotels runs property management on virtual machines in one Region. They need a second Region, an RPO of a few minutes, and drills that do not stop bookings. After a facilities failure they want to return to the original Region. Daily AWS Backup retention must remain for operational restores. A proposal replaces Backup with Elastic Disaster Recovery and another proposal uses AWS Transform MGN, finalizes cutover, and calls the result a permanent replica.",
+      "recommendation": "Add Elastic Disaster Recovery for continuous replication, non-disruptive drills, and failback. Keep AWS Backup for daily retention. Do not remove Backup, and do not finalize a migration cutover as if that left a standing replica. Measure drill duration, including the booking transaction, against their recovery time before calling the design done."
+    },
+    "traps": [
+      "Using AWS Backup and claiming continuous block replication.",
+      "Finalizing AWS Transform MGN and claiming a standing disaster-recovery site.",
+      "Recovering the latest point during ransomware without considering an earlier clean point."
+    ],
+    "takeaways": [
+      "Elastic Disaster Recovery is continuous block replication for recovery, drills, and failback.",
+      "It is not AWS Backup and not a finalized migration.",
+      "Drills must test the business transaction, not only instance boot.",
+      "Point-in-time choice matters when the newest copy may already be damaged."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html",
+      "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html",
+      "https://docs.aws.amazon.com/mgn/latest/ug/what-is-application-migration-service.html"
+    ],
+    "contentStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Marlowe Hotels needs a few minutes of data loss tolerance, drills that do not stop the primary, and failback to the original Region. Daily backup retention must remain. Which design is appropriate?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "The requirements are continuous server replication, non-disruptive drills, and failback, plus a separate retention need. Elastic Disaster Recovery plus AWS Backup splits those jobs correctly.",
+      "decisiveClues": [
+        "RPO of a few minutes",
+        "Non-disruptive drills",
+        "Failback required",
+        "Daily retention must remain"
+      ],
+      "services": [
+        "AWS Elastic Disaster Recovery",
+        "AWS Backup"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Use Elastic Disaster Recovery for continuous replication and drills, and keep AWS Backup for daily retention.",
+          "correct": true,
+          "why": "Continuous replication and failback match Elastic Disaster Recovery. Backup still covers retention, which replication staging is not meant to replace."
+        },
+        {
+          "id": "b",
+          "text": "Replace AWS Backup with nothing else and rely on Multi-AZ instance recovery.",
+          "correct": false,
+          "why": "Multi-AZ is not a second Region, and removing backups removes retention."
+        },
+        {
+          "id": "c",
+          "text": "Rehost with AWS Transform MGN and finalize cutover so replication continues as the disaster-recovery pair.",
+          "correct": false,
+          "why": "Finalizing MGN stops replication. That is a migration success condition, not ongoing recovery."
+        },
+        {
+          "id": "d",
+          "text": "Use DataSync on a timer as the block-level server recovery engine.",
+          "correct": false,
+          "why": "DataSync moves files and objects. It is not continuous block replication for server recovery and failback."
+        }
+      ]
+    }
+  },
+  {
+    "skillId": "4.2.3",
+    "minutes": 11,
+    "services": [
+      "AWS Resilience Hub",
+      "AWS Systems Manager"
+    ],
+    "needToKnow": "AWS Resilience Hub assesses whether an application, described from its stack, can meet the recovery time and recovery point you assign. It recommends improvements and can help you prepare operating procedures. It does not fail traffic over and it does not inject failure. AWS Systems Manager Automation runbooks are the repeatable steps: parameterized actions that start instances, change a setting, or notify someone, under an IAM role. Assessment without a procedure leaves a score. A procedure nobody can execute from a surviving Region is a document. Use Resilience Hub to judge the design against the target, and use runbooks so recovery is not one person's memory. AWS Fault Injection Service is the tool that injects failure. It is not a substitute for the assessment.",
+    "whyItMatters": "Teams buy replication and still miss the objective because a manual DNS change or a missing permission consumes the recovery window. Resilience Hub makes structural gaps visible before a disaster. Runbooks make Saturday look like the design review. The exam swaps these tools: assessment is not injection, a runbook is not a second Region, and a wiki is not an executable procedure.",
+    "howItWorks": [
+      "Define the application boundary and the business RTO and RPO in Resilience Hub.",
+      "Assess the described stack. A missed objective is a design gap, not a reporting problem.",
+      "Turn the human steps that remain into Systems Manager Automation runbooks with least-privilege roles.",
+      "Make sure the role and the automation can be started from somewhere that survives the failure you designed for.",
+      "Re-assess after the architecture changes. A stale assessment is not evidence."
+    ],
+    "deeper": "Resilience Hub's value is the comparison with your targets and the list of missing controls, such as a single Availability Zone or no cross-Region copy. It will not create that copy for you. Runbooks should be versioned, idempotent where they can be, and explicit about success and failure. A runbook that assumes an operator can sign in to the broken Region's console is not a recovery plan. Separate the assess step from the execute step so a recommendation is reviewed before automation changes production. Alarms or approvals belong on dangerous steps.",
+    "whenToChoose": [
+      "You have a stated RTO and RPO and need an assessment of the current AWS application.",
+      "Recovery steps are manual, uneven, or known by only a few people.",
+      "You want standard operating procedures tied to the application you assessed.",
+      "You will re-run the assessment after you change the stack."
+    ],
+    "whenNotToChoose": [
+      "You need to inject a failure and watch what breaks. That is Fault Injection Service.",
+      "You need the replication or traffic-shift mechanism itself. Assessment does not copy data.",
+      "The application is undefined and the team wants a document more than a real dependency map."
+    ],
+    "alternatives": [
+      {
+        "name": "AWS Fault Injection Service",
+        "note": "Runs controlled failures and stop conditions. Use it to test, not to score the design in place of Resilience Hub."
+      },
+      {
+        "name": "Wiki pages",
+        "note": "Better than silence, worse than a versioned runbook with an auditable role the on-call can actually assume."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "Assessment and automation are inexpensive compared with a missed recovery window. They do not replace replication spend."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "Runbooks do not make failover faster than the slowest step you still perform by hand."
+      },
+      {
+        "dimension": "security",
+        "assessment": "Least-privilege automation roles are safer than shared administrator credentials in a wiki."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "You only become more resilient after you act on findings. A score alone changes nothing."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "The on-call path gets repeatable. Someone must version the runbooks and re-assess after change."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "Two tools with a clear split are simpler than asking one console to assess, inject, and replicate."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "Describe",
+        "detail": "Application boundary plus the business RTO and RPO."
+      },
+      {
+        "step": "Assess",
+        "detail": "Resilience Hub compares the stack with those targets."
+      },
+      {
+        "step": "Close gaps",
+        "detail": "Add the missing replication or redundancy the assessment cannot create by itself."
+      },
+      {
+        "step": "Encode",
+        "detail": "Put approved steps in Systems Manager Automation runbooks."
+      },
+      {
+        "step": "Re-assess",
+        "detail": "Run the assessment again after the design changes."
+      }
+    ],
+    "scenario": {
+      "context": "Willowgrid Energy runs Aurora and an Auto Scaling group in one Region. The recovery procedure is a wiki page. Leadership wants evidence the design meets a 2-hour RTO and a 15-minute RPO, and they want the on-call rotation to execute the same steps every time. There is no cross-Region data path. A proposal uses Resilience Hub to inject an Availability Zone failure and treats the resulting score as proof the regional targets are met.",
+      "recommendation": "Assess the application in Resilience Hub against those targets and expect the missing cross-Region data path to be called out. Build that path separately. Encode the approved steps as Systems Manager Automation runbooks that the on-call can start without relying on the failed Region. Do not use Resilience Hub as a fault injector and do not treat the wiki as the procedure."
+    },
+    "traps": [
+      "Treating a Resilience Hub result as a failover or as injected chaos.",
+      "Treating Fault Injection Service as the assessment, or a runbook as a copy of the data.",
+      "An automation that can be started only from the Region that just failed."
+    ],
+    "takeaways": [
+      "Resilience Hub assesses a design against your RTO and RPO.",
+      "Systems Manager Automation runbooks execute the recovery steps.",
+      "Neither tool replicates data or replaces a second Region.",
+      "Fault Injection Service injects failure. It is not the assessment."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/resilience-hub/latest/userguide/what-is.html",
+      "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-automation.html",
+      "https://docs.aws.amazon.com/fis/latest/userguide/what-is.html"
+    ],
+    "contentStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Willowgrid Energy has a single-Region Aurora application and a wiki titled regional recovery. Leaders want a judgment against a 2-hour RTO and a 15-minute RPO, plus steps the on-call can execute. Which response is sound?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "The ask is an assessment against numeric business targets and a repeatable procedure. Resilience Hub and Systems Manager split that work. Injection, a wiki, and imaginary routing controls do not.",
+      "decisiveClues": [
+        "Stated RTO and RPO",
+        "Wiki is the only procedure",
+        "Single Region today",
+        "On-call must execute the same steps"
+      ],
+      "services": [
+        "AWS Resilience Hub",
+        "AWS Systems Manager"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Run Fault Injection Service and use the experiment output as the resilience assessment and the recovery procedure.",
+          "correct": false,
+          "why": "Fault injection tests a fault. It does not assess the architecture against RTO and RPO, and it is not the runbook."
+        },
+        {
+          "id": "b",
+          "text": "Expand the wiki and store shared administrator credentials in it so on-call can improvise.",
+          "correct": false,
+          "why": "A longer wiki is still not an assessed design or an auditable automation, and shared credentials are a security failure."
+        },
+        {
+          "id": "c",
+          "text": "Use Resilience Hub routing controls to promote Aurora and shift traffic.",
+          "correct": false,
+          "why": "Resilience Hub does not provide routing controls or database promotion. That mixes it with other services."
+        },
+        {
+          "id": "d",
+          "text": "Assess in Resilience Hub against the stated targets, then encode approved steps in Systems Manager Automation runbooks startable from a surviving Region.",
+          "correct": true,
+          "why": "Assessment and executable procedure are the two gaps. The missing cross-Region copy still has to be built. The tools do not create it."
+        }
+      ]
+    }
+  },
+  {
+    "skillId": "4.2.4",
+    "minutes": 14,
+    "services": [
+      "Amazon Route 53",
+      "AWS Global Accelerator",
+      "Amazon Application Recovery Controller",
+      "Amazon Aurora"
+    ],
+    "needToKnow": "Multi-Region failover is two designs: how state reaches the other Region, and how clients get there. Cross-Region database replication is asynchronous unless you have a specific design that says otherwise. A read replica can be promoted, and the recovery point includes lag. That is not the RPO of a Multi-AZ synchronous standby, and Multi-AZ does not survive a Regional failure. Amazon Route 53 health checks can drive DNS failover, but resolvers cache answers, so every client does not move at once. AWS Global Accelerator provides static anycast addresses and shifts traffic using endpoint health, which fits clients that cannot depend on DNS TTL and partners that allow-list IPs. Amazon Application Recovery Controller is the deliberate recovery control plane. The what-is page checked on 28 November 2026 lists zonal shift, zonal autoshift, routing control, Region switch, and readiness check. The readiness-check chapter on that same check says readiness check is no longer open to new customers and existing customers can continue. It is not the data-replication product, and it is not a quota you invent. Task 4.2.4 names it. It is not a separate line on the in-scope list verified on 2026-11-28. That list is non-exhaustive.",
+    "whyItMatters": "The weak answer adds a read replica and a DNS record and skips who promotes the replica, what lag does to the RPO, and how fast clients actually move. Another weak answer fills Application Recovery Controller with invented quotas. Data-plane replication and the traffic switch are different problems. DNS timing, anycast, and a dedicated recovery control solve different client constraints.",
+    "howItWorks": [
+      "Put a real second copy of state in the recovery Region and define how promotion works.",
+      "Measure lag. Do not promise an RPO tighter than the replication design supports.",
+      "Pick the traffic switch from client behavior: DNS failover, Global Accelerator, or a deliberate Application Recovery Controller flip after you verify current docs.",
+      "Order the event: fence old writers, promote data, shift traffic, then test the user journey.",
+      "Plan failback so resynchronization cannot overwrite the only good copy."
+    ],
+    "deeper": "Health checks should test the journey that matters, not only an open port. A healthy load balancer in front of a database that cannot take writes is a false ready state. Readiness controls exist to stop a failover into a Region that is missing capacity or configuration. Routing controls are deliberate switches, useful when you do not want every health-check blip to move the business. The public ARC description hosts those controls on a highly available cluster. Verify the current endpoint model instead of memorizing a number. Global Accelerator and Route 53 do not replicate your database. If the RPO is near zero and the only cross-Region mechanism is asynchronous, say the data design misses the objective.",
+    "whenToChoose": [
+      "The requirement is to survive a Regional outage, not only an Availability Zone outage.",
+      "Clients need stable IP addresses or a shift that must not wait on DNS caches. Prefer Global Accelerator.",
+      "You need an explicit, auditable traffic flip and readiness gating. Consider Application Recovery Controller and verify current docs.",
+      "DNS failover is enough when cache behavior is acceptable and the data tier promotion is already solved."
+    ],
+    "whenNotToChoose": [
+      "Multi-AZ alone, or a read replica you never promote, as the Regional design.",
+      "Application Recovery Controller as a data-replication product, or a design that depends on an invented quota.",
+      "A failover that never fences the old Region's writers."
+    ],
+    "alternatives": [
+      {
+        "name": "Elastic Disaster Recovery",
+        "note": "Recovers servers when you do not have application-level or engine-level replication."
+      },
+      {
+        "name": "Single-Region Multi-AZ plus cross-Region backups",
+        "note": "Zonal availability plus backup and restore. It is not multi-Region hot failover."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "A second copy of state and a second workload cost real money. The traffic-control service is not the expensive part. The idle or live capacity is."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "Global Accelerator avoids waiting on resolver caches. DNS failover can be slower for some clients even when TTL looks short."
+      },
+      {
+        "dimension": "security",
+        "assessment": "Separate failover roles and writer fencing reduce split-brain and stolen-credential risk. Do not embed promotion keys in images."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "You only get Regional resilience if the data copy and the traffic path both exist. A fast DNS change to an empty Region fails the objective."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "Promotion, health checks, and failback need owners. Readiness checks reduce failover into a broken Region."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "Three traffic options are enough complexity. Adding a control plane you have not verified, or a quota you invented, makes it worse."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "Replicate state",
+        "detail": "Cross-Region copy with an understood lag and a promotion step."
+      },
+      {
+        "step": "Prepare compute",
+        "detail": "A real workload in the recovery Region, not only a DNS name."
+      },
+      {
+        "step": "Fence",
+        "detail": "Stop old writers before the new side is authoritative."
+      },
+      {
+        "step": "Shift clients",
+        "detail": "DNS, Global Accelerator, or a verified Application Recovery Controller control, based on client constraints."
+      },
+      {
+        "step": "Prove and return",
+        "detail": "Test the journey, then design failback so the good copy is not overwritten."
+      }
+    ],
+    "scenario": {
+      "context": "Juniper Freight's dispatch clients are pinned by IP address on partner firewalls. A Regional RPO of 5 minutes is acceptable. A Regional RTO of 15 minutes is not compatible with waiting on arbitrary resolver caches. The API runs on a multi-AZ EKS cluster, and Aurora is only in that Region. Leadership wants a same-Region read replica and a DNS failover. They also ask for an Application Recovery Controller routing-control quota to size the project, and nobody has verified current ARC documentation.",
+      "recommendation": "Replicate Aurora across Regions and rehearse promotion. Measure lag against the 5-minute RPO. Put Global Accelerator in front of the Regional endpoints so allow-listed addresses stay stable and unhealthy endpoints shift at the edge. Do not treat a same-Region read replica or Multi-AZ as the Regional design. Consider Application Recovery Controller only if you need a separate deliberate control plane, and verify current docs instead of inventing a quota."
+    },
+    "traps": [
+      "Describing Multi-AZ as multi-Region.",
+      "Describing a read replica as if it had the same RPO as synchronous Multi-AZ.",
+      "Inventing Application Recovery Controller quotas, or ignoring that its task mention is not the same as a line on the in-scope list."
+    ],
+    "takeaways": [
+      "Replication and client failover are separate designs.",
+      "Route 53 failover is cache-dependent. Global Accelerator fits static IPs and edge shift.",
+      "Verify Application Recovery Controller before you depend on it. Do not invent quotas.",
+      "Asynchronous cross-Region replicas do not match synchronous Multi-AZ RPO."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html",
+      "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html",
+      "https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html",
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-in-scope-services.html"
+    ],
+    "contentStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Juniper Freight must survive a Regional outage with a 5-minute RPO and a 15-minute RTO. Partners allow-list the service by IP and cannot be relied on to refresh DNS. Aurora and the multi-AZ API are in one Region today. Which design is the best fit?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "Regional survival needs a cross-Region data copy and a client path that honors IP allow lists. Global Accelerator matches the client constraint. A same-Region replica, Multi-AZ, and an invented ARC quota do not.",
+      "decisiveClues": [
+        "Regional outage",
+        "RPO 5 minutes",
+        "IP allow lists",
+        "DNS caches are unreliable"
+      ],
+      "services": [
+        "AWS Global Accelerator",
+        "Amazon Aurora",
+        "Amazon Route 53"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a same-Region read replica and a Route 53 failover record with a short TTL. Ask partners to flush caches during the event.",
+          "correct": false,
+          "why": "A same-Region replica does not survive the Region, and DNS cache behavior violates the allow-list and the 15-minute client constraint."
+        },
+        {
+          "id": "b",
+          "text": "Add cross-Region database replication with rehearsed promotion, and front the Regional endpoints with Global Accelerator.",
+          "correct": true,
+          "why": "Cross-Region replication is what can meet a Regional RPO. Global Accelerator keeps stable anycast addresses and shifts traffic without depending on partner DNS caches."
+        },
+        {
+          "id": "c",
+          "text": "Declare the existing Multi-AZ API sufficient for the Regional RTO.",
+          "correct": false,
+          "why": "Multi-AZ does not cover Regional failure."
+        },
+        {
+          "id": "d",
+          "text": "Use Application Recovery Controller as the database replication engine and size it from an assumed routing-control quota.",
+          "correct": false,
+          "why": "ARC is a failover-control family, not the data copy. Quotas must not be invented. Verify current docs if you use it."
+        }
+      ]
+    }
+  },
+  {
+    "skillId": "4.2.5",
+    "minutes": 11,
+    "services": [
+      "AWS Resilience Hub",
+      "AWS Elastic Disaster Recovery",
+      "AWS Fault Injection Service"
+    ],
+    "needToKnow": "A disaster-recovery design is a hypothesis until a test produces a time and a data point you can compare with the target. Test the real path: restore or promotion, configuration, identity, network, and one business transaction. AWS Resilience Hub assesses and helps validate the architecture against the RTO and RPO you set. Use it to find gaps and to keep the target visible. It does not replace a drill and it does not inject the failure. Non-disruptive drills, such as Elastic Disaster Recovery drills or a restore into an isolated network, belong on the calendar. Full failovers need a window, a fence around dual writers, and a failback plan. Record when the business function works and the newest data that was present. Those measurements are the achieved RTO and RPO. An instance that reached running is not a test result.",
+    "whyItMatters": "Untested steps rot. Permissions expire and the person who knew the order leaves. Customers and auditors ask for evidence, not a diagram. The exam wants the difference between an assessment, a game day, and a belief that a Multi-AZ failover already proved Regional recovery. A missed measurement is a defect in the design or the procedure, not a wording problem in the report.",
+    "howItWorks": [
+      "Define success as a business transaction in the recovery environment, plus a measured time and data point.",
+      "Use Resilience Hub to assess whether the architecture can meet the targets and to refresh that view after changes.",
+      "Run non-disruptive drills often, isolated so they cannot take production writes.",
+      "Run a full failover less often, with change control, writer fencing, and a failback plan.",
+      "Compare measured RTO and RPO with the targets and fix the gap before the next test."
+    ],
+    "deeper": "A drill that copies production payment data into a loosely secured account can fail compliance even when failover works. Use sanitized data when the objective allows it, and production-grade controls when it does not. Include dependencies outside the account: identity providers, partner allow lists, and certificates. Resilience Hub will not see a partner firewall. Write that dependency into the script. Chaos experiments can support the program. They answer a different question than a recovery-point measurement. A tabletop can test decision rights and still prove nothing about how long restore takes.",
+    "whenToChoose": [
+      "Leaders or auditors require evidence, not a design target.",
+      "The architecture changed, or the last drill missed the objective or stopped at instance launch.",
+      "You can run an isolated drill without waiting for a real disaster.",
+      "You need both a Resilience Hub assessment and an executed test. One does not retire the other."
+    ],
+    "whenNotToChoose": [
+      "As a reason to skip replication design and only buy an assessment.",
+      "A production failover with no failback, run casually to see what happens.",
+      "A test that stops when the instance is running, when the requirement is a completed transaction."
+    ],
+    "alternatives": [
+      {
+        "name": "Fault Injection Service game days",
+        "note": "Strong for component failure and detection. Weak as your only proof that Regional data recovery meets the RPO."
+      },
+      {
+        "name": "Tabletop exercises",
+        "note": "Useful for communications and decision rights. Not evidence of technical RTO or RPO."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "Drills cost environment time and people. An untested design can cost the whole recovery window later."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "A test that includes the slow business transaction tells the truth. A boot test looks faster than customers will experience."
+      },
+      {
+        "dimension": "security",
+        "assessment": "Isolate drills and protect data. A realistic test in a weak account creates a new incident."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "You learn whether the target is real. Passing a Multi-AZ test does not increase Regional resilience."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "Someone must schedule, record, and follow up. A one-time heroic failover does not become a procedure by itself."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "Assessment plus drill is more work than either alone and avoids confusing a score with a stopwatch."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "Define done",
+        "detail": "The transaction, the clock start, and the data point that count."
+      },
+      {
+        "step": "Assess",
+        "detail": "Resilience Hub against the stated RTO and RPO."
+      },
+      {
+        "step": "Drill",
+        "detail": "Non-disruptive recovery into an isolated path, including data."
+      },
+      {
+        "step": "Measure",
+        "detail": "Time to the transaction and age of the newest present data."
+      },
+      {
+        "step": "Correct",
+        "detail": "Fix misses, update runbooks, and test failback as its own case."
+      }
+    ],
+    "scenario": {
+      "context": "Redcedar Insurance states a 4-hour RTO and a 15-minute RPO for claims. Last year's test started the recovery instances and stopped. Nobody filed a claim in the recovery Region or wrote down the newest policy change present. Leadership wants to accept the launch screenshots as evidence. They also suggest skipping any assessment tool because the drill, incomplete as it was, already happened.",
+      "recommendation": "Assess claims in Resilience Hub against those targets, then run a drill that promotes or restores data, fences primary writers, and submits a claim in the recovery environment. Record the clock and the newest policy change present. Fix whatever misses. Do not accept instance launch as the result, and do not treat a Multi-AZ reboot as Regional evidence."
+    },
+    "traps": [
+      "Accepting instance launch as the recovery-time measurement.",
+      "Using Resilience Hub instead of a drill, or a drill instead of a target, when both were required.",
+      "Calling a Multi-AZ failover test proof of Regional disaster recovery."
+    ],
+    "takeaways": [
+      "Achieved RTO is the time until the business transaction works.",
+      "Achieved RPO is the newest data actually present, compared with the target.",
+      "Resilience Hub validates against targets. It does not replace the drill.",
+      "Include fencing and failback. A one-way surprise is not a test plan."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/resilience-hub/latest/userguide/what-is.html",
+      "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html"
+    ],
+    "contentStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Redcedar Insurance targets a 4-hour RTO and a 15-minute RPO for claims. The last exercise started recovery instances and saved screenshots. No claim was submitted and no data point was recorded. What is the right next step?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "Evidence is a timed business transaction and a data point, plus an assessment against the stated targets. Screenshots and a Multi-AZ reboot answer different questions.",
+      "decisiveClues": [
+        "RTO 4 hours",
+        "RPO 15 minutes",
+        "Test stopped at instance launch",
+        "No claim was submitted"
+      ],
+      "services": [
+        "AWS Resilience Hub"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Accept the screenshots. Instance state running means the RTO was met.",
+          "correct": false,
+          "why": "The clock has to stop on the business function, not on the hypervisor state."
+        },
+        {
+          "id": "b",
+          "text": "Skip further testing and rely on a Resilience Hub score once it is generated.",
+          "correct": false,
+          "why": "The score does not produce the measured time or the recovery point. The drill is still required."
+        },
+        {
+          "id": "c",
+          "text": "Assess against the targets, then drill through data recovery and a submitted claim while recording time and the newest data present.",
+          "correct": true,
+          "why": "Both the assessment and a transaction-level measurement are missing. Together they can be compared with the 4-hour and 15-minute targets."
+        },
+        {
+          "id": "d",
+          "text": "Reboot a Multi-AZ instance and record that as the Regional RPO test.",
+          "correct": false,
+          "why": "A zonal reboot does not show Regional data loss or Regional recovery time."
+        }
+      ]
+    }
+  },
+  {
+    "skillId": "4.2.6",
+    "minutes": 12,
+    "services": [
+      "Amazon EKS",
+      "Amazon ECS",
+      "Amazon ECR",
+      "AWS Global Accelerator"
+    ],
+    "needToKnow": "An Amazon EKS or Amazon ECS cluster spread across Availability Zones is high availability for node and zonal failure. It is not a Regional disaster design. The control plane and the data you depend on still have a Regional blast radius. Multi-cluster disaster recovery means a second cluster in another Region, images it can pull, configuration it can apply, and state stored where that cluster can reach it with a defined RPO. Traffic shifts with Route 53, Global Accelerator, or a verified recovery control only after the data tier is ready. Active/active clusters are justified only when both Regions serve and the data layer allows it. Kubernetes and ECS will not replicate your database because you added another control plane. A second namespace in the same cluster is not a second Region.",
+    "whyItMatters": "Container platforms create a false sense of recovery. Pods restart, services reschedule, and node loss is absorbed. A Regional outage does not reschedule work into a Region where no cluster exists. Professional answers separate node health, zonal spread, and a second cluster with a data strategy. The database, not the scheduler, usually decides the recovery point.",
+    "howItWorks": [
+      "Spread tasks or pods and the load balancer across Availability Zones for zonal high availability.",
+      "For a Regional objective, create a second ECS or EKS cluster and repeat the add-ons the application needs.",
+      "Make images pullable in the recovery Region and keep deployments declarative so versions match.",
+      "Replicate or rebuild databases, queues, and persistent volumes. Name which of those sets the RPO.",
+      "Shift traffic only after data promotion and a journey health check. Scale the recovery cluster as a tested part of the RTO."
+    ],
+    "deeper": "A minimum-sized recovery cluster is a cost tool for pilot light or warm standby only if scale-up fits the RTO. Test image pull, secrets, quotas, and add-on versions. Those are common reasons a cluster that looks declared cannot actually serve. Prefer a Regional stack that stands alone over chatty east-west calls across Regions. Pin versions and fail over on the versions you run, not on a newer add-on installed only in the drill. ECS on Fargate removes node patching and does not remove the need for a second service in the second Region. Persistent volumes without replication are the hidden RPO problem behind a stateless-looking deployment.",
+    "whenToChoose": [
+      "The workload already runs on ECS or EKS and must survive Availability Zone loss. Use multi-AZ inside the cluster.",
+      "The requirement includes Regional failure. Add a second cluster and a real data path.",
+      "You can test image pull, secrets, scale-up, and one transaction in the recovery cluster.",
+      "Active/active container traffic only with a data design that supports dual-Region service."
+    ],
+    "whenNotToChoose": [
+      "A second namespace or node group in the same Regional cluster as disaster recovery.",
+      "Multi-AZ nodes as the answer to a Regional RTO.",
+      "Active/active pods aimed at a single-Region database with no consistency story."
+    ],
+    "alternatives": [
+      {
+        "name": "Elastic Disaster Recovery on virtual machines",
+        "note": "Fits a server estate. A cluster you can recreate from manifests and images usually should not be recovered as opaque disks."
+      },
+      {
+        "name": "One cluster plus backups",
+        "note": "Backup and restore for the platform, only when the RTO allows a rebuild and a data restore."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "A second cluster costs control-plane and minimum-capacity money. Keeping it tiny saves money only if scale-up meets the RTO."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "Zonal spread improves local availability. Cross-Region active/active adds latency if services call each other across Regions."
+      },
+      {
+        "dimension": "security",
+        "assessment": "Secrets, image registries, and cluster roles must exist in the recovery account without copying long-lived keys into images."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "The scheduler heals nodes. Regional resilience comes from the second cluster and the data copy together."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "Two clusters mean two upgrade trains. Drift is an operational risk you have to test."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "Declarative recovery is simpler than disk-level recovery of nodes and harder than pretending one cluster is enough."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "Cover the zone",
+        "detail": "Multi-AZ tasks and load balancing inside the primary Region."
+      },
+      {
+        "step": "Second cluster",
+        "detail": "A recovery-Region EKS or ECS cluster with the add-ons you actually need."
+      },
+      {
+        "step": "Images and config",
+        "detail": "Immutable image pull and declarative release of the intended version."
+      },
+      {
+        "step": "State",
+        "detail": "Database and volume replication whose measured lag meets the RPO."
+      },
+      {
+        "step": "Shift",
+        "detail": "Promote data, scale if required, then move traffic after the journey check."
+      }
+    ],
+    "scenario": {
+      "context": "Halcyon Clinics runs a patient-portal API on Amazon EKS across three Availability Zones in one Region. Leadership now wants the portal to survive a Regional outage with an RPO of 15 minutes and an RTO of 1 hour. Those are Halcyon's targets. Aurora for the portal is in the same Region only. An architect proposes a namespace called dr in the existing cluster and active/active pods once a second cluster exists, still writing to the original Aurora endpoint.",
+      "recommendation": "Keep the multi-AZ cluster for zonal failure. Add a second EKS cluster in the recovery Region with image and secret replication. Add a cross-Region database strategy that can meet a 15-minute RPO, and shift traffic only after promotion. Do not call the namespace or the multi-AZ node group a Regional design, and do not run active/active portal pods against one Regional database."
+    },
+    "traps": [
+      "Describing multi-AZ EKS or ECS as multi-Region disaster recovery.",
+      "Creating a second cluster with no image, secret, or database plan.",
+      "Sending active/active container traffic at a single-Region writer."
+    ],
+    "takeaways": [
+      "Multi-AZ clusters handle zonal failure, not Regional failure.",
+      "A second cluster needs images, configuration, and a data RPO.",
+      "The database usually decides whether active/active containers are honest.",
+      "Test scale-up, image pull, and one transaction in the recovery cluster."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html",
+      "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html"
+    ],
+    "contentStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Halcyon Clinics runs the portal on multi-AZ EKS in one Region with Aurora only in that Region. New targets are a Regional RPO of 15 minutes and an RTO of 1 hour. Which design fits?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "Regional targets require a second cluster and a data-replication design. Multi-AZ remains the zonal control. Active/active against one Regional writer misses the failure you are designing for.",
+      "decisiveClues": [
+        "Regional RPO 15 minutes",
+        "Regional RTO 1 hour",
+        "Aurora is single-Region",
+        "EKS is already multi-AZ"
+      ],
+      "services": [
+        "Amazon EKS",
+        "Amazon Aurora"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep multi-AZ EKS for zonal loss. Add a second-Region cluster, image and secret replication, and a cross-Region database path that can meet the 15-minute RPO.",
+          "correct": true,
+          "why": "Zonal and Regional controls are separated. The database path is what makes the RPO real, and the second cluster is what gives compute a place to run."
+        },
+        {
+          "id": "b",
+          "text": "Add a namespace named dr in the current cluster and treat pod restart as the Regional control.",
+          "correct": false,
+          "why": "A namespace and a restart stay in the same Region as the failed control plane and database."
+        },
+        {
+          "id": "c",
+          "text": "Create a second cluster and send active/active traffic at the original Aurora writer immediately.",
+          "correct": false,
+          "why": "The second cluster does not help if writes still depend on the Region you are trying to survive, and there is no consistency story."
+        },
+        {
+          "id": "d",
+          "text": "Recover the EKS nodes with block replication and skip image and database planning because the disks contain everything.",
+          "correct": false,
+          "why": "Cluster recovery from manifests and an image registry is the usual path. Opaque node disks skip the database RPO and the declarative release you need to test."
+        }
+      ]
+    }
+  },
+  {
+    "skillId": "4.3.1",
+    "minutes": 12,
+    "services": [
+      "AWS Backup",
+      "AWS Organizations",
+      "AWS KMS"
+    ],
+    "needToKnow": "AWS Backup centralizes backup plans, vaults, and copy behavior for supported resources. A plan states frequency, retention, and optional copy to another Region or account. With AWS Organizations, backup policies and a delegated administrator push that standard so an application account does not quietly opt out. Cross-account copies should land in a vault the application team does not administer day to day. The destination must be able to restore, which is a KMS key policy and a vault policy, not an assumption. AWS Backup is governance and recovery points. It is not Elastic Disaster Recovery's continuous block replication. A copy in another account is not immutable until you add a lock, which is a separate control. Do not claim every AWS resource is supported. Assign the resources the scenario names and verify current coverage.",
+    "whyItMatters": "Account compromise and accidental deletion are how backups disappear. A recovery point that lives with the same administrators as the application is not a governance design. Central policies matter because teams choose convenient retention. The exam combines Organizations, vaults, and KMS, and it distinguishes a copy from a lock and a backup interval from continuous replication.",
+    "howItWorks": [
+      "Name a backup account whose administrators are not the application administrators.",
+      "Create vaults and plans for frequency, retention, and cross-Region or cross-account copy.",
+      "Attach the plans with Organizations backup policies so new accounts inherit them.",
+      "Allow the destination the minimum KMS and vault permissions needed to copy and to restore.",
+      "Monitor copy jobs and test a restore in the destination. A failed copy or an untested vault is a miss."
+    ],
+    "deeper": "Cross-account copy protects against loss of the application account. Cross-Region copy protects against loss of the Region. You may need both, and they answer different requirements. Legal retention and operational recovery can be different policies. Do not force one retention number when the scenario separates them. Lifecycle to colder storage can cut cost only if the restore time still meets the RTO. Grant application teams restore when they need it, and do not grant vault deletion. Vault Lock is the immutability control in the ransomware skill. This skill is the policy, the copy, and the proof that restore works.",
+    "whenToChoose": [
+      "Many accounts must share one backup standard and opt-out must be difficult.",
+      "Recovery points must exist in another account or Region under central operations.",
+      "You need job success and copy success visible, not tribal knowledge.",
+      "The RPO can be the backup frequency rather than continuous replication."
+    ],
+    "whenNotToChoose": [
+      "The objective is minute-level continuous server replication. Use Elastic Disaster Recovery or engine replication.",
+      "You need immutability against an administrator and you stop at an unlocked vault.",
+      "The scope is one bucket with no organizational standard, and a native lifecycle meets the written requirement. Say why central backup was unnecessary."
+    ],
+    "alternatives": [
+      {
+        "name": "Service-native snapshots",
+        "note": "Fine for one team and one service. Weak for uniform policy, reporting, and a security-owned copy."
+      },
+      {
+        "name": "Elastic Disaster Recovery",
+        "note": "Continuous replication for server recovery. It does not replace retention governance."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "Central copies add storage and transfer cost. They replace the larger cost of discovering each account invented its own retention."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "Restore time depends on resource type and storage tier. A cheaper tier that misses the RTO is not a savings."
+      },
+      {
+        "dimension": "security",
+        "assessment": "Separate administrators and tight key policies reduce the blast radius of an application-account compromise."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "You gain an independent copy. You do not gain immutability until a lock is added, and you do not gain continuous replication."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "A delegated backup admin and job monitoring replace per-team heroics. Restore tests still need a calendar."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "Organizations policies are more structure up front and less drift later than optional account-level plans."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "Separate",
+        "detail": "A security-owned backup account and vault, distinct from application admins."
+      },
+      {
+        "step": "Standardize",
+        "detail": "Plans for frequency, retention, and cross-account or cross-Region copy."
+      },
+      {
+        "step": "Enforce",
+        "detail": "Organizations backup policies and a delegated administrator."
+      },
+      {
+        "step": "Permit restore",
+        "detail": "KMS and vault policies that allow copy and restore without allowing deletion."
+      },
+      {
+        "step": "Prove",
+        "detail": "Alarm on failed copy jobs and restore-test on a schedule."
+      }
+    ],
+    "scenario": {
+      "context": "Stonebridge Bank has forty application accounts. Each team snapshots whatever it remembers. Auditors want a 35-day recovery point in a security-owned account and a second Region. New accounts must be covered without a ticket. A one-day RPO is acceptable. Thirty-five days is the bank's retention requirement, not an AWS default. A draft design keeps snapshots in each application account and calls Elastic Disaster Recovery an Organizations backup policy.",
+      "recommendation": "Use Organizations backup policies from a delegated administrator. Copy into a security-account vault in the second Region. Set KMS key policies so that copy and a tested restore work, and monitor both local and copy jobs. Do not call this Elastic Disaster Recovery. Do not claim the copy is ransomware-proof until a vault lock is applied. Do not leave retention as a local snapshot each team may delete."
+    },
+    "traps": [
+      "Local snapshots in the same account described as cross-account governance.",
+      "AWS Backup described as continuous block replication.",
+      "A destination key policy that makes the copy unrestorable, or a vault the application admins can delete."
+    ],
+    "takeaways": [
+      "AWS Backup plans plus Organizations policies are the governance mechanism.",
+      "Cross-account and cross-Region copies answer different losses.",
+      "KMS and vault policies must allow a real restore.",
+      "A copy is not a lock, and Backup is not Elastic Disaster Recovery."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+    ],
+    "contentStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Stonebridge Bank wants every application account, including new ones, to keep a 35-day recovery point in a security-owned account in a second Region. A one-day RPO is acceptable. Application teams currently delete their own snapshots. What is the best fit?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "The requirements are inherited coverage, a security-owned second-Region copy, and a one-day RPO. Organizations backup policies and a destination vault match. Immutability locks are additional, not a substitute for this governance.",
+      "decisiveClues": [
+        "Forty accounts and new accounts",
+        "Security-owned vault",
+        "Second Region",
+        "One-day RPO is enough"
+      ],
+      "services": [
+        "AWS Backup",
+        "AWS Organizations",
+        "AWS KMS"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Ask each account to retain local snapshots for 35 days and audit them annually.",
+          "correct": false,
+          "why": "Local snapshots stay with the admins who already delete them, and new accounts are not covered automatically."
+        },
+        {
+          "id": "b",
+          "text": "Apply Organizations backup policies that copy into a security-account vault in the second Region, with KMS permissions that allow a tested restore.",
+          "correct": true,
+          "why": "Central policy covers new accounts. The separate vault addresses account loss and admin deletion of local copies. Daily backups can meet a one-day RPO."
+        },
+        {
+          "id": "c",
+          "text": "Deploy Elastic Disaster Recovery through an Organizations backup policy and drop AWS Backup.",
+          "correct": false,
+          "why": "Elastic Disaster Recovery is continuous server replication, not the backup-policy and vault mechanism, and it does not replace retention governance."
+        },
+        {
+          "id": "d",
+          "text": "Store the only backup in the source account so restores are simpler, and share the vault admin role with application teams.",
+          "correct": false,
+          "why": "That fails the security-owned copy and leaves deletion with the application administrators."
+        }
+      ]
+    }
+  },
+  {
+    "skillId": "4.3.2",
+    "minutes": 11,
+    "services": [
+      "AWS Fault Injection Service",
+      "Amazon Route 53"
+    ],
+    "needToKnow": "Measuring recovery time means a clock, a defined start, and a defined business outcome. AWS Fault Injection Service starts a failure on purpose, such as stopping instances or impairing an Availability Zone, inside an experiment with stop conditions. Amazon Route 53 health checks can both trigger DNS failover and report that an endpoint looks unhealthy. They do not inject the fault, and a health-check flip is not by itself the business recovery time. A valid test records the interval from the injected or declared failure until health checks and a real transaction succeed on the recovery path. Compare that duration with the RTO. If you only watch DNS, you measured DNS. Fault Injection Service does not store backups or promote a database unless your runbook, called as part of the test, does that work.",
+    "whyItMatters": "Designs claim an RTO they have never timed. Injection makes the start unambiguous. Health checks make one signal visible. Together they support a game day. A green check on a static page, or a DNS move while the database is still read-only, is a failed measurement even if the graph looks fast. The exam swaps the injector and the health check, or stops the clock on the wrong event.",
+    "howItWorks": [
+      "Write the outcome that ends the clock: a specific transaction, not instances running.",
+      "Use Fault Injection Service to inject the failure you claim you can survive, with a blast radius and a stop condition.",
+      "Point Route 53 health checks at the critical journey if DNS failover is part of the design.",
+      "Include resolver behavior in the client measurement when DNS failover is what users depend on.",
+      "Record injection time, health-check change, first successful transaction, and any data gap. Fix the longest real segment."
+    ],
+    "deeper": "Stop conditions matter because an experiment that escapes the target is an incident you caused. Run destructive injections in a non-production or isolated recovery environment when the production blast radius is unacceptable, and admit that some failures appear only in production. Health-check intervals and unhealthy thresholds add delay. Do not treat the interval as the RTO, and do not make checks so sensitive that a short blip moves an entire Region. Measure failback as a separate test. Resilience Hub can still assess the architecture. It does not replace the stopwatch or the injector.",
+    "whenToChoose": [
+      "You must prove an RTO with a timed test rather than a diagram.",
+      "You need a controlled failure, such as instance loss or zonal impairment, as the start event.",
+      "DNS failover is in the design and health checks must see the real endpoint.",
+      "You can define stop conditions and abort the experiment."
+    ],
+    "whenNotToChoose": [
+      "As a substitute for building redundancy. A test does not add a second Availability Zone.",
+      "As the product that stores backups, locks a vault, or replicates disks.",
+      "With a health check against a static page when the outage mode is a dead database."
+    ],
+    "alternatives": [
+      {
+        "name": "Resilience Hub assessment",
+        "note": "Judges architecture against targets. It does not inject the fault or stop the clock."
+      },
+      {
+        "name": "Synthetic canaries alone",
+        "note": "Detect failure and user impact. They do not cause the failover condition you are trying to time."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "A game day costs engineering time and a controlled risk. An unmeasured RTO is cheaper until the day it is wrong."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "You learn the slow segment, including health-check delay and client DNS, not a hopeful number."
+      },
+      {
+        "dimension": "security",
+        "assessment": "Scoped experiment roles and stop conditions limit blast radius. A permanent admin role for experiments does not."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "The test does not create resilience. It shows whether the redundancy and failover you built actually meet the target."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "Someone must own the clock, the stop condition, and the write-up. Repeating the same injection without a fix is not a program."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "Injection plus a real transaction is more work than watching a health check, and it is the measurement that matches the RTO."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "Define the end",
+        "detail": "The transaction that stops the clock and the RTO you will compare."
+      },
+      {
+        "step": "Inject",
+        "detail": "A Fault Injection Service experiment with a small target set and a stop alarm."
+      },
+      {
+        "step": "Observe",
+        "detail": "Route 53 or workload health on the critical path, not a static object."
+      },
+      {
+        "step": "Time",
+        "detail": "From injection until the transaction succeeds on the recovery path."
+      },
+      {
+        "step": "Decide",
+        "detail": "Compare with the RTO and fix the longest segment before claiming success."
+      }
+    ],
+    "scenario": {
+      "context": "Aster Labs claims a 20-minute RTO for a multi-AZ API that fails over with Route 53 to a warm standby. They have never timed it. The draft report would stop the clock when the health check flips and would check a static image in the bucket. The injection plan has no stop condition. Leadership asks whether Resilience Hub should be the component that causes the Availability Zone impairment.",
+      "recommendation": "Run a Fault Injection Service experiment that impairs the primary targets, with a stop condition tied to error rate. Point Route 53 health checks at the API's critical path. Start the clock at injection and stop it when a signed-in transaction succeeds on the standby. Compare that duration with 20 minutes. Include DNS client behavior if users depend on it. Do not use Resilience Hub as the injector and do not report the health-check interval as the RTO."
+    },
+    "traps": [
+      "Treating a Route 53 health check as the chaos tool, or Fault Injection Service as a backup tool.",
+      "Stopping the clock when the health check flips, before a transaction works.",
+      "Running an experiment with no stop condition, or checking a static page while the database is the dependency."
+    ],
+    "takeaways": [
+      "Fault Injection Service starts the failure. Route 53 health checks signal and can fail DNS over.",
+      "Recovery time ends at the business transaction, not at the health-check graph.",
+      "Stop conditions are part of the experiment.",
+      "Resilience Hub does not inject the fault."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/fis/latest/userguide/what-is.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html"
+    ],
+    "contentStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Aster Labs claims a 20-minute RTO using Route 53 failover to a warm standby. No test has been timed. How should they measure it?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "A claim of 20 minutes needs an injected start, a critical-path signal, and a successful transaction. The health-check flip and the check interval are not that measurement.",
+      "decisiveClues": [
+        "Untimed 20-minute claim",
+        "Route 53 failover",
+        "Warm standby",
+        "Static check would miss the API"
+      ],
+      "services": [
+        "AWS Fault Injection Service",
+        "Amazon Route 53"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Impair the primary with Fault Injection Service and a stop condition. Stop the clock when a real transaction succeeds on the standby. Check the critical path, not a static object.",
+          "correct": true,
+          "why": "The start is an injected fault and the end is the business outcome. Health checks support failover but do not define the RTO by themselves."
+        },
+        {
+          "id": "b",
+          "text": "Stop the clock when the Route 53 health check flips, and use a static object as the checked URL.",
+          "correct": false,
+          "why": "That measures DNS status of an irrelevant object, not the API the RTO refers to."
+        },
+        {
+          "id": "c",
+          "text": "Use Resilience Hub to inject the Availability Zone failure and treat its score as the measured minutes.",
+          "correct": false,
+          "why": "Resilience Hub assesses. It does not inject the failure or produce a stopwatch result."
+        },
+        {
+          "id": "d",
+          "text": "Set the health check to the smallest interval the console offers and report that interval as the RTO.",
+          "correct": false,
+          "why": "The check interval is a detection setting, not the time until the standby completes a transaction."
+        }
+      ]
+    }
+  },
+  {
+    "skillId": "4.3.3",
+    "minutes": 11,
+    "services": [
+      "Elastic Load Balancing",
+      "Amazon EC2 Auto Scaling",
+      "Amazon RDS",
+      "Amazon ECS"
+    ],
+    "needToKnow": "Redundancy is extra capacity that can take work: another instance, another Availability Zone, another network path. Fault tolerance means meeting the objective while a component is failed, which may require a synchronous standby or a stateless tier in front of a durable store. Self-healing is the automation that replaces the failed piece: load-balancer health checks, Auto Scaling, and ECS or EKS restarts from a known image. High availability inside a Region is not disaster recovery across Regions. A retry is not self-healing if it can double-charge a customer. Design the unit of failure, the health signal, and the replacement, and make the user action idempotent. Multi-AZ for a database protects the engine's infrastructure. It does not undo a bad transaction, and it is not a backup.",
+    "whyItMatters": "Architectures that draw two boxes still share one database, one NAT gateway, or one Availability Zone. The professional answer names the failure you survive and the one you do not. Self-healing that replaces instances but restores no data has only healed the stateless tier. Loose words such as highly available get used both for a crashed instance and for a Regional disaster. Those are different designs.",
+    "howItWorks": [
+      "List the failures in scope: instance, Availability Zone, dependency, or Region. Do not add a Region the requirement excluded.",
+      "Remove single points inside that scope. Multi-AZ for zonal failure. A second Region only when the requirement says so.",
+      "Health-check the behavior that matters so load balancers stop sending work and schedulers replace tasks.",
+      "Replace capacity from an image or task definition. Prefer that to repairing a snowflake over SSH.",
+      "Make writes idempotent so retries do not duplicate the business transaction. Alarm on corruption, which replacement will not heal."
+    ],
+    "deeper": "A Multi-AZ database standby receives the same logical writes, so ransomware and accidental deletes are still your backup and lock problem. Move session state to a redundant store or accept sticky sessions as a weaker option. Spread NAT gateways and load balancers across Availability Zones when they are on the request path. A self-healing loop that scales out on a poison message multiplies the outage and the bill. Use dead-letter queues and back-pressure. Chaos tests belong after the health signal exists. Otherwise you inject failure into a system that cannot see itself.",
+    "whenToChoose": [
+      "The requirement is to keep serving through instance or Availability Zone loss.",
+      "Replacement can be automated from a real health check and a known-good image or task.",
+      "Work can be retried safely, or you can add idempotency keys.",
+      "You want zonal fault tolerance, and a full second Region is out of scope or unnecessary."
+    ],
+    "whenNotToChoose": [
+      "As the only answer to Regional loss, ransomware, or accidental deletion.",
+      "Active/active complexity when one Multi-AZ fleet meets the availability target at lower cost.",
+      "Self-healing that SSH-repairs unique servers. The drift returns with the next failure."
+    ],
+    "alternatives": [
+      {
+        "name": "Disaster-recovery patterns",
+        "note": "For Regional loss and a measured RTO and RPO, not for a crashed instance."
+      },
+      {
+        "name": "Manual runbooks only",
+        "note": "A backstop for unclassified failures, not the steady-state response to a failed health check."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "A second Availability Zone costs more than one large instance and less than a second Region you do not need."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "Replacing a failed node is faster than paging a human. A bad health check can drop healthy capacity or keep a wedged process."
+      },
+      {
+        "dimension": "security",
+        "assessment": "Immutable replacement reduces long-lived host compromise. Idempotency prevents duplicate business actions during retries."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "You survive the failures you actually spread across. You do not survive logical corruption by adding instances."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "Auto Scaling and service schedulers replace SSH folklore. Someone still owns the health-check definition."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "A stateless fleet plus a managed Multi-AZ database is simpler than active/active and sufficient for many zonal targets."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "Scope the failure",
+        "detail": "Instance and Availability Zone, unless the requirement truly says Region."
+      },
+      {
+        "step": "Spread",
+        "detail": "Load balancer, compute, and data paths across Availability Zones."
+      },
+      {
+        "step": "Signal",
+        "detail": "A health check of the real transaction, not only CPU."
+      },
+      {
+        "step": "Replace",
+        "detail": "Auto Scaling or a scheduler launches a known-good copy."
+      },
+      {
+        "step": "Protect the action",
+        "detail": "Idempotency so retries do not create a second business result."
+      }
+    ],
+    "scenario": {
+      "context": "Kestrel Municipal's permit API runs as one large EC2 instance and one single-AZ database. Staff restart it by hand. The requirement is to survive an instance failure and an Availability Zone failure during business hours. A Regional exit is explicitly out of scope. A vendor proposes a larger instance with a premium support plan, and another proposes active/active across two Regions. Submitting a permit twice would create two legal filings.",
+      "recommendation": "Run the API as a stateless fleet across Availability Zones behind a load balancer, with Auto Scaling driven by a health check of the permit path. Move the database to a Multi-AZ managed deployment. Add idempotency so a retry cannot file a second permit. Keep backups for data loss, but do not design a second Region. Do not satisfy the requirement with a larger single instance."
+    },
+    "traps": [
+      "One large instance described as resilient because the support plan is better.",
+      "Multi-AZ described as protection from logical corruption, ransomware, or Regional loss.",
+      "Auto Scaling on CPU only, so a wedged process that still burns CPU stays in service."
+    ],
+    "takeaways": [
+      "Redundancy, fault tolerance, and self-healing are related and not identical.",
+      "Zonal survival is Multi-AZ plus replacement, not a bigger single box.",
+      "Idempotency is part of safe self-healing.",
+      "Regional disaster recovery and backup immutability are different requirements."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html"
+    ],
+    "contentStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Kestrel Municipal must keep the permit API available through instance failure and Availability Zone failure. Regional disaster recovery is out of scope. A retried submit must not create a second permit. What is the best design?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "The in-scope failures are instance and Availability Zone. A multi-AZ fleet, a real health signal, a Multi-AZ database, and idempotency meet them. A second Region and a larger single host do not match the constraint.",
+      "decisiveClues": [
+        "Instance failure",
+        "Availability Zone failure",
+        "Regional DR excluded",
+        "Duplicate permit is unacceptable"
+      ],
+      "services": [
+        "Elastic Load Balancing",
+        "Amazon EC2 Auto Scaling",
+        "Amazon RDS"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Replace the server with a larger single instance and a higher support plan.",
+          "correct": false,
+          "why": "Size and support do not remove a single instance or a single Availability Zone."
+        },
+        {
+          "id": "b",
+          "text": "Run active/active in two Regions because fault tolerance always means two Regions.",
+          "correct": false,
+          "why": "The requirement excludes Regional scope. Active/active adds cost and consistency work they did not ask for."
+        },
+        {
+          "id": "c",
+          "text": "Auto Scaling on CPU in one Availability Zone, with a single-AZ database and no idempotency.",
+          "correct": false,
+          "why": "CPU does not prove the permit path works, one zone is still a single point, and retries can double-file."
+        },
+        {
+          "id": "d",
+          "text": "Multi-AZ stateless compute behind a load balancer, health checks of the permit path, a Multi-AZ database, and idempotent submits.",
+          "correct": true,
+          "why": "That covers instance and zonal failure, replaces unhealthy capacity, and stops duplicate filings. It does not pretend to be Regional DR."
+        }
+      ]
+    }
+  },
+  {
+    "skillId": "4.3.4",
+    "minutes": 13,
+    "services": [
+      "Amazon S3",
+      "Amazon EBS",
+      "AWS Backup"
+    ],
+    "needToKnow": "Backups an attacker or a mistaken administrator can delete are not a ransomware control. Amazon S3 Object Lock keeps object versions for a retention period. Governance mode can be overridden by principals you explicitly allow. Compliance mode is stricter: a locked version cannot be deleted or overwritten for that period, and the retention cannot be shortened, including by the root user. Describe that as difficult or impossible to shorten. Do not memorize an API. EBS snapshot lock uses governance and compliance modes too. AWS Backup Vault Lock applies it to a backup vault so recovery points cannot be deleted early. Pair locks with a separate account, separate identities, and a tested restore. Versioning alone is not Object Lock. An unlocked vault copy is not immutable. The newest recovery point may already contain the attacker's encryption, so retention has to reach back to a clean point.",
+    "whyItMatters": "Ransomware and scripted deletion remove the obvious copies first. The design that survives is one the production credentials cannot change. Answers that only enable versioning, or that use governance mode while the same administrators hold the override, miss a requirement that says nobody, including administrators, may shorten retention. A lock you have never restored is a compliance liability.",
+    "howItWorks": [
+      "Put retention copies in an account the application operators do not administer.",
+      "Use Object Lock compliance mode for buckets that must keep versions for an agreed retention. Versioning is part of that control, not a substitute.",
+      "Lock the EBS snapshots that belong in the recovery set when snapshot deletion is a realistic path.",
+      "Apply Backup Vault Lock in compliance mode only after the retention rule is known to be right. Treat shortening as unavailable.",
+      "Remove production roles from lock administration and restore-test from the locked copy."
+    ],
+    "deeper": "Compliance mode is dangerous to apply casually because a wrong retention is hard or impossible to undo. Practice in governance mode or a non-production vault, then apply compliance mode on the retention counsel and the business agreed. Legal hold is a separate Object Lock control for matters that must be preserved. It is not a substitute for a retention period. Locks do not stop an attacker from reading data or encrypting live volumes. They preserve a retained copy. You still need least privilege and detection. Key deletion can also make copies unreadable. Constrain key admins and alarm on deletion schedules. Verify current KMS behavior instead of inventing a waiting period. Snapshot-lock compliance may include a cooling-off period. After it, treat shortening as unavailable. Verify behavior rather than an API name.",
+    "whenToChoose": [
+      "The requirement says retention cannot be shortened or bypassed, including by administrators or root. Use compliance mode.",
+      "A central backup vault must not be purgeable by application credentials.",
+      "EBS or AMI recovery points are in the design and snapshot deletion is in the threat.",
+      "You know the retention the business wants and you can test restore before you lock it."
+    ],
+    "whenNotToChoose": [
+      "Governance mode, or versioning alone, when nobody may override retention.",
+      "A lock on the only copy you have never restored.",
+      "Object Lock as a substitute for identity, detection, or stopping the intrusion. It preserves a copy."
+    ],
+    "alternatives": [
+      {
+        "name": "Governance-mode locks",
+        "note": "Reversible by designed privileged roles. Use them when the business must still correct a retention mistake."
+      },
+      {
+        "name": "Logically isolated or offline copies",
+        "note": "Extra separation when one identity plane is not enough. They still need a restore test and a clean point in time."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "Locked retention stores data for the whole period even if someone wants to delete it early to save money. That is the point."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "Locks do not speed restore. An untested locked copy can miss the RTO just like any other backup."
+      },
+      {
+        "dimension": "security",
+        "assessment": "Compliance mode removes the administrator override. That is the security control and the operational hazard if you set it wrong."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "You can recover a clean point only if retention reaches back before the attack and the copy is actually locked."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "Separate lock administrators and a restore drill replace hope. The same team should not be able to delete what they operate."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "Three lock types match three stores. Using one slogan for buckets, snapshots, and vaults hides gaps."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "Isolate",
+        "detail": "Security-owned account and roles that are not the application admins."
+      },
+      {
+        "step": "Choose mode",
+        "detail": "Compliance when nobody may shorten retention. Governance when override must remain."
+      },
+      {
+        "step": "Lock the right store",
+        "detail": "Object Lock, EBS snapshot lock, and Backup Vault Lock for the copies you actually keep."
+      },
+      {
+        "step": "Deny change",
+        "detail": "Production roles cannot alter the lock or shorten the rule."
+      },
+      {
+        "step": "Restore-test",
+        "detail": "Prove a clean point comes back before you depend on the lock."
+      }
+    ],
+    "scenario": {
+      "context": "Bramble Payments keeps AWS Backup recovery points in the production accounts, and administrators can delete them. Security policy requires 90-day retention that nobody, including platform administrators and the root user, can shorten after the control is in force. Ninety days is Bramble's policy, not an AWS default. Settlement reports in S3 and EBS snapshots used for recovery are in the same threat. A proposal enables bucket versioning only and leaves vaults unlocked so operators can delete old backups early to save money.",
+      "recommendation": "Copy backups into a security-owned account and apply Backup Vault Lock in compliance mode for the 90-day retention. Use Object Lock compliance mode for the S3 report store and EBS snapshot lock in compliance mode for snapshots that must not be deleted. Remove production roles from lock administration. Run a restore test. Do not stop at versioning, and do not use governance mode while those administrators hold the override."
+    },
+    "traps": [
+      "Versioning or MFA Delete described as equivalent to Object Lock compliance mode.",
+      "Governance mode when the stem says nobody, including root, may override.",
+      "Inventing an API or a support-ticket path to shorten compliance retention."
+    ],
+    "takeaways": [
+      "Compliance mode is the control when retention must not be shortened.",
+      "Object Lock, EBS snapshot lock, and Backup Vault Lock cover different copies.",
+      "Versioning alone is not a lock. An unlocked cross-account copy is not immutable.",
+      "Test restore. A lock without a clean, restorable point is not a recovery plan."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+      "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+    ],
+    "contentStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Bramble Payments requires 90-day backup retention that nobody, including platform administrators and root, can shorten. Copies must survive an administrator who can delete production recovery points today. Versioning-only is the current proposal. What should they implement?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "The no-shorten rule, including root and platform admins, is compliance mode on the actual recovery copies, isolated from production admins. Versioning, governance bypass, and replication do not meet it.",
+      "decisiveClues": [
+        "Nobody including root may shorten retention",
+        "90 days is the company's rule",
+        "Admins can delete production backups today",
+        "S3 and EBS copies are in scope"
+      ],
+      "services": [
+        "AWS Backup",
+        "Amazon S3",
+        "Amazon EBS"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable S3 versioning and stop. Version history is the same control as compliance-mode Object Lock.",
+          "correct": false,
+          "why": "Versioning can still be defeated by deleting versions unless Object Lock retention is in force. It is not compliance mode."
+        },
+        {
+          "id": "b",
+          "text": "Use governance-mode vault lock and grant platform administrators the bypass so they can tidy storage.",
+          "correct": false,
+          "why": "The policy says nobody may shorten retention. An administrator bypass is the opposite of that sentence."
+        },
+        {
+          "id": "c",
+          "text": "Use compliance-mode Backup Vault Lock, S3 Object Lock, and EBS snapshot lock on the recovery copies, in an account production admins do not control, and test a restore.",
+          "correct": true,
+          "why": "Compliance mode matches a no-override rule. Each store needs its own lock. Isolation and a restore test make the control usable."
+        },
+        {
+          "id": "d",
+          "text": "Replace backups with Elastic Disaster Recovery. The latest replicated block is the immutable retention copy.",
+          "correct": false,
+          "why": "Continuous replication is not a 90-day immutable retention control. The latest point may already include the ransomware encryption."
+        }
+      ]
+    }
+  },
+  {
+    "skillId": "4.3.5",
+    "minutes": 11,
+    "services": [
+      "AWS Fault Injection Service",
+      "Amazon CloudWatch",
+      "AWS Resilience Hub"
+    ],
+    "needToKnow": "Chaos engineering checks a steady-state hypothesis by injecting a real fault in a controlled way. AWS Fault Injection Service runs experiment templates: actions, targets, a role, and stop conditions. The hypothesis comes first. An example is that checkout success stays inside an agreed bound while one Availability Zone is impaired. If the steady state is already false, the experiment teaches nothing. If it breaks during the action, you found a gap or the stop alarm aborted the run. Fault Injection Service injects the failure. Resilience Hub assesses a design against recovery targets. They are not substitutes. Start with one question, a small blast radius, and an abort path you have already seen work. A template you have never run has not improved resilience.",
+    "whyItMatters": "Untested resilience is a slide. A professional design names the fault, the healthy signal, and the stop condition. The exam wants those pieces, not a generic claim that the team does chaos. It also wants you to refuse an experiment with no hypothesis, a first run aimed at production payments, or Fault Injection Service used where the real need is a backup lock or a replication topology.",
+    "howItWorks": [
+      "Write the steady-state hypothesis as a customer-visible metric and a bound.",
+      "Confirm the system meets that bound before you inject anything.",
+      "Build a template with one action, the smallest targets that can disprove the hypothesis, and CloudWatch alarms as stop conditions.",
+      "Run it and let the stop condition abort on unexpected harm.",
+      "If the hypothesis fails, fix the architecture or the automation. Do not only delete the experiment."
+    ],
+    "deeper": "One experiment should answer one question. Impairing a zone while also failing the database and DNS produces a story you cannot diagnose. The Fault Injection Service role should allow the intended actions and should not be a standing administrator. Stop conditions should detect customer harm, not only that the service is running. Game days need an owner, a clock, and a communications plan. A failed hypothesis is a successful experiment if you learned which assumption was false. Promote the template from non-production to a tighter production window only after the abort path is proven. Resilience Hub can point at weaknesses. The injection still happens in Fault Injection Service or in a deliberate drill.",
+    "whenToChoose": [
+      "You have a specific hypothesis about a failure the architecture claims to absorb.",
+      "You can target a limited set of resources and abort on an alarm.",
+      "You need repeatable evidence for a game day or a pipeline check.",
+      "The fault is one Fault Injection Service can inject. Verify current actions rather than assuming one exists."
+    ],
+    "whenNotToChoose": [
+      "As a first step on a system with no health signal, no backup, and no stop condition.",
+      "As a replacement for Resilience Hub assessment, backup immutability, or multi-Region replication.",
+      "A production experiment whose blast radius is the entire payment path and whose hypothesis is that you hope it is fine."
+    ],
+    "alternatives": [
+      {
+        "name": "Disaster-recovery drills",
+        "note": "Prove RTO and RPO for a site or Region. That is a different question from whether one zone loss breaks checkout."
+      },
+      {
+        "name": "Resilience Hub",
+        "note": "Assesses against targets and does not itself inject the fault."
+      }
+    ],
+    "tradeoffs": [
+      {
+        "dimension": "cost",
+        "assessment": "Experiments cost time and a controlled risk. They are cheaper than discovering the gap during a real zone event."
+      },
+      {
+        "dimension": "performance",
+        "assessment": "You see user-visible impact, including retries and latency, not only infrastructure status."
+      },
+      {
+        "dimension": "security",
+        "assessment": "A narrow role and a stop alarm limit harm. A broad permanent role is an avoidable security finding."
+      },
+      {
+        "dimension": "resilience",
+        "assessment": "You learn whether redundancy works. The experiment does not add redundancy by itself."
+      },
+      {
+        "dimension": "operations",
+        "assessment": "Templates make game days repeatable. Someone must own the hypothesis, the abort, and the fix."
+      },
+      {
+        "dimension": "complexity",
+        "assessment": "One fault at a time is simpler to explain than a dramatic combined outage and more useful to engineering."
+      }
+    ],
+    "referenceFlow": [
+      {
+        "step": "Hypothesize",
+        "detail": "Write the steady state in business metrics before any action."
+      },
+      {
+        "step": "Confirm",
+        "detail": "Show the system already meets that bound."
+      },
+      {
+        "step": "Template",
+        "detail": "One action, minimal targets, an IAM role, and a CloudWatch stop condition."
+      },
+      {
+        "step": "Run small",
+        "detail": "Non-production first when production blast radius is not yet justified."
+      },
+      {
+        "step": "Fix or promote",
+        "detail": "Repair a failed hypothesis, or repeat a passed one only on a schedule that still has an abort."
+      }
+    ],
+    "scenario": {
+      "context": "Fenn Grocery believes the checkout API survives Availability Zone impairment because tasks run in three zones. They have never measured checkout success during a fault. A proposal starts by impairing all three zones, the database, and DNS in production payments, and writes the hypothesis afterward if something breaks. Another proposal treats a Resilience Hub score as the experiment result so no injection is required.",
+      "recommendation": "Define a steady state, such as successful checkouts continuing inside the team's existing error bound, and confirm it. Run a Fault Injection Service template that impairs one zone's targets, with a stop alarm on error rate and a role scoped to those actions. If checkout fails, fix the single-zoned dependency. Prove the abort outside production payments before a production run. Do not substitute a Resilience Hub score for the experiment."
+    },
+    "traps": [
+      "Starting with the injection and writing the hypothesis afterward.",
+      "Using Fault Injection Service and Resilience Hub as synonyms.",
+      "No stop condition, or a first experiment whose blast radius is all of production payments."
+    ],
+    "takeaways": [
+      "The steady-state hypothesis comes before the action.",
+      "Experiment templates need targets, a narrow role, and stop conditions.",
+      "A failed hypothesis should change the architecture, not only the calendar.",
+      "Resilience Hub assesses. Fault Injection Service injects. They are not substitutes."
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/fis/latest/userguide/what-is.html",
+      "https://docs.aws.amazon.com/resilience-hub/latest/userguide/what-is.html"
+    ],
+    "contentStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "depth": "complete",
+    "scenarioCheck": {
+      "stem": "Fenn Grocery says checkout survives loss of one Availability Zone because tasks run in three zones. There is no measurement. What is the right first experiment?",
+      "difficulty": "advanced",
+      "scenarioLength": "medium",
+      "rationale": "The claim is specifically one-zone survival of checkout. Confirm the metric, inject only that fault, and keep a stop condition. Combined production destruction and an assessment score do not answer it.",
+      "decisiveClues": [
+        "Claim is one-zone survival",
+        "No measurement exists",
+        "Checkout is the business metric",
+        "Production payments are high blast radius"
+      ],
+      "services": [
+        "AWS Fault Injection Service",
+        "Amazon CloudWatch"
+      ],
+      "estimatedMinutes": 3,
+      "options": [
+        {
+          "id": "a",
+          "text": "Impair all zones, the database, and DNS in production, then write a hypothesis that matches whatever happened.",
+          "correct": false,
+          "why": "That has no steady state, too many faults to diagnose, and an unacceptable first blast radius."
+        },
+        {
+          "id": "b",
+          "text": "Confirm a checkout steady-state bound, then run a Fault Injection Service experiment that impairs one zone with a stop alarm. Fix the design if the bound breaks.",
+          "correct": true,
+          "why": "One hypothesis, one fault, and an abort path can actually test the three-zone claim."
+        },
+        {
+          "id": "c",
+          "text": "Read the Resilience Hub score and record it as the chaos-experiment result.",
+          "correct": false,
+          "why": "Resilience Hub does not inject the zone failure. The score is not a steady-state test."
+        },
+        {
+          "id": "d",
+          "text": "Skip steady state, give the experiment administrator access to the account, and run it whenever convenient.",
+          "correct": false,
+          "why": "No hypothesis and a standing admin role fail both the learning goal and the safety constraint."
+        }
+      ]
+    }
+  }
+]

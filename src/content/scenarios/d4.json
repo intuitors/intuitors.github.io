@@ -1,0 +1,1369 @@
+[
+  {
+    "id": "sc-d4-01",
+    "title": "Sequence Harborline's migration waves",
+    "industry": "Retail",
+    "domainIds": [
+      "d4"
+    ],
+    "skillIds": [
+      "4.1.1",
+      "4.1.3"
+    ],
+    "minutes": 22,
+    "difficulty": "advanced",
+    "company": "Harborline Retail",
+    "context": "Harborline Retail runs checkout, overnight replenishment, and store pricing from two data centers. About 140 other applications exist, most of them internal. Peak season starts in four months. The board wants a cloud win next month. The landing zone accounts exist and have never carried production. No signed dependency map exists. A program manager proposes moving the stateless checkout web tier immediately and migrating Oracle next year.",
+    "existingArchitecture": "Store controllers call the checkout web tier synchronously. Checkout writes a shared Oracle database. Replenishment reads that database and mounts a pricing file share. A low-traffic brochure site reads only its own content store and has a known owner. Identity, DNS, and the landing-zone network are designed and unproven.",
+    "painPoints": [
+      "Diagrams disagree with who calls checkout.",
+      "The first proposed wave splits a synchronous revenue path from its database.",
+      "Peak season leaves little room to recover from a failed core cutover."
+    ],
+    "requirements": {
+      "functional": [
+        "Store pricing and checkout must keep working through the program.",
+        "Replenishment must see the same prices checkout used that day."
+      ],
+      "nonFunctional": [
+        "Core checkout cutover must finish before peak season.",
+        "The first production use of the landing zone must be reversible."
+      ],
+      "security": [
+        "Discovery credentials and the dependency map are sensitive and must stay least privilege."
+      ],
+      "cost": [
+        "A big-bang of all applications is not funded."
+      ],
+      "operations": [
+        "The same small team runs every wave, so waves must be few enough to operate."
+      ],
+      "constraints": [
+        "Do not split checkout from Oracle and the pricing share.",
+        "Do not use an unproven landing zone for the first revenue cutover."
+      ],
+      "exclusions": [
+        "No microservice rewrite in this program.",
+        "No regional disaster-recovery redesign in this program."
+      ]
+    },
+    "diagram": {
+      "summary": "Store traffic depends on checkout, which depends on shared Oracle. Replenishment depends on Oracle and the pricing share. The landing zone is not yet on the path.",
+      "nodes": [
+        {
+          "id": "stores",
+          "label": "Store controllers",
+          "detail": "Synchronous pricing and checkout calls."
+        },
+        {
+          "id": "web",
+          "label": "Checkout web tier",
+          "detail": "Stateless front end. Still coupled to Oracle."
+        },
+        {
+          "id": "oracle",
+          "label": "Shared Oracle",
+          "detail": "System of record for checkout and replenishment."
+        },
+        {
+          "id": "share",
+          "label": "Pricing file share",
+          "detail": "Mounted by the overnight replenishment job."
+        },
+        {
+          "id": "batch",
+          "label": "Replenishment batch",
+          "detail": "Reads Oracle and the share."
+        },
+        {
+          "id": "brochure",
+          "label": "Brochure site",
+          "detail": "Low traffic. Own content store. Known owner."
+        }
+      ],
+      "edges": [
+        {
+          "from": "stores",
+          "to": "web",
+          "label": "synchronous calls"
+        },
+        {
+          "from": "web",
+          "to": "oracle",
+          "label": "writes"
+        },
+        {
+          "from": "batch",
+          "to": "oracle",
+          "label": "reads"
+        },
+        {
+          "from": "batch",
+          "to": "share",
+          "label": "mounts"
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "id": "sc-d4-01-d1",
+        "exerciseType": "migration",
+        "prompt": "Which wave boundary should Harborline adopt for the revenue systems?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Keeps synchronous checkout, Oracle, replenishment, and the share together, and uses a safer pilot.",
+          "technicalCorrectness": "Wave membership follows data gravity and synchronous calls.",
+          "security": "Does not expose a half-migrated revenue path.",
+          "resilience": "Proves rollback on a low-risk system before peak.",
+          "performance": "Avoids a long-lived cross-site synchronous bridge.",
+          "cost": "Avoids an unfunded big-bang and an unnecessary rewrite.",
+          "operations": "Fits a small team and a pre-peak calendar.",
+          "tradeoffReasoning": "Statelessness is rejected because it does not remove the dependency."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Wave one is checkout only. Oracle and the share move after peak season over a private link.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That splits the synchronous path and misses the pre-peak constraint for the core boundary."
+          },
+          {
+            "id": "b",
+            "text": "Pilot the brochure site to prove the landing zone. Then cut over checkout, Oracle, replenishment, and the share as one wave before peak.",
+            "correct": true,
+            "points": 2,
+            "feedback": "The brochure site is low coupling. The revenue systems share one cutover boundary and move together while there is still time."
+          },
+          {
+            "id": "c",
+            "text": "Big-bang all 140 applications next month so dependencies cannot be split.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The estate is unmapped, the landing zone is unproven, and a big-bang is not funded."
+          },
+          {
+            "id": "d",
+            "text": "Move Oracle first and point the stores at the cloud database while checkout stays on premises.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The user path is still split, and store latency now depends on a remote database."
+          }
+        ]
+      },
+      {
+        "id": "sc-d4-01-d2",
+        "exerciseType": "order-flow",
+        "prompt": "Order the program from first action to the revenue cutover. Every step is required.",
+        "selection": "order",
+        "selectCount": 4,
+        "maxPoints": 2,
+        "correctOrder": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "idealRubric": {
+          "requirementCoverage": "Discovery and a pilot happen before the revenue boundary moves.",
+          "technicalCorrectness": "Owners and runtime dependencies precede clustering and cutover.",
+          "security": "The map is built before production credentials are aimed at a cutover.",
+          "resilience": "The landing zone is proven while rollback is still easy.",
+          "performance": "No production bridge is introduced early.",
+          "cost": "The expensive core window happens once, after a pilot.",
+          "operations": "Entry criteria exist before the window is booked.",
+          "tradeoffReasoning": "Cutting over first to show progress fails the learning and dependency goals."
+        },
+        "options": [
+          {
+            "id": "c",
+            "text": "Prove the landing zone with the low-coupling brochure pilot, including rollback.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Third. The unproven zone is exercised before revenue."
+          },
+          {
+            "id": "a",
+            "text": "Inventory owners and runtime dependencies, including batch and the file share.",
+            "correct": false,
+            "points": 0,
+            "feedback": "First. Live connections and owners beat stale diagrams."
+          },
+          {
+            "id": "d",
+            "text": "Cut over checkout with Oracle, replenishment, and the pricing share.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Last. The anchor wave runs only after the pilot and the map."
+          },
+          {
+            "id": "b",
+            "text": "Cluster systems that share a cutover boundary.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Second. Checkout, Oracle, replenishment, and the share form one cluster."
+          }
+        ]
+      },
+      {
+        "id": "sc-d4-01-d3",
+        "exerciseType": "select-service",
+        "prompt": "The pricing share must be current in Amazon S3 at the revenue cutover, and Oracle must move to Amazon RDS for Oracle with a short write fence. Which pairing is right?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "File sync and database change capture are both covered.",
+          "technicalCorrectness": "DataSync for the share and DMS for Oracle match the data shapes.",
+          "security": "Migration tasks can be removed after cutover.",
+          "resilience": "CDC lag is the database cutover gate.",
+          "performance": "A final incremental file sync avoids recopying the share in the window.",
+          "cost": "Does not fund a refactor of replenishment.",
+          "operations": "Two tasks are operable by the same wave team.",
+          "tradeoffReasoning": "One tool for both shapes would miss either transactions or file semantics."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "AWS DataSync for the share, including a final incremental task, and AWS DMS full load plus change data capture for Oracle to RDS.",
+            "correct": true,
+            "points": 2,
+            "feedback": "The share is files. The database needs transactional catch-up inside the write fence."
+          },
+          {
+            "id": "b",
+            "text": "AWS DataSync for Oracle change capture and AWS DMS for the file share.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That swaps the tools and will not produce a consistent database or a clean share sync."
+          },
+          {
+            "id": "c",
+            "text": "Block-level rehost of the Oracle server only, and leave the share on premises indefinitely.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Rehost does not land Oracle on RDS, and the share is part of the same business cutover."
+          },
+          {
+            "id": "d",
+            "text": "A one-time manual copy of both stores during the peak-season freeze.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The core wave must finish before peak, and a manual copy is not a rehearsed fence."
+          }
+        ]
+      }
+    ],
+    "modelAnswer": "Map runtime dependencies and owners first. Cluster checkout, Oracle, replenishment, and the pricing share as one cutover boundary because of the synchronous store path and shared data. Prove the landing zone with the brochure site, including rollback. Before peak season, cut over that cluster. Use DataSync for the share and DMS change data capture for Oracle to RDS for Oracle. Do not rewrite the estate and do not split the web tier from its database.",
+    "alternatives": [
+      {
+        "name": "Web tier first with a temporary bridge",
+        "note": "Only if store calls were asynchronous and replenishment did not share the database. They are not."
+      },
+      {
+        "name": "Big-bang of all applications",
+        "note": "Would avoid ordering decisions only with a fully mapped, fully rehearsed estate and a funded window Harborline does not have."
+      }
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html",
+      "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html"
+    ]
+  },
+  {
+    "id": "sc-d4-02",
+    "title": "Replatform Hearthware instead of refactoring it",
+    "industry": "Consumer manufacturing",
+    "domainIds": [
+      "d4",
+      "d3"
+    ],
+    "skillIds": [
+      "4.1.4",
+      "4.1.5"
+    ],
+    "minutes": 20,
+    "difficulty": "advanced",
+    "company": "Hearthware Appliances",
+    "context": "Hearthware's warranty platform is a Java monolith and PostgreSQL on virtual machines. Four engineers spend most of their week patching hosts and database servers. The board will fund a nine-month reduction in that operational cost and will not fund a product rewrite. No capability needs an independent release. PostgreSQL features in use are supported on Aurora PostgreSQL. A consultant proposes fifteen microservices and a move of the long-running monolith to Lambda.",
+    "existingArchitecture": "An internet-facing load balancer sends traffic to two virtual machines in one Availability Zone. The monolith keeps session files on local disk. PostgreSQL runs on a single virtual machine with nightly snapshots. A nightly batch job runs on a third always-on virtual machine for three hours.",
+    "painPoints": [
+      "Patching consumes the team.",
+      "Single-AZ placement is an availability risk the team has already accepted as in scope for this program.",
+      "The consultant's rewrite would outlast the nine-month funding."
+    ],
+    "requirements": {
+      "functional": [
+        "Warranty behavior and interfaces stay the same."
+      ],
+      "nonFunctional": [
+        "Host patching for this platform must stop being the team's main work within nine months.",
+        "The database must survive an Availability Zone loss."
+      ],
+      "security": [
+        "Database credentials must leave local files and be rotatable."
+      ],
+      "cost": [
+        "Spend is justified only when it removes patching or the always-on batch virtual machine. A fifteen-service program is not funded."
+      ],
+      "operations": [
+        "The same four people must run the result."
+      ],
+      "constraints": [
+        "Do not change service boundaries.",
+        "Do not put the long-lived monolith on Lambda."
+      ],
+      "exclusions": [
+        "No multi-Region disaster recovery in this program.",
+        "No strangler extraction."
+      ]
+    },
+    "diagram": {
+      "summary": "Users reach a single-AZ monolith that uses local sessions and a single-AZ PostgreSQL instance. Batch is a separate always-on virtual machine.",
+      "nodes": [
+        {
+          "id": "users",
+          "label": "Warranty users",
+          "detail": "Browser and partner API clients."
+        },
+        {
+          "id": "lb",
+          "label": "Load balancer",
+          "detail": "Single Availability Zone targets."
+        },
+        {
+          "id": "mono",
+          "label": "Java monolith",
+          "detail": "Virtual machines with local session files."
+        },
+        {
+          "id": "pg",
+          "label": "PostgreSQL",
+          "detail": "Self-managed, single AZ, nightly snapshots."
+        },
+        {
+          "id": "batch",
+          "label": "Nightly batch VM",
+          "detail": "Runs three hours and stays up all month."
+        }
+      ],
+      "edges": [
+        {
+          "from": "users",
+          "to": "lb",
+          "label": "HTTPS"
+        },
+        {
+          "from": "lb",
+          "to": "mono",
+          "label": "HTTP"
+        },
+        {
+          "from": "mono",
+          "to": "pg",
+          "label": "SQL"
+        },
+        {
+          "from": "batch",
+          "to": "pg",
+          "label": "nightly SQL"
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "id": "sc-d4-02-d1",
+        "exerciseType": "migration",
+        "prompt": "Which migration pattern should Hearthware fund for the nine-month outcome?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Removes host patching without a rewrite and adds zonal database availability.",
+          "technicalCorrectness": "Replatform to Aurora PostgreSQL and ECS keeps behavior.",
+          "security": "Secrets can move to a rotatable store as part of the platform change.",
+          "resilience": "Multi-AZ Aurora covers the zonal database target. It is not sold as regional DR.",
+          "performance": "Requires a pooling test, not a new service mesh.",
+          "cost": "Avoids an unfunded microservice program and an idle batch server.",
+          "operations": "Four people can run tasks and a managed database.",
+          "tradeoffReasoning": "Refactor is rejected because no boundary needs an independent release."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Rehost the virtual machines with AWS Transform MGN and keep self-managed PostgreSQL.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The fastest copy leaves the patching cost the board funded this program to remove."
+          },
+          {
+            "id": "b",
+            "text": "Replatform PostgreSQL to Multi-AZ Aurora PostgreSQL and run the same monolith on Amazon ECS. Schedule the three-hour batch as a task instead of an always-on virtual machine.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Behavior stays, supported operations move off the team, and the zonal database target is met without new service boundaries."
+          },
+          {
+            "id": "c",
+            "text": "Refactor into fifteen microservices with separate databases in the same nine months.",
+            "correct": false,
+            "points": 0,
+            "feedback": "No capability needs an independent release, and the rewrite is explicitly unfunded."
+          },
+          {
+            "id": "d",
+            "text": "Move the monolith to Lambda and keep session files on local disk.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The process is long-lived and stateful. Lambda is the wrong replatform target."
+          }
+        ]
+      },
+      {
+        "id": "sc-d4-02-d2",
+        "exerciseType": "reject-design",
+        "prompt": "The consultant's design extracts fifteen services that still join the original PostgreSQL tables and ship from one pipeline. Why is that design not acceptable?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Rejects a rewrite that does not meet the release or cost requirement.",
+          "technicalCorrectness": "Shared tables and one pipeline are not independent services.",
+          "security": "More services with one shared database account widen access without a boundary.",
+          "resilience": "A shared database remains one failure domain.",
+          "performance": "Added network hops do not remove the monolith's bottleneck.",
+          "cost": "Fifteen deployables raise cost without removing the stated patching driver any faster.",
+          "operations": "Four people cannot own fifteen pipelines.",
+          "tradeoffReasoning": "The rejection is the missing independent-release requirement plus the fake split."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "It is acceptable because more services are always more resilient.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Service count is not resilience, and these services still share one database."
+          },
+          {
+            "id": "b",
+            "text": "Reject it. Shared tables and one pipeline do not create independent releases, the rewrite is unfunded, and the team of four cannot operate it.",
+            "correct": true,
+            "points": 2,
+            "feedback": "The design fails both the technical meaning of a refactor and the program constraints."
+          },
+          {
+            "id": "c",
+            "text": "Accept it if the services run on AWS Lambda, because Lambda removes the shared-table problem.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The runtime does not separate data ownership or pipelines."
+          },
+          {
+            "id": "d",
+            "text": "Reject it only because Aurora cannot host PostgreSQL.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Aurora PostgreSQL is a supported replatform target. That is not the flaw in the fifteen-service design."
+          }
+        ]
+      },
+      {
+        "id": "sc-d4-02-d3",
+        "exerciseType": "reduce-cost",
+        "prompt": "Which change reduces run cost without violating the nine-month behavior constraint?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Removes the always-on batch virtual machine and the patching estate.",
+          "technicalCorrectness": "A scheduled task matches a three-hour job. Aurora replaces the self-managed instance.",
+          "security": "No new public surface is required.",
+          "resilience": "Multi-AZ is kept. A second region is not added.",
+          "performance": "Batch still has a three-hour window and does not need to be always resident.",
+          "cost": "Idle batch capacity and undifferentiated instances go away.",
+          "operations": "One task definition replaces a snowflake server.",
+          "tradeoffReasoning": "A second full region would raise cost against an exclusion."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Run a second full production stack in another Region so the batch virtual machine can stay as-is.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Regional active capacity is excluded and increases cost. It does not remove the idle batch server."
+          },
+          {
+            "id": "b",
+            "text": "Keep the always-on batch virtual machine and only move the web tier.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The idle server remains a patching and cost problem."
+          },
+          {
+            "id": "c",
+            "text": "Retire the always-on batch virtual machine. Run the three-hour job as a scheduled ECS task, and move PostgreSQL to Aurora so the team stops patching that host.",
+            "correct": true,
+            "points": 2,
+            "feedback": "The job does not need a server all month. Aurora removes the database host. Behavior stays."
+          },
+          {
+            "id": "d",
+            "text": "Turn off backups to save snapshot storage now that Aurora is Multi-AZ.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Multi-AZ is not a backup. Deleting recovery points violates operational safety for a cost trick."
+          }
+        ]
+      }
+    ],
+    "modelAnswer": "Replatform, do not refactor. Move PostgreSQL to Multi-AZ Aurora PostgreSQL because the features fit and zonal survival is required. Run the same monolith on ECS so the four engineers stop patching hosts. Move sessions off local disk into a redundant store. Replace the always-on batch virtual machine with a scheduled task. Reject fifteen services that still share tables. Do not add a second Region.",
+    "alternatives": [
+      {
+        "name": "Rehost with MGN",
+        "note": "Right if the only deadline were leaving hardware and patching could remain. The funded outcome is the opposite."
+      },
+      {
+        "name": "Strangler fig for one capability",
+        "note": "Right if a named capability had to ship on its own calendar. No such capability was stated."
+      }
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html"
+    ]
+  },
+  {
+    "id": "sc-d4-03",
+    "title": "Pick Tidewell's recovery pattern from the targets",
+    "industry": "Financial services",
+    "domainIds": [
+      "d4"
+    ],
+    "skillIds": [
+      "4.2.1",
+      "4.2.2"
+    ],
+    "minutes": 20,
+    "difficulty": "advanced",
+    "company": "Tidewell Credit Union",
+    "context": "Tidewell runs loan origination on virtual machines in one Region. Leadership wants a second Region. Their RPO is 15 minutes and their RTO is 4 hours. Both numbers are Tidewell targets, not AWS defaults. A restore of the nightly AWS Backup vault took 11 hours in the last test. They will not pay for a second full production stack or for serving traffic from two Regions at once. They will pay for continuous replication and for drills that do not stop the primary. They want failback after the original Region is healthy. Multi-AZ is already on.",
+    "existingArchitecture": "A load balancer sends traffic to an Auto Scaling group in two Availability Zones. The origination database is a self-managed database on virtual machines, also Multi-AZ for the compute hosts, with nightly backups in the same account. There is no second Region and no continuous replication.",
+    "painPoints": [
+      "The only recovery test missed the RTO by a wide margin.",
+      "Nightly backups cannot meet a 15-minute RPO.",
+      "Leaders think Multi-AZ already answers a regional outage."
+    ],
+    "requirements": {
+      "functional": [
+        "Origination must be usable again in the recovery Region, including one completed application."
+      ],
+      "nonFunctional": [
+        "RPO 15 minutes.",
+        "RTO 4 hours.",
+        "Drills must not stop the primary.",
+        "Failback must be possible."
+      ],
+      "security": [
+        "Drill instances must not accept production writes."
+      ],
+      "cost": [
+        "No full-time second production stack.",
+        "No active/active traffic."
+      ],
+      "operations": [
+        "The on-call team must be able to repeat the drill."
+      ],
+      "constraints": [
+        "Do not treat the 11-hour restore as acceptable.",
+        "Do not drop backup retention entirely."
+      ],
+      "exclusions": [
+        "No application rewrite.",
+        "No claim that Multi-AZ meets the regional targets."
+      ]
+    },
+    "diagram": {
+      "summary": "Members use a multi-AZ application tier and a virtual-machine database. Backups are nightly and local. The recovery Region is empty.",
+      "nodes": [
+        {
+          "id": "members",
+          "label": "Members",
+          "detail": "Loan applicants."
+        },
+        {
+          "id": "app",
+          "label": "Origination app",
+          "detail": "Multi-AZ virtual machines."
+        },
+        {
+          "id": "db",
+          "label": "Database VMs",
+          "detail": "Same Region. No continuous replica."
+        },
+        {
+          "id": "vault",
+          "label": "Nightly backup vault",
+          "detail": "Last restore test took 11 hours."
+        },
+        {
+          "id": "dr",
+          "label": "Recovery Region",
+          "detail": "No workload yet."
+        }
+      ],
+      "edges": [
+        {
+          "from": "members",
+          "to": "app",
+          "label": "HTTPS"
+        },
+        {
+          "from": "app",
+          "to": "db",
+          "label": "writes"
+        },
+        {
+          "from": "db",
+          "to": "vault",
+          "label": "nightly backup"
+        },
+        {
+          "from": "vault",
+          "to": "dr",
+          "label": "no continuous path"
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "id": "sc-d4-03-d1",
+        "exerciseType": "dr-strategy",
+        "prompt": "Which disaster recovery pattern should Tidewell adopt?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Meets a 15-minute RPO and a 4-hour RTO without a second full stack.",
+          "technicalCorrectness": "Pilot light is continuous data plus compute launched at failover.",
+          "security": "Does not require dual live writers.",
+          "resilience": "A regional copy exists. Multi-AZ is not mistaken for it.",
+          "performance": "Four hours covers launch and a test application.",
+          "cost": "Refuses warm standby and active/active spend the board declined.",
+          "operations": "Drills fit a non-disruptive replication product.",
+          "tradeoffReasoning": "The 11-hour restore is the fact that eliminates backup and restore."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Backup and restore from the nightly vault.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The 11-hour test misses the 4-hour RTO, and nightly points miss a 15-minute RPO."
+          },
+          {
+            "id": "b",
+            "text": "Pilot light: replicate data continuously and launch the application tier only for a drill or a real failover.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Replication can meet the RPO. Four hours is enough to launch and validate. The full second stack is not running all month."
+          },
+          {
+            "id": "c",
+            "text": "Warm standby with a production-sized second stack running at all times.",
+            "correct": false,
+            "points": 0,
+            "feedback": "They refused to fund a second full-time stack, and the RTO does not require one."
+          },
+          {
+            "id": "d",
+            "text": "Active/active, serving members from both Regions.",
+            "correct": false,
+            "points": 0,
+            "feedback": "They will not serve two Regions, and the data design for dual writes was not requested."
+          }
+        ]
+      },
+      {
+        "id": "sc-d4-03-d2",
+        "exerciseType": "select-service",
+        "prompt": "Which service pairing implements that pattern for these virtual machines?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Continuous replication, drills, failback, and retained backups.",
+          "technicalCorrectness": "Elastic Disaster Recovery plus AWS Backup. Not finalized MGN.",
+          "security": "Drill isolation is part of DRS operation.",
+          "resilience": "Point-in-time launch remains available if the latest point is bad.",
+          "performance": "Launch time still has to be measured against 4 hours.",
+          "cost": "Staging is the funded continuous-replication cost, not a full stack.",
+          "operations": "Backup jobs stay for retention. DRS is the short RPO path.",
+          "tradeoffReasoning": "Backup alone cannot meet 15 minutes. MGN finalize would delete the replica."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Elastic Disaster Recovery for continuous replication, non-disruptive drills, and failback. Keep AWS Backup for retention.",
+            "correct": true,
+            "points": 2,
+            "feedback": "DRS is the server recovery service. Backup still covers retention and is not asked to meet the 15-minute RPO."
+          },
+          {
+            "id": "b",
+            "text": "Replace AWS Backup with nothing and rely on Multi-AZ.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Multi-AZ is not a second Region, and retention would disappear."
+          },
+          {
+            "id": "c",
+            "text": "Finalize an AWS Transform MGN cutover and call the stopped replication a permanent replica.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Finalize ends replication. That is a migration outcome, not failback-capable recovery."
+          },
+          {
+            "id": "d",
+            "text": "Use DataSync on a 15-minute timer as the block recovery engine.",
+            "correct": false,
+            "points": 0,
+            "feedback": "DataSync is for files and objects, not server block recovery and failback."
+          }
+        ]
+      },
+      {
+        "id": "sc-d4-03-d3",
+        "exerciseType": "find-flaw",
+        "prompt": "A slide says Multi-AZ already satisfies the regional 15-minute RPO and 4-hour RTO. What is the flaw?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Names the scope error against a regional target.",
+          "technicalCorrectness": "Multi-AZ is zonal, not regional.",
+          "security": "No new exposure is introduced by the correction.",
+          "resilience": "The regional gap remains until replication exists.",
+          "performance": "Not a latency question.",
+          "cost": "The flaw is not fixed by buying a larger Multi-AZ instance.",
+          "operations": "The 11-hour restore remains the backup evidence.",
+          "tradeoffReasoning": "Zonal strength is acknowledged and not confused with the new requirement."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "There is no flaw. Multi-AZ synchronous standby is a regional recovery point of 15 minutes.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Multi-AZ does not survive loss of the Region, and 15 minutes is not an AWS Multi-AZ promise."
+          },
+          {
+            "id": "b",
+            "text": "The flaw is that Multi-AZ protects against Availability Zone loss only. It does not place data in the recovery Region or meet the regional targets.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Keep Multi-AZ for zonal failure. Add the regional pilot-light path for the stated RPO and RTO."
+          },
+          {
+            "id": "c",
+            "text": "The flaw is that they should delete Multi-AZ to save money once DRS exists.",
+            "correct": false,
+            "points": 0,
+            "feedback": "DRS does not replace zonal high availability for day-to-day node or AZ loss."
+          },
+          {
+            "id": "d",
+            "text": "The flaw is the 11-hour restore, so shortening the Route 53 TTL fixes the regional RPO.",
+            "correct": false,
+            "points": 0,
+            "feedback": "DNS timing does not create a data copy or change the restore test."
+          }
+        ]
+      }
+    ],
+    "modelAnswer": "Choose pilot light, not backup and restore, warm standby, or active/active. The 11-hour restore and the nightly interval miss the targets, and a full second stack was refused. Implement continuous server replication with Elastic Disaster Recovery, keep AWS Backup for retention, run non-disruptive drills, and measure a completed loan application against 4 hours. Keep Multi-AZ for zonal failures. Do not describe it as the regional design, and do not finalize a migration as if replication would continue.",
+    "alternatives": [
+      {
+        "name": "Warm standby",
+        "note": "Would win if a measured launch could not finish in 4 hours and the board funded a scaled-down always-on stack."
+      },
+      {
+        "name": "Engine-native cross-Region database replication",
+        "note": "Would win if the database were already a managed engine with its own regional replica, instead of virtual machines recovered as servers."
+      }
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html",
+      "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+    ]
+  },
+  {
+    "id": "sc-d4-04",
+    "title": "Fail over Juniper Freight without waiting on DNS",
+    "industry": "Logistics",
+    "domainIds": [
+      "d4"
+    ],
+    "skillIds": [
+      "4.2.4",
+      "4.2.6"
+    ],
+    "minutes": 24,
+    "difficulty": "expert",
+    "company": "Juniper Freight",
+    "context": "Juniper Freight's dispatch API runs on Amazon EKS in three Availability Zones in one Region. Aurora MySQL is only in that Region. Partners allow-list the service by IP address and will not reliably flush DNS. New targets are a regional RPO of 5 minutes and a regional RTO of 15 minutes. Leadership suggested a same-Region read replica, a namespace named dr, and a short Route 53 TTL. They also asked for an Application Recovery Controller quota to put in the budget. Nobody has verified current ARC documentation.",
+    "existingArchitecture": "Partners connect to a Regional load balancer in front of EKS. The cluster is multi-AZ. Aurora is a Multi-AZ writer with same-Region readers used for reports. Container images are in a private registry in the primary Region. There is no second cluster and no cross-Region database replication.",
+    "painPoints": [
+      "A regional outage takes both the cluster and the writer.",
+      "Partner address books make DNS failover unreliable.",
+      "A read replica is being treated as regional recovery."
+    ],
+    "requirements": {
+      "functional": [
+        "Dispatchers must submit a job in the recovery Region after failover."
+      ],
+      "nonFunctional": [
+        "Regional RPO of 5 minutes.",
+        "Regional RTO of 15 minutes.",
+        "Stable IP addresses for partner allow lists."
+      ],
+      "security": [
+        "Primary writers must be fenced before the recovery Region takes writes.",
+        "Do not embed database promotion keys in images."
+      ],
+      "cost": [
+        "A full active/active write topology is not approved until a consistency design exists."
+      ],
+      "operations": [
+        "Image promotion and scale-up must be tested as part of the 15 minutes."
+      ],
+      "constraints": [
+        "Do not invent ARC routing-control quotas.",
+        "Verify current Application Recovery Controller docs before adding it."
+      ],
+      "exclusions": [
+        "Multi-AZ alone is not an acceptable regional answer.",
+        "A same-Region read replica is not a regional replica."
+      ]
+    },
+    "diagram": {
+      "summary": "Partners reach one Region's load balancer, EKS cluster, and Aurora writer. Readers are same-Region. No recovery Region path exists.",
+      "nodes": [
+        {
+          "id": "partners",
+          "label": "Partner firewalls",
+          "detail": "Allow-list by IP address."
+        },
+        {
+          "id": "alb",
+          "label": "Primary load balancer",
+          "detail": "Regional DNS name today."
+        },
+        {
+          "id": "eks",
+          "label": "EKS cluster",
+          "detail": "Three Availability Zones, one Region."
+        },
+        {
+          "id": "aurora",
+          "label": "Aurora writer",
+          "detail": "Multi-AZ, single Region."
+        },
+        {
+          "id": "readers",
+          "label": "Same-Region readers",
+          "detail": "Reporting only."
+        },
+        {
+          "id": "recovery",
+          "label": "Recovery Region",
+          "detail": "Empty. No cluster and no replica."
+        }
+      ],
+      "edges": [
+        {
+          "from": "partners",
+          "to": "alb",
+          "label": "allow-listed IPs"
+        },
+        {
+          "from": "alb",
+          "to": "eks",
+          "label": "API"
+        },
+        {
+          "from": "eks",
+          "to": "aurora",
+          "label": "writes"
+        },
+        {
+          "from": "readers",
+          "to": "aurora",
+          "label": "same-Region read"
+        },
+        {
+          "from": "eks",
+          "to": "recovery",
+          "label": "no path"
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "id": "sc-d4-04-d1",
+        "exerciseType": "select-service",
+        "prompt": "Which client-entry design meets the allow-list and 15-minute client constraint, assuming data promotion is solved separately?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Stable IPs and a shift that does not depend on partner DNS caches.",
+          "technicalCorrectness": "Global Accelerator anycast in front of regional endpoints.",
+          "security": "Does not publish promotion credentials.",
+          "resilience": "Unhealthy regional endpoints can be shifted at the edge.",
+          "performance": "Avoids resolver-cache delay inside a 15-minute RTO.",
+          "cost": "Does not require active/active writes.",
+          "operations": "Health checks must hit the dispatch journey.",
+          "tradeoffReasoning": "Route 53 alone loses because partners will not refresh DNS."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Route 53 failover only, with a short TTL, and an email asking partners to flush caches.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The scenario says partners cannot be relied on to refresh DNS, and allow lists are by IP."
+          },
+          {
+            "id": "b",
+            "text": "AWS Global Accelerator with static anycast addresses in front of the two Regional endpoints, health-checked on the dispatch journey.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Addresses stay stable for allow lists, and the edge shifts traffic without waiting on partner resolvers."
+          },
+          {
+            "id": "c",
+            "text": "Application Recovery Controller as the database replication engine, sized from a memorized routing-control quota.",
+            "correct": false,
+            "points": 0,
+            "feedback": "ARC does not replicate Aurora. Do not invent a quota. Verify docs if you use it as a control plane."
+          },
+          {
+            "id": "d",
+            "text": "A second Kubernetes namespace behind the same load balancer.",
+            "correct": false,
+            "points": 0,
+            "feedback": "A namespace is not another Region and does not change partner IP reachability during a regional outage."
+          }
+        ]
+      },
+      {
+        "id": "sc-d4-04-d2",
+        "exerciseType": "network",
+        "prompt": "Select TWO design choices that must both be true before dispatch traffic moves to the recovery Region. Select TWO.",
+        "selection": "multi",
+        "selectCount": 2,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Data promotion and a second compute location are both required.",
+          "technicalCorrectness": "Asynchronous cross-Region replication plus a second cluster, traffic only after promotion.",
+          "security": "Writers in the failed Region are fenced.",
+          "resilience": "The 5-minute RPO depends on measured lag, not on a same-Region reader.",
+          "performance": "Image pull and scale-up are inside the RTO test.",
+          "cost": "Does not approve unfenced active/active.",
+          "operations": "The drill has to include a submitted job.",
+          "tradeoffReasoning": "DNS-only and same-Region readers are rejected with the reasons in the scenario."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Replicate Aurora across Regions, fence the old writer, and promote the recovery copy before new jobs are accepted.",
+            "correct": true,
+            "points": 1,
+            "feedback": "The RPO is a data-promotion problem. Traffic must not move onto an unpromoted or split-brain database."
+          },
+          {
+            "id": "b",
+            "text": "Run a second EKS cluster in the recovery Region that can pull the same images, and shift traffic with the stable anycast addresses only after promotion.",
+            "correct": true,
+            "points": 1,
+            "feedback": "Compute has to exist outside the failed Region, and the client path has to be the allow-listed accelerator path."
+          },
+          {
+            "id": "c",
+            "text": "Add another same-Region reader and call it the regional replica.",
+            "correct": false,
+            "points": 0,
+            "feedback": "A same-Region reader is not multi-Region and does not have the Multi-AZ synchronous RPO."
+          },
+          {
+            "id": "d",
+            "text": "Shift a Route 53 record and instruct partners to flush caches as the only client plan.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That plan violates the allow-list and cache constraint."
+          },
+          {
+            "id": "e",
+            "text": "Send active/active writes to both Regions immediately, with no fencing and no conflict rule.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Dual writes are excluded until a consistency design exists, and they risk split brain."
+          }
+        ]
+      },
+      {
+        "id": "sc-d4-04-d3",
+        "exerciseType": "data-store",
+        "prompt": "Which statement about the database is accurate for a 5-minute regional RPO?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Ties the RPO to measured cross-Region lag and promotion.",
+          "technicalCorrectness": "Asynchronous cross-Region copy is not Multi-AZ and not a same-Region reader.",
+          "security": "Promotion is a controlled step.",
+          "resilience": "Lag must stay inside 5 minutes or the pattern misses the target.",
+          "performance": "Promotion time counts toward the 15-minute RTO.",
+          "cost": "Does not require a synchronous dual-region writer that was not approved.",
+          "operations": "Lag is an alarm, not a hope.",
+          "tradeoffReasoning": "If observed lag exceeds 5 minutes, this data design fails and must change."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "A same-Region read replica provides a regional RPO equal to Multi-AZ because readers are synchronous across Regions.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Same-Region readers are not a second Region, and cross-Region copies are not the Multi-AZ synchronous standby."
+          },
+          {
+            "id": "b",
+            "text": "Multi-AZ already guarantees a 5-minute regional RPO.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Multi-AZ is zonal. Five minutes is Juniper's target, not an AWS Multi-AZ number, and it is the wrong scope."
+          },
+          {
+            "id": "c",
+            "text": "Cross-Region replication can meet a 5-minute RPO only if observed lag stays inside 5 minutes, and promotion time is part of the 15-minute RTO. It is not the same RPO as synchronous Multi-AZ.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Measure lag. Do not equate an asynchronous regional replica with Multi-AZ. Do not promise the RPO if lag exceeds it."
+          },
+          {
+            "id": "d",
+            "text": "Global Accelerator replicates Aurora with a zero recovery point.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Global Accelerator moves packets. It does not replicate the database."
+          }
+        ]
+      }
+    ],
+    "modelAnswer": "Keep multi-AZ EKS and Multi-AZ Aurora for zonal failure. For the regional targets, add a second EKS cluster, replicate images, and add cross-Region database replication whose measured lag stays inside 5 minutes. Fence the old writer, promote, then shift traffic. Put Global Accelerator in front of the regional endpoints so partner allow lists keep static anycast addresses and failover does not wait on DNS caches. Do not treat a same-Region reader or a namespace as regional DR. Verify Application Recovery Controller only if you need an additional deliberate control, and do not invent a quota. Do not start active/active writes without a consistency design.",
+    "alternatives": [
+      {
+        "name": "Route 53 failover only",
+        "note": "Acceptable if partners did not pin IPs and could tolerate resolver caches inside the RTO. They cannot."
+      },
+      {
+        "name": "Elastic Disaster Recovery for the nodes",
+        "note": "A weaker fit than a second declarative cluster plus Aurora replication, because the database RPO would still be unsolved if only node disks were copied."
+      }
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html",
+      "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html",
+      "https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html"
+    ]
+  },
+  {
+    "id": "sc-d4-05",
+    "title": "Lock Bramble's backups against administrators",
+    "industry": "Payments",
+    "domainIds": [
+      "d4",
+      "d2"
+    ],
+    "skillIds": [
+      "4.3.1",
+      "4.3.4"
+    ],
+    "minutes": 22,
+    "difficulty": "expert",
+    "company": "Bramble Payments",
+    "context": "Bramble Payments runs settlement in 25 organization accounts. Application administrators can delete local snapshots and AWS Backup recovery points. Security requires a 90-day retention that nobody, including platform administrators and the root user, can shorten after the control is in force. Ninety days is Bramble's policy. Copies must live in a security-owned account in a second Region. Daily recovery points meet the RPO. Settlement reports are in S3, and EBS snapshots are part of recovery. A cost proposal turns on S3 versioning only and leaves vaults unlocked so old backups can be deleted early.",
+    "existingArchitecture": "Each application account runs its own backup vault. The organization has no enforced backup policy. Reports sit in a versioning-disabled S3 bucket in the application account. EBS snapshots have no lock. KMS keys are owned by the application accounts. There is no security-account vault.",
+    "painPoints": [
+      "The people who operate production can delete the only recovery points.",
+      "New accounts are not covered by a standard.",
+      "A cost idea would remove the retention the policy just required."
+    ],
+    "requirements": {
+      "functional": [
+        "A tested restore of a settlement dataset from the security account must work."
+      ],
+      "nonFunctional": [
+        "Daily recovery points.",
+        "90-day retention.",
+        "Second Region.",
+        "Coverage for new accounts."
+      ],
+      "security": [
+        "Nobody, including root and platform admins, may shorten retention after enforcement.",
+        "Application roles must not administer the lock."
+      ],
+      "cost": [
+        "Early deletion to save money is not allowed to override the 90-day rule."
+      ],
+      "operations": [
+        "Failed copy jobs must alarm.",
+        "Restore is tested on a calendar."
+      ],
+      "constraints": [
+        "Do not invent an API that shortens compliance-mode retention.",
+        "Do not describe Elastic Disaster Recovery as the retention lock."
+      ],
+      "exclusions": [
+        "Governance mode with an admin bypass does not meet the policy.",
+        "Versioning alone does not meet the policy."
+      ]
+    },
+    "diagram": {
+      "summary": "Application accounts hold deletable vaults, unlocked snapshots, and an S3 report bucket. The organization and the security account are not yet on the backup path.",
+      "nodes": [
+        {
+          "id": "apps",
+          "label": "Application accounts",
+          "detail": "25 accounts. Admins can delete backups."
+        },
+        {
+          "id": "vaults",
+          "label": "Local backup vaults",
+          "detail": "Unlocked. Daily jobs are inconsistent."
+        },
+        {
+          "id": "s3",
+          "label": "Settlement report bucket",
+          "detail": "Versioning disabled. No Object Lock."
+        },
+        {
+          "id": "ebs",
+          "label": "EBS snapshots",
+          "detail": "No snapshot lock."
+        },
+        {
+          "id": "org",
+          "label": "Organization",
+          "detail": "No backup policy yet."
+        },
+        {
+          "id": "sec",
+          "label": "Security account",
+          "detail": "Intended second-Region vault. Empty."
+        }
+      ],
+      "edges": [
+        {
+          "from": "apps",
+          "to": "vaults",
+          "label": "local backups"
+        },
+        {
+          "from": "apps",
+          "to": "s3",
+          "label": "report writes"
+        },
+        {
+          "from": "apps",
+          "to": "ebs",
+          "label": "snapshots"
+        },
+        {
+          "from": "org",
+          "to": "apps",
+          "label": "no policy"
+        },
+        {
+          "from": "vaults",
+          "to": "sec",
+          "label": "no copy"
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "id": "sc-d4-05-d1",
+        "exerciseType": "select-service",
+        "prompt": "Select TWO controls that satisfy the no-shorten rule for Bramble's recovery copies. Select TWO.",
+        "selection": "multi",
+        "selectCount": 2,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Locks the vault and the S3 reports under compliance mode.",
+          "technicalCorrectness": "Backup Vault Lock and S3 Object Lock in compliance mode. Snapshot lock belongs in the same program.",
+          "security": "Root and platform admins cannot shorten compliance retention.",
+          "resilience": "A clean point can be kept for 90 days, longer than a latest-only replica.",
+          "performance": "Locks do not change the daily RPO.",
+          "cost": "Early deletion is rejected on purpose.",
+          "operations": "A restore test is still required.",
+          "tradeoffReasoning": "Versioning and governance bypass lose because they can still be overridden."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "AWS Backup Vault Lock in compliance mode on the security-account vault for the 90-day retention.",
+            "correct": true,
+            "points": 1,
+            "feedback": "This is the vault control that makes early deletion unavailable after it is in force."
+          },
+          {
+            "id": "b",
+            "text": "S3 Object Lock in compliance mode for the settlement report bucket that is a retention store.",
+            "correct": true,
+            "points": 1,
+            "feedback": "Versioning plus compliance retention is the bucket control. Versioning alone is not enough."
+          },
+          {
+            "id": "c",
+            "text": "S3 versioning only, with application admins allowed to delete versions.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Versioning does not stop deletion and is not compliance mode."
+          },
+          {
+            "id": "d",
+            "text": "Governance-mode vault lock, with platform admins granted the bypass so they can cut storage cost.",
+            "correct": false,
+            "points": 0,
+            "feedback": "A bypass violates the nobody-may-shorten rule."
+          },
+          {
+            "id": "e",
+            "text": "Elastic Disaster Recovery instead of retention locks, treating the latest block as the 90-day copy.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Continuous replication is not immutable 90-day retention, and the latest point may already be encrypted by an attacker."
+          }
+        ]
+      },
+      {
+        "id": "sc-d4-05-d2",
+        "exerciseType": "identity",
+        "prompt": "Who should be able to restore from the security vault, and who should be able to change the lock?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Restore is possible. Lock administration is not in the application accounts.",
+          "technicalCorrectness": "Separate restore role and compliance lock. KMS allows decrypt.",
+          "security": "Production admin and root in the application account are not the lock admins.",
+          "resilience": "A restore path is part of the design, not an afterthought.",
+          "performance": "Not a throughput question.",
+          "cost": "Does not grant deletion in exchange for operational convenience.",
+          "operations": "A named restore role is auditable.",
+          "tradeoffReasoning": "Shared admin roles would undo the account separation."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Let application administrators remain vault administrators so restores stay convenient.",
+            "correct": false,
+            "points": 0,
+            "feedback": "They are the principals the isolation is meant to survive."
+          },
+          {
+            "id": "b",
+            "text": "Give a security-account restore role decrypt and restore, and do not give application roles or a shared admin role the ability to change the compliance lock. Fix KMS so the destination can restore.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Restore and lock administration are different permissions. The key policy has to make the copy usable."
+          },
+          {
+            "id": "c",
+            "text": "Disable KMS so the copy cannot fail a key check, and let any role delete objects during the 90 days.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Removing encryption and allowing deletion fails both security and the retention rule."
+          },
+          {
+            "id": "d",
+            "text": "Use the application deployment role as the only principal that can delete recovery points and change the lock.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That role is a common compromise path and must not administer the lock."
+          }
+        ]
+      },
+      {
+        "id": "sc-d4-05-d3",
+        "exerciseType": "reject-design",
+        "prompt": "Why must Bramble reject the proposal to leave vaults unlocked and rely on versioning so operators can delete backups early?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "The 90-day no-shorten rule survives the cost proposal.",
+          "technicalCorrectness": "Unlocked vaults and versioning do not enforce retention.",
+          "security": "Administrators who can delete are inside the threat.",
+          "resilience": "Early deletion recreates the ransomware gap.",
+          "performance": "Not applicable.",
+          "cost": "Storage savings are not allowed to beat the written retention.",
+          "operations": "Organization policy still has to cover new accounts.",
+          "tradeoffReasoning": "Governance mode could save a mistaken retention only if the policy allowed an override. It does not."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Do not reject it. Versioning is equivalent to compliance-mode Object Lock and vault lock.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Versioning can be deleted. Compliance mode is the no-shorten control."
+          },
+          {
+            "id": "b",
+            "text": "Reject it. Unlocked vaults let the same administrators delete history, versioning is not a lock, and early deletion breaks the 90-day rule the policy requires.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Cost cleanup is the opposite of a retention that nobody can shorten."
+          },
+          {
+            "id": "c",
+            "text": "Reject it only because AWS Backup cannot copy across accounts.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Cross-account copy is a standard governance feature. The flaw is immutability and identity, not an invented product limit."
+          },
+          {
+            "id": "d",
+            "text": "Accept it if a support ticket can shorten compliance retention later.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Do not invent a ticket path. Treat compliance retention as difficult or impossible to shorten."
+          }
+        ]
+      }
+    ],
+    "modelAnswer": "Enforce AWS Backup plans with an Organizations policy so every account, including new ones, copies daily recovery points into a security-owned vault in the second Region. Allow that vault to decrypt and restore through KMS, and alarm on failed copies. Apply Backup Vault Lock in compliance mode for 90 days. Use S3 Object Lock compliance mode for the report store and EBS snapshot lock in compliance mode for snapshots that must not be deleted. Keep lock administration out of application roles. Restore-test. Reject versioning-only, governance bypass, and any idea that Elastic Disaster Recovery replaces the retention lock.",
+    "alternatives": [
+      {
+        "name": "Governance mode",
+        "note": "Right if a named privileged group must be able to correct retention mistakes. Bramble's policy forbids that override."
+      },
+      {
+        "name": "Elastic Disaster Recovery",
+        "note": "Right as an additional short-RPO server control. It does not provide 90-day immutability, and the newest point can already be damaged."
+      }
+    ],
+    "sources": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html",
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html"
+    ]
+  }
+]

@@ -1,0 +1,519 @@
+[
+  {
+    "id": "fc-d3-001",
+    "skillIds": [
+      "3.1.1"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "How do you choose among On-Demand, Savings Plans, Reserved Instances, Spot, and a Capacity Reservation?",
+    "back": "Discount only the steady On-Demand baseline. Compute Savings Plans can follow EC2, Fargate, and Lambda across families and Regions. EC2 Instance Savings Plans stay with one family in one Region and do not cover Fargate or Lambda. SageMaker AI Savings Plans cover eligible SageMaker usage. Savings Plans do not apply to Spot and do not reserve capacity. A zonal Reserved Instance can reserve an Availability Zone when that family still offers it. A Regional RI does not. Spot is reclaimable spare capacity. A Capacity Reservation holds capacity and is not, by itself, a discount.",
+    "tags": [
+      "purchase-options"
+    ],
+    "kind": "comparison",
+    "services": [
+      "Amazon EC2",
+      "Savings Plans",
+      "Amazon EC2 Spot"
+    ]
+  },
+  {
+    "id": "fc-d3-002",
+    "skillIds": [
+      "3.1.2"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "When do you choose Step Functions Standard instead of Express?",
+    "back": "Choose Standard when the workflow must be exactly-once, may run longer than five minutes, must wait on a task token or job-run pattern, or needs retrievable execution history. Standard is billed per state transition. Choose Express for short, high-volume, idempotent work. Express lasts at most five minutes, is billed by executions, duration, and memory, and does not support callback or job-run integrations. Asynchronous Express is at-least-once. Synchronous Express is at-most-once.",
+    "tags": [
+      "standard-vs-express"
+    ],
+    "kind": "comparison",
+    "services": [
+      "AWS Step Functions"
+    ]
+  },
+  {
+    "id": "fc-d3-003",
+    "skillIds": [
+      "3.1.3"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "When do you combine scheduled scaling, target tracking, and Fargate Spot?",
+    "back": "Schedule scale-out before a known clock peak and scale-in after it. Use target tracking for variation inside the window, because it reacts only after the metric moves. On Fargate, keep the minimum healthy task count on on-demand capacity and place only retryable overflow on Fargate Spot. Treat Compute Optimizer findings as hypotheses and test them, especially when burst credits or memory explain the latency.",
+    "tags": [
+      "rightsizing"
+    ],
+    "kind": "decision-rule",
+    "services": [
+      "AWS Fargate",
+      "AWS Compute Optimizer",
+      "Application Auto Scaling"
+    ]
+  },
+  {
+    "id": "fc-d3-004",
+    "skillIds": [
+      "3.1.4"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "How should Bedrock tier, batch, caching, and a reservation be chosen?",
+    "back": "Use Flex for best-effort, delay-tolerant calls, Standard for ordinary production, and Priority when throttling costs more than the higher rate. Use batch when the result can wait. Cache a stable prompt prefix only on a supported model and only if you may retain it. Size a Reserved tier to measured steady throughput and let spikes overflow to Standard. Do not put a person who is waiting on batch or Flex. Verify current tier names and rates.",
+    "tags": [
+      "ai-cost"
+    ],
+    "kind": "decision-rule",
+    "services": [
+      "Amazon Bedrock",
+      "Amazon SageMaker AI"
+    ]
+  },
+  {
+    "id": "fc-d3-005",
+    "skillIds": [
+      "3.2.1"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "What makes CloudFront actually reduce origin cost?",
+    "back": "A narrow cache key. Forward only the headers, cookies, and query strings that change the object. Origin Shield, near the origin, helps when many edge locations would otherwise each fetch the same popular object. It has its own charge. An origin group fails over to a populated secondary on connection failures and the status codes you select, not on HTTP 200. Do not cache personalized responses in the shared key.",
+    "tags": [
+      "cache-key",
+      "origin-shield"
+    ],
+    "kind": "concept",
+    "services": [
+      "Amazon CloudFront"
+    ]
+  },
+  {
+    "id": "fc-d3-006",
+    "skillIds": [
+      "3.2.2"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "Which path should carry S3, DynamoDB, other AWS APIs, and a public partner API?",
+    "back": "Use gateway endpoints for S3 and DynamoDB. They have no hourly or data-processing charge. Use interface endpoints for other AWS APIs only when their hourly and processing charges beat NAT at current rates. Keep NAT for true internet destinations, in each Availability Zone that originates material volume, so clients do not hairpin across zones to one NAT. Compare current prices. Do not invent a per-gigabyte rate.",
+    "tags": [
+      "data-transfer"
+    ],
+    "kind": "decision-rule",
+    "services": [
+      "NAT Gateway",
+      "Amazon S3",
+      "Amazon DynamoDB",
+      "AWS PrivateLink"
+    ]
+  },
+  {
+    "id": "fc-d3-007",
+    "skillIds": [
+      "3.2.3"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "How do you decide among S3 CRR, DynamoDB global tables, and a backup?",
+    "back": "Filter CRR to prefixes or tags that must be read in the other Region. You pay replication requests, inter-Region transfer, and a second copy. Lifecycle the replica if it can be colder. Use global tables only for items that are read and written with local latency in more than one Region. Every replicated write is billed in each Region. Use backups or exports when the need is retention with a delayed restore, not active serving.",
+    "tags": [
+      "replication"
+    ],
+    "kind": "comparison",
+    "services": [
+      "Amazon S3",
+      "Amazon DynamoDB",
+      "AWS Backup"
+    ]
+  },
+  {
+    "id": "fc-d3-008",
+    "skillIds": [
+      "3.2.4"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "Transit Gateway, PrivateLink, or VPC peering: which cost shape matches which matrix?",
+    "back": "Transit Gateway fits broad transitive east-west connectivity and charges for attachments and data processing. PrivateLink fits a few shared services, works with overlapping CIDRs, and does not open general routing. Peering has no hub processing charge, is not transitive, and fails when CIDRs overlap. Keep S3 and DynamoDB on gateway endpoints so bulk bytes do not cross the hub. Compare current prices. Do not quote a memorized rate.",
+    "tags": [
+      "network-cost"
+    ],
+    "kind": "comparison",
+    "services": [
+      "AWS Transit Gateway",
+      "AWS PrivateLink",
+      "Amazon VPC"
+    ]
+  },
+  {
+    "id": "fc-d3-009",
+    "skillIds": [
+      "3.2.5"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "How do you choose single-Region, geographic, or global Bedrock inference?",
+    "back": "If prompts cannot leave the source Region, call a single-Region model. If they must stay inside a geography, use a geographic profile only after every destination Region is inside that geography, and allow only those destinations in the SCP. Use a global profile only when worldwide processing is allowed and the current published price is acceptable. There is no separate routing fee. Profile token prices can still differ. Verify them. Batch in the Region where the data already sits when the result can wait.",
+    "tags": [
+      "cross-region-inference"
+    ],
+    "kind": "decision-rule",
+    "services": [
+      "Amazon Bedrock"
+    ]
+  },
+  {
+    "id": "fc-d3-010",
+    "skillIds": [
+      "3.3.1"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "What makes a business-unit tag show up in Cost Explorer?",
+    "back": "Use one dictionary for keys such as BusinessUnit, Project, and Environment, with fixed values, applied when the resource is created and propagated by automation. Activate those user-defined cost allocation tags in the payer account. They apply going forward after the reporting delay. They do not rewrite months from before activation. Do not put secrets in tags, and do not expect every shared usage type to carry an application tag.",
+    "tags": [
+      "tagging"
+    ],
+    "kind": "concept",
+    "services": [
+      "AWS Cost Explorer",
+      "AWS Billing and Cost Management"
+    ]
+  },
+  {
+    "id": "fc-d3-011",
+    "skillIds": [
+      "3.3.2"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "When do you use Cost Explorer versus a Cost and Usage Report?",
+    "back": "Use Cost Explorer to filter, forecast, and see the shape of a change, including charge type where that dimension exists. Use a CUR or Data Export in S3 when you need resource IDs, pricing terms, or a queryable history. Daily grain fits monthly showback. Hourly grain is for an intra-day investigation. Restrict buckets that contain resource IDs. Say whether the view is amortized or unblended before you compare two numbers.",
+    "tags": [
+      "cur"
+    ],
+    "kind": "comparison",
+    "services": [
+      "AWS Cost Explorer",
+      "AWS Cost and Usage Reports"
+    ]
+  },
+  {
+    "id": "fc-d3-012",
+    "skillIds": [
+      "3.3.3"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "What do a tag policy, an SCP, and a Config rule each enforce?",
+    "back": "A tag policy standardizes allowed keys and values and reports noncompliance. It does not automatically block creation. An SCP can deny specific create actions when aws:RequestTag is missing or invalid. Do not deny Describe, and do not rely on aws:ResourceTag for the create call. Config required-tag rules find existing and drifted resources. Activate the same keys for cost allocation or the enforcement never reaches the bill. Test SCPs in a non-production OU and keep a break-glass role.",
+    "tags": [
+      "tag-enforcement"
+    ],
+    "kind": "comparison",
+    "services": [
+      "AWS Organizations",
+      "AWS Config"
+    ]
+  },
+  {
+    "id": "fc-d3-013",
+    "skillIds": [
+      "3.3.4"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "How do you show back direct spend, shared support, a NAT Gateway, a shared ECS cluster, and Bedrock tokens?",
+    "back": "Activate owner tags and map them with a cost category. Split shared sources such as support and NAT with an explicit proportional, even, or fixed rule. Enable split cost allocation data for shared ECS on EC2 and EKS, and include it in the CUR. Give each Bedrock product a tagged application inference profile or its own account, then confirm token usage types follow that owner. Show back with those rules before you charge back. A budget email is not the ledger.",
+    "tags": [
+      "showback"
+    ],
+    "kind": "concept",
+    "services": [
+      "AWS Cost Categories",
+      "Amazon ECS",
+      "Amazon Bedrock"
+    ]
+  },
+  {
+    "id": "fc-d3-014",
+    "skillIds": [
+      "3.3.5"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "What is the difference between a budget alert and Cost Anomaly Detection?",
+    "back": "A budget compares spend or commitment utilization with a number you set and can alert on actual and forecast. It misses a spike that stays inside the monthly total. Anomaly detection learns a baseline for a service, account, cost category, or tag and alerts on a surprising shape. It does not stop resources and it is not a cap. Automate stop or deny actions only in non-production unless production impact is an accepted risk.",
+    "tags": [
+      "alerts"
+    ],
+    "kind": "comparison",
+    "services": [
+      "AWS Budgets",
+      "AWS Cost Anomaly Detection"
+    ]
+  },
+  {
+    "id": "fc-d3-015",
+    "skillIds": [
+      "3.4.1"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "When do you use S3 Intelligent-Tiering, a Glacier lifecycle, or EFS lifecycle?",
+    "back": "Use Intelligent-Tiering for unknown access on objects that meet the current minimum size, and accept the monitoring charge. Verify current transition timing. Do not memorize day counts. Use an explicit lifecycle to Glacier Instant Retrieval, Flexible Retrieval, or Deep Archive when you know the pattern and the retrieval budget. Use EFS lifecycle for an unscanned cold file tail. Do not archive a tree that a nightly job reads in full.",
+    "tags": [
+      "lifecycle"
+    ],
+    "kind": "decision-rule",
+    "services": [
+      "Amazon S3",
+      "Amazon EFS",
+      "Amazon S3 Glacier"
+    ]
+  },
+  {
+    "id": "fc-d3-016",
+    "skillIds": [
+      "3.4.2"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "How do gp2, gp3, and Provisioned IOPS differ as a cost choice?",
+    "back": "gp2 ties baseline performance to size and then uses burst credits. Growing a quiet volume only to buy IOPS pays for empty space. gp3 sets size, IOPS, and throughput independently, so you provision what you measured and size the disk to the data. Use io2 when sustained IOPS or a documented durability need exceeds gp3. Do not choose io2 because the workload is a database, and do not move durable data to instance store to avoid EBS.",
+    "tags": [
+      "gp3",
+      "io2"
+    ],
+    "kind": "comparison",
+    "services": [
+      "Amazon EBS"
+    ]
+  },
+  {
+    "id": "fc-d3-017",
+    "skillIds": [
+      "3.4.3"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "How do you choose DynamoDB mode, Aurora storage, and a database commitment?",
+    "back": "Use DynamoDB on-demand for spiky or unknown traffic and provisioned capacity with auto scaling for a measured baseline. Use Aurora I/O-Optimized when metered I/O dominates at current rates. Keep low-I/O clusters on Standard. Aurora Serverless still bills the minimum ACU you configure. Database Savings Plans are a commitment discount for eligible database usage versus on-demand. Verify which database engines and products are currently eligible. Do not invent a discount, and do not put a primary database on Spot.",
+    "tags": [
+      "database-cost"
+    ],
+    "kind": "decision-rule",
+    "services": [
+      "Amazon DynamoDB",
+      "Amazon Aurora",
+      "Savings Plans"
+    ]
+  },
+  {
+    "id": "fc-d3-018",
+    "skillIds": [
+      "3.4.4"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "When do you use AWS Backup instead of Data Lifecycle Manager?",
+    "back": "Use Data Lifecycle Manager for EBS snapshot or AMI schedules and retention when you do not need a cross-service vault. Use AWS Backup when one tag-based plan must cover several services, copy across accounts or Regions, or use Vault Lock. Set frequency and retention from the recovery point and the compliance window. Lock only that window. Each extra Region copy is another retention bill. Verify current cold-storage transition rules.",
+    "tags": [
+      "backup-retention"
+    ],
+    "kind": "comparison",
+    "services": [
+      "AWS Backup",
+      "Amazon Data Lifecycle Manager"
+    ]
+  },
+  {
+    "id": "fc-d3-019",
+    "skillIds": [
+      "3.4.5"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "What usually dominates an observability bill, and what does not?",
+    "back": "Ingestion, high-cardinality custom metrics, unsampled traces, and full flow logs dominate. A reasonable set of alarms usually does not. Filter debug and payloads before they reach CloudWatch, set finite retention, and export only the required audit sample to S3. Aggregate metrics instead of a dimension per customer. Sample traces. Narrow flow logs to the control you can name. Deleting alarms first leaves the expensive lines in place.",
+    "tags": [
+      "observability-cost"
+    ],
+    "kind": "exam-trap",
+    "services": [
+      "Amazon CloudWatch",
+      "AWS X-Ray"
+    ]
+  },
+  {
+    "id": "fc-d3-020",
+    "skillIds": [
+      "3.1.1"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "Can Spot host a primary database or the only copy of local state?",
+    "back": "No. Spot capacity can be reclaimed after a short interruption notice. Use it for checkpointed, stateless, or retryable work. Do not use it for a primary database or for state that exists only on instance storage.",
+    "tags": [
+      "spot"
+    ],
+    "kind": "exam-trap",
+    "services": [
+      "Amazon EC2 Spot"
+    ]
+  },
+  {
+    "id": "fc-d3-021",
+    "skillIds": [
+      "3.1.1"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "Does an On-Demand Capacity Reservation lower the hourly rate?",
+    "back": "No. It holds capacity in an Availability Zone. A Savings Plan or an eligible Reserved Instance is what discounts On-Demand usage. Savings Plans also do not apply to Spot and do not themselves reserve capacity.",
+    "tags": [
+      "capacity-reservation"
+    ],
+    "kind": "exam-trap",
+    "services": [
+      "EC2 On-Demand Capacity Reservations",
+      "Savings Plans"
+    ]
+  },
+  {
+    "id": "fc-d3-022",
+    "skillIds": [
+      "3.4.1"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "Which Intelligent-Tiering day count and minimum object size should you memorize for the exam practice set?",
+    "back": "None. Verify the current minimum eligible object size and the current lifecycle transition timing in the S3 documentation. Practice material should not be used as the source of those numbers. Remember the decision instead: unknown access can use Intelligent-Tiering, and there is a monitoring charge.",
+    "tags": [
+      "intelligent-tiering",
+      "do-not-memorize"
+    ],
+    "kind": "limit",
+    "services": [
+      "Amazon S3"
+    ]
+  },
+  {
+    "id": "fc-d3-023",
+    "skillIds": [
+      "3.1.1",
+      "3.4.3"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "Which Savings Plan discount percent should you memorize?",
+    "back": "None. Compare current pricing. Compute, EC2 Instance, and SageMaker AI are the families you can name confidently. Database Savings Plans are a commitment for eligible database usage versus on-demand. Verify which engines and products are currently eligible. Do not invent a percent.",
+    "tags": [
+      "no-percentages"
+    ],
+    "kind": "limit",
+    "services": [
+      "Savings Plans"
+    ]
+  },
+  {
+    "id": "fc-d3-024",
+    "skillIds": [
+      "3.4.3"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "Which database engines are covered by Database Savings Plans?",
+    "back": "Do not answer from memory in this practice set. Verify which database engines and products are currently eligible, including serverless offerings and instance generations, before you buy a plan or drop an RDS reservation. Teach the decision: a commitment discount for eligible usage versus on-demand, sized to a floor you will still run.",
+    "tags": [
+      "database-savings-plans"
+    ],
+    "kind": "limit",
+    "services": [
+      "Savings Plans",
+      "Amazon RDS",
+      "Amazon Aurora"
+    ]
+  },
+  {
+    "id": "fc-d3-025",
+    "skillIds": [
+      "3.1.2"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "Is synchronous Express exactly-once because the caller waits?",
+    "back": "No. Standard workflows are exactly-once. Asynchronous Express is at-least-once. Synchronous Express is at-most-once. Express also cannot exceed five minutes and cannot use a task-token callback. A payment that must run once and may wait for a person belongs on Standard.",
+    "tags": [
+      "express-semantics"
+    ],
+    "kind": "exam-trap",
+    "services": [
+      "AWS Step Functions"
+    ]
+  },
+  {
+    "id": "fc-d3-026",
+    "skillIds": [
+      "3.2.2"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "What per-gigabyte NAT or cross-AZ rate should you memorize?",
+    "back": "None. NAT Gateways have an hourly charge and a data-processing charge, and cross-AZ traffic is billed separately. Compare the current prices when you design. The architectural rule is to keep S3 and DynamoDB on gateway endpoints and to avoid hairpinning other zones through one NAT.",
+    "tags": [
+      "no-rates"
+    ],
+    "kind": "limit",
+    "services": [
+      "NAT Gateway"
+    ]
+  },
+  {
+    "id": "fc-d3-027",
+    "skillIds": [
+      "3.2.5"
+    ],
+    "domainIds": [
+      "d3"
+    ],
+    "front": "Does the lack of a cross-Region inference routing fee keep prompts in the source Region?",
+    "back": "No. There is no separate routing fee, but a geographic profile can leave the source Region inside its geography, and a global profile can route more widely. Read the destination list and match it to the residency rule. A lower published price does not override that rule. Verify current profile prices before you claim a saving.",
+    "tags": [
+      "residency"
+    ],
+    "kind": "exam-trap",
+    "services": [
+      "Amazon Bedrock"
+    ]
+  }
+]

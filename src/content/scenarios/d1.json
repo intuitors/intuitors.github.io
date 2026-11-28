@@ -1,0 +1,1366 @@
+[
+  {
+    "id": "sc-d1-01",
+    "title": "Bramble Market order pipeline",
+    "industry": "Grocery retail",
+    "domainIds": [
+      "d1"
+    ],
+    "skillIds": [
+      "1.1.1",
+      "1.1.4",
+      "1.1.3"
+    ],
+    "minutes": 18,
+    "difficulty": "advanced",
+    "company": "Bramble Market",
+    "context": "Bramble Market's checkout writes an order and must notify inventory, fraud review, and the receipt service. The mobile app retries, so the same order often arrives twice. Events for one order ID must stay in submit order, while different orders must run in parallel. Fraud is slower than checkout and sometimes waits for a person before payment capture. A failed capture must release the reservation. Analysts also want next-day SQL over order events without a cluster. The team will not operate a broker and will not serialize the company with a database lock. Black Friday traffic is sharply spiky.",
+    "existingArchitecture": "Checkout calls inventory, fraud, and email in one request thread. A timeout retries the whole thread. Order state lives in memory on the web server that happened to take the call. Nightly CSV files are copied by hand into a spreadsheet. There is no dead-letter path and no durable record of which step failed.",
+    "painPoints": [
+      "Retries reserve stock twice and sometimes capture payment twice.",
+      "A slow fraud review delays receipts for every other order.",
+      "Nobody can show which step failed after a partial capture."
+    ],
+    "requirements": {
+      "functional": [
+        "Fan out one committed order to inventory, fraud, and receipts.",
+        "Pause capture for human review without holding a compute slot."
+      ],
+      "nonFunctional": [
+        "Per-order ordering with parallel orders.",
+        "Absorb Black Friday bursts without coupling checkout latency to fraud."
+      ],
+      "security": [
+        "Least-privilege consumers.",
+        "No card data in the event body."
+      ],
+      "cost": [
+        "No idle broker fleet.",
+        "Analyst SQL must not require a permanent warehouse cluster for this phase."
+      ],
+      "operations": [
+        "A visible execution for the payment saga.",
+        "A dead-letter path for poison messages."
+      ],
+      "constraints": [
+        "At-least-once delivery is acceptable only with idempotent consumers.",
+        "The team cannot rewrite the payment partner's API."
+      ],
+      "exclusions": [
+        "A single global FIFO message group.",
+        "Synchronous checkout calls to all three downstream systems."
+      ]
+    },
+    "diagram": {
+      "summary": "Checkout commits an order, publishes an event, and routes copies to per-consumer FIFO queues. A Standard workflow waits for fraud review and captures payment idempotently. Curated order files are queried with Athena.",
+      "nodes": [
+        {
+          "id": "n1",
+          "label": "Checkout API",
+          "detail": "Commits the order row and returns without calling downstream systems."
+        },
+        {
+          "id": "n2",
+          "label": "Orders table",
+          "detail": "System of record for the order, including a version and idempotency key."
+        },
+        {
+          "id": "n3",
+          "label": "Event bus",
+          "detail": "Routes OrderPlaced by detail type to consumer queues."
+        },
+        {
+          "id": "n4",
+          "label": "Fraud FIFO",
+          "detail": "Message group is the order ID so one order stays ordered."
+        },
+        {
+          "id": "n5",
+          "label": "Inventory FIFO",
+          "detail": "Independent backlog so fraud delay does not block stock updates."
+        },
+        {
+          "id": "n6",
+          "label": "Capture workflow",
+          "detail": "Standard workflow with a human callback and a compensation path."
+        }
+      ],
+      "edges": [
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": "conditional write"
+        },
+        {
+          "from": "n1",
+          "to": "n3",
+          "label": "OrderPlaced"
+        },
+        {
+          "from": "n3",
+          "to": "n4",
+          "label": "rule"
+        },
+        {
+          "from": "n3",
+          "to": "n5",
+          "label": "rule"
+        },
+        {
+          "from": "n4",
+          "to": "n6",
+          "label": "start execution"
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "id": "d1",
+        "exerciseType": "event-pattern",
+        "prompt": "Which event design meets per-order ordering, independent consumers, and safe retries?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "The design fans out one fact and keeps order only inside an order ID.",
+          "technicalCorrectness": "EventBridge plus per-consumer FIFO queues and a conditional idempotency write match at-least-once delivery.",
+          "security": "Each consumer role can read only its queue, and the event carries an identifier rather than card data.",
+          "resilience": "A slow or dead fraud consumer does not block inventory, and poison messages can be isolated.",
+          "performance": "Different order IDs run in parallel, so one message group is not the throughput ceiling.",
+          "cost": "Managed bus and queues avoid an idle self-run broker.",
+          "operations": "Operators can see queue depth and workflow failures separately.",
+          "tradeoffReasoning": "The team accepts idempotent consumers instead of pretending the broker is exactly-once."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "EventBridge routes to a FIFO queue per consumer. Message group ID is the order ID. Consumers conditionally record the event ID before any side effect.",
+            "correct": true,
+            "points": 2,
+            "feedback": "This isolates slow consumers, orders one order at a time, and makes retries safe."
+          },
+          {
+            "id": "b",
+            "text": "One SQS FIFO queue with a single message group for the whole company, consumed by one worker that calls every downstream system.",
+            "correct": false,
+            "points": 1,
+            "feedback": "Order is global and safer than a standard queue, but it serializes every customer and couples the consumers."
+          },
+          {
+            "id": "c",
+            "text": "SNS standard fan-out directly to three Lambda functions with no queue and no idempotency store.",
+            "correct": false,
+            "points": 0,
+            "feedback": "A slow or failing function has no backlog, and a retry can double-charge."
+          },
+          {
+            "id": "d",
+            "text": "Kinesis with a constant partition key of orders so the company is totally ordered on one shard.",
+            "correct": false,
+            "points": 0,
+            "feedback": "One key removes parallelism and does not give each consumer its own backlog."
+          }
+        ]
+      },
+      {
+        "id": "d2",
+        "exerciseType": "order-flow",
+        "prompt": "Put the safe capture path in order. Every step is used once.",
+        "selection": "order",
+        "selectCount": 4,
+        "maxPoints": 2,
+        "correctOrder": [
+          "a",
+          "c",
+          "b",
+          "d"
+        ],
+        "idealRubric": {
+          "requirementCoverage": "The sequence commits business state before publishing and compensates only after a recorded reservation.",
+          "technicalCorrectness": "Publish-after-commit and a stable payment key are the correct failure semantics.",
+          "security": "The payment key is not a new secret in the event. The workflow role can capture, not administer the account.",
+          "resilience": "Compensation runs only when capture fails, so a crash does not leave stock reserved forever.",
+          "performance": "Checkout returns before the human wait, so the customer path stays fast.",
+          "cost": "The workflow waits without a running compute charge for the review interval.",
+          "operations": "One execution history shows the failed step to an operator.",
+          "tradeoffReasoning": "Ordering the publish before the commit would emit a fact the table might roll back."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Commit the order row with a conditional write.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The table commit is the source of truth and happens first."
+          },
+          {
+            "id": "b",
+            "text": "Start a Standard workflow that waits on a task token for review, then captures with the same payment key.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The human wait and the idempotent capture come after the event has been durably queued."
+          },
+          {
+            "id": "c",
+            "text": "Publish OrderPlaced and enqueue it on the fraud FIFO queue grouped by order ID.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Publish only after the commit so a rolled-back order is not announced."
+          },
+          {
+            "id": "d",
+            "text": "If capture fails, run the compensation that releases the reservation and record the terminal state.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Compensation is last, and only for a reservation that was recorded."
+          }
+        ]
+      },
+      {
+        "id": "d3",
+        "exerciseType": "event-pattern",
+        "prompt": "Select TWO controls that must sit with the capture path. The partner charges again if the payment identifier changes.",
+        "selection": "multi",
+        "selectCount": 2,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Both controls address double capture and a stuck message without slowing other orders.",
+          "technicalCorrectness": "A stable idempotency key matches the partner contract. A DLQ isolates poison messages.",
+          "security": "The key is derived from the order, not logged as card data.",
+          "resilience": "Other message groups continue when one order is parked on the DLQ.",
+          "performance": "FIFO grouping stays per order so the DLQ does not become a global lock.",
+          "cost": "A DLQ is cheaper than a human watching every retry.",
+          "operations": "Alarms on the DLQ give operators a specific order to repair.",
+          "tradeoffReasoning": "Broker deduplication alone does not satisfy a non-idempotent partner."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Send the same payment idempotency key on every retry of that order.",
+            "correct": true,
+            "points": 1,
+            "feedback": "The partner constraint is a stable key, not a new identifier per attempt."
+          },
+          {
+            "id": "b",
+            "text": "After the receive limit, move the message to a dead-letter queue and alarm, leaving other orders running.",
+            "correct": true,
+            "points": 1,
+            "feedback": "Poison messages must be visible without blocking the backlog."
+          },
+          {
+            "id": "c",
+            "text": "Generate a new payment identifier on each timeout so the partner treats it as a fresh purchase.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That is how the double charge happens."
+          },
+          {
+            "id": "d",
+            "text": "Use one FIFO message group for every order so a failure naturally stops the company.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Global serialization violates the parallel-order requirement."
+          },
+          {
+            "id": "e",
+            "text": "Delete the queue message before the partner responds so the worker cannot see a retry.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Early delete loses the only copy of a capture that might have failed."
+          }
+        ]
+      }
+    ],
+    "modelAnswer": "Commit the order, then publish one OrderPlaced event through EventBridge to per-consumer SQS FIFO queues grouped by order ID. Each consumer writes the event ID conditionally before it reserves stock or sends mail. Fraud starts a Step Functions Standard workflow that waits on a task token and captures with a stable payment key, compensating the reservation on failure. Land order events as partitioned files for Athena rather than calling analysts from the hot path. Reject a single message group, synchronous fan-out, and a new payment ID on every retry.",
+    "alternatives": [
+      "Amazon MQ wins only if existing consumers must keep JMS or AMQP and cannot move to SQS in this phase.",
+      "A single Aurora transaction wins if every downstream effect can commit in the same database and no independent scaling is required."
+    ],
+    "sources": [
+      {
+        "title": "SAP-C03 Domain 1",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+      }
+    ]
+  },
+  {
+    "id": "sc-d1-02",
+    "title": "Northline Freight service edge",
+    "industry": "Logistics",
+    "domainIds": [
+      "d1"
+    ],
+    "skillIds": [
+      "1.1.6",
+      "1.1.10",
+      "1.1.9",
+      "1.1.8"
+    ],
+    "minutes": 18,
+    "difficulty": "advanced",
+    "company": "Northline Freight",
+    "context": "Northline Freight is splitting a tracking monolith before a fixed exit date. The new pieces are long-running HTTP services and queue workers. The team has never operated Kubernetes and does not need custom controllers. API tasks must survive an Availability Zone loss without AMI patching. One nightly job needs a GPU. Browsers need path-based HTTPS and a web application firewall. Depot scanners speak a custom TCP protocol and can allow-list only a stable IP. A small partner API on Lambda needs JWT throttling. Images are currently retagged as latest from laptops. Storms create a queue backlog while CPU stays moderate.",
+    "existingArchitecture": "One autoscaling group of EC2 instances runs every module with a shared instance role. An internet-facing classic load balancer has one listener. Sticky sessions hide in-memory route state. Container images are pulled as latest from a mutable repository. Scaling is a manual desired count changed during storms.",
+    "painPoints": [
+      "A deploy or an AZ loss drops in-memory tracking sessions.",
+      "Scanners cannot use HTTP path rules, and the browser path has no WAF.",
+      "The shared image tag and shared IAM role make a bad push a fleet-wide incident."
+    ],
+    "requirements": {
+      "functional": [
+        "Separate browser HTTP routes from the scanner TCP feed.",
+        "Run the GPU job without forcing the API onto instances."
+      ],
+      "nonFunctional": [
+        "Multi-AZ API tier without node AMI patching.",
+        "Scale workers on queue depth and protect the downstream database."
+      ],
+      "security": [
+        "Task roles instead of a shared instance role.",
+        "Scanned immutable images and WAF on browser traffic."
+      ],
+      "cost": [
+        "Do not run EKS platform capacity the team cannot operate.",
+        "Share one ALB across HTTP paths."
+      ],
+      "operations": [
+        "Manifests own load balancers.",
+        "Rollback to a previous image digest."
+      ],
+      "constraints": [
+        "No Kubernetes requirement exists.",
+        "The scanner allow list cannot be a DNS name that changes."
+      ],
+      "exclusions": [
+        "One public load balancer for TCP and HTTPS.",
+        "Lambda as the long-running tracker."
+      ]
+    },
+    "diagram": {
+      "summary": "Browsers enter through an ALB with WAF. Scanners enter through an NLB. ECS on Fargate runs the APIs and workers. A separate EC2 capacity provider runs the GPU job. Images come from an immutable ECR repository.",
+      "nodes": [
+        {
+          "id": "n1",
+          "label": "Browser ALB",
+          "detail": "HTTPS path rules and WAF for the tracking UI."
+        },
+        {
+          "id": "n2",
+          "label": "Scanner NLB",
+          "detail": "Stable IP TCP feed for depot devices."
+        },
+        {
+          "id": "n3",
+          "label": "ECS on Fargate",
+          "detail": "Stateless API and queue workers with task roles."
+        },
+        {
+          "id": "n4",
+          "label": "GPU capacity",
+          "detail": "EC2 capacity provider used only by the nightly job."
+        },
+        {
+          "id": "n5",
+          "label": "ECR prod",
+          "detail": "Immutable digests promoted after scan."
+        }
+      ],
+      "edges": [
+        {
+          "from": "n1",
+          "to": "n3",
+          "label": "HTTPS"
+        },
+        {
+          "from": "n2",
+          "to": "n3",
+          "label": "TCP"
+        },
+        {
+          "from": "n5",
+          "to": "n3",
+          "label": "pull digest"
+        },
+        {
+          "from": "n5",
+          "to": "n4",
+          "label": "pull digest"
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "id": "d1",
+        "exerciseType": "select-service",
+        "prompt": "Where should the long-running APIs and the GPU job run?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "APIs avoid node patching and the GPU still has an instance type.",
+          "technicalCorrectness": "ECS services on Fargate plus an EC2 capacity provider match the team's skills.",
+          "security": "Task roles replace the shared instance profile and keys in images.",
+          "resilience": "Fargate services in two subnets survive an AZ loss.",
+          "performance": "Workers can scale task count without waiting for AMI work.",
+          "cost": "The team does not fund an EKS platform they will not operate.",
+          "operations": "One service definition is easier to roll back than a compose host.",
+          "tradeoffReasoning": "EC2 is reserved for the exception instead of becoming the standard."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "ECS on Fargate for the APIs and workers, task roles, and an EC2 capacity provider only for the GPU job.",
+            "correct": true,
+            "points": 2,
+            "feedback": "This meets the skill, patching, AZ, and GPU constraints without a second platform."
+          },
+          {
+            "id": "b",
+            "text": "EKS on EC2 for every workload so the GPU DaemonSet pattern is consistent.",
+            "correct": false,
+            "points": 1,
+            "feedback": "EKS can run the GPU job, but it violates the no-Kubernetes-operations constraint for the whole fleet."
+          },
+          {
+            "id": "c",
+            "text": "Rewrite the long-running tracker into Lambda and attach the GPU to those functions.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The process model and the GPU job are different, and Lambda is the wrong long-running host."
+          },
+          {
+            "id": "d",
+            "text": "One EC2 host with Compose and a shared role for every container.",
+            "correct": false,
+            "points": 0,
+            "feedback": "One host is not multi-AZ and the shared role is the current defect."
+          }
+        ]
+      },
+      {
+        "id": "d2",
+        "exerciseType": "deployment",
+        "prompt": "How should images reach production?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Only a scanned digest can be deployed, and the previous one remains for rollback.",
+          "technicalCorrectness": "Tag immutability and scan-on-push are the registry controls that match the pipeline.",
+          "security": "The runtime execution role is the only pull principal.",
+          "resilience": "A known-good digest is what you roll back to during an incident.",
+          "performance": "Promotion does not wait on a laptop push.",
+          "cost": "Lifecycle expiry of untagged builds controls storage without deleting the rollback window.",
+          "operations": "CI, not an operator workstation, is the production publisher.",
+          "tradeoffReasoning": "A mutable latest tag is faster only until the wrong image ships."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "CI scans on push and copies an immutable digest to prod ECR. Only the execution role can pull. Lifecycle keeps the rollback window.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Scan, immutability, least-privilege pull, and rollback are all present."
+          },
+          {
+            "id": "b",
+            "text": "Keep latest mutable so an on-call engineer can retag a laptop build during a storm.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That is the supply-chain incident the requirement forbids."
+          },
+          {
+            "id": "c",
+            "text": "Make the repository public so depots can pull without IAM.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Public pull is not least privilege."
+          },
+          {
+            "id": "d",
+            "text": "Delete every image older than a day, including the running release.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Rollback then depends on rebuilding from a laptop."
+          }
+        ]
+      },
+      {
+        "id": "d3",
+        "exerciseType": "observability",
+        "prompt": "Storms fill a queue while API CPU stays near 30 percent, and new tasks sometimes cannot place because capacity is capped. Which scaling signals fit?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Workers scale on the backlog, and the API does not scale on a metric that is not saturated.",
+          "technicalCorrectness": "Queue depth and a cap that protects the database are the right controls. Pending tasks mean capacity, not CPU.",
+          "security": "The cap is also a safety limit on database credentials.",
+          "resilience": "Minimum tasks across AZs keep a floor under the fleet.",
+          "performance": "Scaling on queue depth reduces age of the oldest message.",
+          "cost": "An unlimited maximum would spend money by knocking over the database.",
+          "operations": "Alarms on queue age and throttle tell operators which layer is stuck.",
+          "tradeoffReasoning": "CPU is the wrong signal even though it is the console default."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Scale workers on queue depth with a maximum under the database connection budget. Scale the API on request count. Raise task capacity when tasks are pending.",
+            "correct": true,
+            "points": 2,
+            "feedback": "The signals match the saturation the team measured, and the database is protected."
+          },
+          {
+            "id": "b",
+            "text": "Scale every service on CPU and remove maxima so storms always get more tasks.",
+            "correct": false,
+            "points": 1,
+            "feedback": "More tasks may help later, but CPU is not the signal and no maximum harms the database."
+          },
+          {
+            "id": "c",
+            "text": "Leave desired count manual and page someone to edit it during the storm.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That is the current operational failure."
+          },
+          {
+            "id": "d",
+            "text": "Scale the database out whenever the queue grows, and ignore the application tier.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The database was the limit to protect, not the first tier to enlarge."
+          }
+        ]
+      }
+    ],
+    "modelAnswer": "Run the HTTP services and workers as ECS services on Fargate with task roles, and keep EC2 only for the GPU job. Expose browsers on one ALB with WAF and path rules, and scanners on an NLB with stable addresses. Put the partner Lambda behind API Gateway. Promote scanned immutable digests from CI. Scale workers on queue depth with a maximum that protects the database, and scale capacity when tasks are pending. Do not adopt EKS, a shared role, or a mutable latest tag to make the exit date.",
+    "alternatives": [
+      "EKS wins if a later requirement truly needs Kubernetes controllers and the team staffs the platform.",
+      "A single Regional ALB without WAF wins only for an internal HTTP service that has no scanner feed and no web threat."
+    ],
+    "sources": [
+      {
+        "title": "SAP-C03 Domain 1",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+      }
+    ]
+  },
+  {
+    "id": "sc-d1-03",
+    "title": "Cedarrow Clinics hybrid path",
+    "industry": "Healthcare",
+    "domainIds": [
+      "d1"
+    ],
+    "skillIds": [
+      "1.3.1",
+      "1.3.2",
+      "1.3.4"
+    ],
+    "minutes": 18,
+    "difficulty": "advanced",
+    "company": "Cedarrow Clinics",
+    "context": "Cedarrow Clinics reaches three VPCs from the hospital data center over a single Direct Connect connection that failed last quarter. Each VPC is multi-AZ, which did not keep imaging reachable. A second DX location can be installed next quarter. A VPN can be turned up now but carries only critical clinical systems, not bulk images. Policy requires encryption on the private path. Nurses must resolve a private API name, and the VPCs must resolve one hospital DNS domain. Private addresses must not enter the public zone. An imaging share must be verified into S3, one viewer must keep SMB for six months, and external labs may submit only by SFTP.",
+    "existingArchitecture": "One Direct Connect private VIF lands on a virtual private gateway in a single VPC. The other VPCs are peered to it. Static routes were edited by hand during the last outage. Hospital staff use hosts files for the new API. An on-premises SMB share is the only copy of images. Labs email files to a mailbox.",
+    "painPoints": [
+      "One fiber cut isolated every VPC even though applications were multi-AZ.",
+      "Names do not resolve on both sides of the link, and private addresses were almost published.",
+      "Image migration has no checksum, and labs have no managed drop location."
+    ],
+    "requirements": {
+      "functional": [
+        "Shared hybrid reach for three VPCs.",
+        "Verified image copy plus residual SMB and partner SFTP."
+      ],
+      "nonFunctional": [
+        "BGP failover without editing every VPC route.",
+        "DNS answers for the private API and one hospital domain."
+      ],
+      "security": [
+        "Encrypt the private path.",
+        "No private IPs in the public zone and no VPN for labs."
+      ],
+      "cost": [
+        "Do not size the interim VPN as if it carries bulk imaging.",
+        "Avoid a self-managed FTP fleet."
+      ],
+      "operations": [
+        "Test failover by withdrawing routes.",
+        "Share DNS rules with two later accounts."
+      ],
+      "constraints": [
+        "The second DX port is not available for a quarter.",
+        "Forward-all DNS in both directions is forbidden."
+      ],
+      "exclusions": [
+        "Calling multi-AZ a substitute for a second hybrid path.",
+        "An EC2 FTP server on a public subnet."
+      ]
+    },
+    "diagram": {
+      "summary": "VPCs attach to a Transit Gateway. Direct Connect is primary and a smaller VPN is the interim backup. Resolver endpoints cross DNS. DataSync, File Gateway, and Transfer Family move images.",
+      "nodes": [
+        {
+          "id": "n1",
+          "label": "Hospital DC",
+          "detail": "Clinical systems and the imaging share."
+        },
+        {
+          "id": "n2",
+          "label": "Direct Connect",
+          "detail": "Preferred path, to be duplicated at a second location."
+        },
+        {
+          "id": "n3",
+          "label": "Backup VPN",
+          "detail": "Less-preferred BGP path sized for critical systems only."
+        },
+        {
+          "id": "n4",
+          "label": "Transit Gateway",
+          "detail": "Hub for the three clinic VPCs."
+        },
+        {
+          "id": "n5",
+          "label": "Resolver endpoints",
+          "detail": "Inbound and conditional outbound DNS."
+        },
+        {
+          "id": "n6",
+          "label": "Image landing",
+          "detail": "S3 prefix fed by DataSync, gateway, and Transfer Family."
+        }
+      ],
+      "edges": [
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": "primary BGP"
+        },
+        {
+          "from": "n1",
+          "to": "n3",
+          "label": "backup BGP"
+        },
+        {
+          "from": "n2",
+          "to": "n4",
+          "label": "DX gateway"
+        },
+        {
+          "from": "n3",
+          "to": "n4",
+          "label": "VPN attachment"
+        },
+        {
+          "from": "n4",
+          "to": "n5",
+          "label": "DNS queries"
+        },
+        {
+          "from": "n1",
+          "to": "n6",
+          "label": "verified copy"
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "id": "d1",
+        "exerciseType": "network",
+        "prompt": "Which connectivity design survives the next fiber cut and meets the encryption rule?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Three VPCs share a hub, the backup is sized honestly, and encryption is explicit.",
+          "technicalCorrectness": "Transit Gateway, a second DX when it exists, interim VPN, and MACsec or VPN over DX match the failure.",
+          "security": "Private connectivity is not described as encryption.",
+          "resilience": "BGP withdrawal is the failover test, and the second path does not share the failed fiber.",
+          "performance": "Bulk imaging stays on DX. Critical flows can limp on the VPN.",
+          "cost": "The VPN is not purchased as if it replaces DX bandwidth.",
+          "operations": "Route tables live on the hub instead of static edits in every VPC.",
+          "tradeoffReasoning": "Multi-AZ application design remains necessary and is not counted as the hybrid path."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Transit Gateway hub, second DX at another location when delivered, less-preferred VPN for critical prefixes now, encryption via MACsec or VPN over DX after checking port support, tested by BGP withdrawal.",
+            "correct": true,
+            "points": 2,
+            "feedback": "This separates the interim backup, the real second path, and encryption."
+          },
+          {
+            "id": "b",
+            "text": "A second virtual interface on the same DX connection, with no encryption change, because the VIF is private.",
+            "correct": false,
+            "points": 1,
+            "feedback": "A second VIF is quick but shares the failed physical path and still is not encryption."
+          },
+          {
+            "id": "c",
+            "text": "Static routes in each VPC to one VPN appliance in a single subnet.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Static per-VPC routes and one appliance recreate the outage."
+          },
+          {
+            "id": "d",
+            "text": "Remove Direct Connect and rely on VPC peering between the three VPCs.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Peering does not reach the hospital."
+          }
+        ]
+      },
+      {
+        "id": "d2",
+        "exerciseType": "migration",
+        "prompt": "How should images move, given residual SMB and SFTP-only labs?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "The copy is verified, one app keeps SMB, and labs do not get a VPN.",
+          "technicalCorrectness": "DataSync, File Gateway, and Transfer Family each match one interface.",
+          "security": "Partner SFTP uses its own prefix and identity, not the clinical share.",
+          "resilience": "A final sync has one writer so the share does not split brain.",
+          "performance": "Throttling keeps the DX or VPN usable during clinic hours.",
+          "cost": "Managed endpoints replace an EC2 FTP server.",
+          "operations": "Task reports show verification failures instead of a silent cron.",
+          "tradeoffReasoning": "The appointments database is not forced through the file tools."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "DataSync with verification and a bandwidth cap, File Gateway for the six-month SMB viewer, and Transfer Family SFTP into a separate prefix.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Each constraint keeps the tool that was built for that protocol."
+          },
+          {
+            "id": "b",
+            "text": "Storage Gateway only, plus a VPN account for every lab.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Labs were not allowed onto the VPN, and the verified migration is missing."
+          },
+          {
+            "id": "c",
+            "text": "A public EC2 FTP server and an unverified nightly copy.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That reintroduces a server to patch and drops checksums."
+          },
+          {
+            "id": "d",
+            "text": "Database migration for the image files because they are important data.",
+            "correct": false,
+            "points": 0,
+            "feedback": "These are files and SFTP, not the transactional database."
+          }
+        ]
+      },
+      {
+        "id": "d3",
+        "exerciseType": "select-service",
+        "prompt": "Which DNS design lets both sides resolve the right names without leaking addresses?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "On-premises resolves the private API, and the VPC resolves only the hospital domain.",
+          "technicalCorrectness": "Private hosted zone, inbound endpoints in two AZs, and a conditional outbound rule are the hybrid DNS pattern.",
+          "security": "Private addresses stay out of the public zone. Endpoint security groups are not open to the world.",
+          "resilience": "Two AZ endpoints survive a subnet loss. A forwarding loop is treated as an outage.",
+          "performance": "Conditional rules avoid sending all DNS across the WAN.",
+          "cost": "Shared resolver rules are cheaper to operate than hosts files in every clinic.",
+          "operations": "Rules can be shared to the next accounts instead of rebuilt.",
+          "tradeoffReasoning": "Routing the prefix does not create the DNS records."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Private hosted zone, inbound resolver endpoints in two AZs, and a conditional outbound rule for the hospital domain only. Leave the public zone unchanged.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Direction, scope, and privacy are all explicit."
+          },
+          {
+            "id": "b",
+            "text": "Publish the private API addresses in the public zone so nurses and the internet share one answer.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That leaks internal addresses."
+          },
+          {
+            "id": "c",
+            "text": "Forward all queries both ways through one ENI.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That loops and has a single endpoint."
+          },
+          {
+            "id": "d",
+            "text": "Add the Transit Gateway route and skip DNS changes.",
+            "correct": false,
+            "points": 0,
+            "feedback": "A route does not answer the name."
+          }
+        ]
+      }
+    ],
+    "modelAnswer": "Attach the VPCs to a Transit Gateway. Use a second Direct Connect location as the diverse path when it is installed, and a less-preferred VPN only for critical prefixes until then. Add MACsec or VPN over Direct Connect because encryption is required, and test by withdrawing BGP. Copy images with DataSync, bridge the remaining SMB app with File Gateway, and give labs Transfer Family SFTP. Publish the API in a private hosted zone reached through inbound endpoints, and forward only the hospital domain outbound. Do not call multi-AZ, a public DNS record, or an EC2 FTP server a solution.",
+    "alternatives": [
+      "A VPN-only design wins if bandwidth and jitter stay within what the internet path measured, and Direct Connect lead time is unacceptable.",
+      "Outposts wins only if imaging compute itself must run inside the hospital, which this phase does not require."
+    ],
+    "sources": [
+      {
+        "title": "SAP-C03 Domain 1",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+      }
+    ]
+  },
+  {
+    "id": "sc-d1-04",
+    "title": "Wavecrest Payments network boundary",
+    "industry": "Payments",
+    "domainIds": [
+      "d1"
+    ],
+    "skillIds": [
+      "1.4.1",
+      "1.4.3",
+      "1.4.2"
+    ],
+    "minutes": 18,
+    "difficulty": "advanced",
+    "company": "Wavecrest Payments",
+    "context": "Wavecrest Payments has two internal VPCs that must reach each other on many ports. Their CIDRs do not overlap, and nothing needs to transit through a third VPC today. A partner bank's CIDR overlaps the payments VPC. The bank may call only the payments API and must not reach database hosts. Next year, twenty VPCs and a Direct Connect attachment are likely. Today the public login sits on an ALB and is being credential-stuffed. Private tasks can open arbitrary egress through a NAT gateway that bypasses inspection. Security groups allow the world on the task port. Auditors want rejected flows retained, and a single-AZ firewall was proposed. Some routes already point at different firewall endpoints per direction.",
+    "existingArchitecture": "VPC A is peered to VPC B. A diagram proposes peering the partner as well and also peering every future VPC to every other VPC. The login ALB has no web ACL. Task security groups allow 0.0.0.0/0. A NAT gateway in one public subnet is the default route. Flow logs are off. Database instances share the public subnet with the web tier.",
+    "painPoints": [
+      "The partner design would expose database subnets and may be impossible because the CIDRs overlap.",
+      "Credential stuffing is unfiltered, and private tasks can call any internet host.",
+      "A future peering mesh will not be the place to attach Direct Connect or central inspection."
+    ],
+    "requirements": {
+      "functional": [
+        "Broad private connectivity between the two internal VPCs.",
+        "Partner access limited to the payments API."
+      ],
+      "nonFunctional": [
+        "A hub pattern is documented for the later VPC count, not forced onto the partner now.",
+        "Inspection symmetric across AZs."
+      ],
+      "security": [
+        "WAF on the login ALB.",
+        "No bypass NAT around the egress firewall.",
+        "Tiered security groups."
+      ],
+      "cost": [
+        "Do not create a Transit Gateway data-processing path for two quiet VPCs with no hybrid link yet.",
+        "Do not buy a firewall that only one AZ can use."
+      ],
+      "operations": [
+        "Flow logs in a restricted bucket.",
+        "Route changes for inspection reviewed as production."
+      ],
+      "constraints": [
+        "Partner CIDR overlap cannot be renumbered this quarter.",
+        "Logs are not accepted as the only blocking control."
+      ],
+      "exclusions": [
+        "Transitive peering through a third VPC.",
+        "WAF attached to a NAT gateway as if it saw every packet."
+      ]
+    },
+    "diagram": {
+      "summary": "Two VPCs peer for internal reach. The partner uses a PrivateLink endpoint to the payments NLB only. Browser login passes WAF on the ALB. Private egress is forced through multi-AZ Network Firewall endpoints.",
+      "nodes": [
+        {
+          "id": "n1",
+          "label": "VPC A",
+          "detail": "Payments API and private data subnets."
+        },
+        {
+          "id": "n2",
+          "label": "VPC B",
+          "detail": "Internal batch workloads that need many ports into A."
+        },
+        {
+          "id": "n3",
+          "label": "Partner endpoint",
+          "detail": "Interface endpoint to the payments API only."
+        },
+        {
+          "id": "n4",
+          "label": "Login ALB",
+          "detail": "Public HTTPS with a WAF web ACL."
+        },
+        {
+          "id": "n5",
+          "label": "Firewall endpoints",
+          "detail": "One Network Firewall endpoint per AZ on the only egress path."
+        }
+      ],
+      "edges": [
+        {
+          "from": "n2",
+          "to": "n1",
+          "label": "peering"
+        },
+        {
+          "from": "n3",
+          "to": "n1",
+          "label": "PrivateLink"
+        },
+        {
+          "from": "n4",
+          "to": "n1",
+          "label": "HTTPS"
+        },
+        {
+          "from": "n1",
+          "to": "n5",
+          "label": "egress"
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "id": "d1",
+        "exerciseType": "network",
+        "prompt": "How should the two internal VPCs and the overlapping partner connect today?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Internal broad reach stays a peer. The partner gets a service, not a route.",
+          "technicalCorrectness": "Peering fits non-overlapping pairwise reach. PrivateLink tolerates the partner overlap.",
+          "security": "The partner principal is allowed on the endpoint service and cannot route to data subnets.",
+          "resilience": "A later Transit Gateway is documented, not required to expose the partner.",
+          "performance": "The internal path stays direct instead of hairpinning two quiet VPCs through a hub.",
+          "cost": "Avoiding a hub until Direct Connect arrives avoids attachment cost without blocking the future.",
+          "operations": "The endpoint allow list is easier to review than a peering spreadsheet.",
+          "tradeoffReasoning": "PrivateLink will not carry arbitrary admin SSH, which this partner does not need."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Peer A and B. Publish the payments API with PrivateLink to the partner. Plan Transit Gateway for the later VPC count and Direct Connect. Do not peer the partner.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Today's pairwise need and the partner's single API are different problems."
+          },
+          {
+            "id": "b",
+            "text": "Peer the partner and add a route to the database subnet so the API host is reachable.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Overlap blocks the peer, and the database route is wider than the API."
+          },
+          {
+            "id": "c",
+            "text": "Attach the partner to a Transit Gateway route table that propagates every CIDR.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The partner would gain network reachability the contract forbids."
+          },
+          {
+            "id": "d",
+            "text": "Use PrivateLink for every admin port between A and B, including SSH to arbitrary hosts.",
+            "correct": false,
+            "points": 1,
+            "feedback": "PrivateLink is right for a service, but A and B need routed multi-port access."
+          }
+        ]
+      },
+      {
+        "id": "d2",
+        "exerciseType": "find-flaw",
+        "prompt": "Which flaw in the proposed inspection design must be fixed first?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Blocking controls match HTTP abuse and egress, and logs stay detective.",
+          "technicalCorrectness": "Asymmetric firewall paths drop or bypass stateful inspection. WAF belongs on the ALB.",
+          "security": "Security groups stay tight even after a firewall exists. The NAT bypass is removed.",
+          "resilience": "Endpoints in each AZ with appliance mode keep flows symmetric when one zone fails.",
+          "performance": "Inspection is on the path that is actually saturated with unwanted egress, not on every packet by habit.",
+          "cost": "One shared inspection path is cheaper than a firewall nobody routes through.",
+          "operations": "Flow logs go to a restricted bucket and are alarmed, not treated as a prevent control.",
+          "tradeoffReasoning": "A single-AZ appliance is a simpler diagram and a single failure domain."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "The stateful firewall is single-AZ and asymmetric, while a direct NAT bypasses it. WAF is missing on the ALB, and open security groups remain. Flow logs were proposed as the block.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Those are the defects that either fail open or fail the session."
+          },
+          {
+            "id": "b",
+            "text": "The only flaw is that Flow Logs are not enabled at maximum verbosity in every subnet.",
+            "correct": false,
+            "points": 1,
+            "feedback": "Logs are required, but they do not fix stuffing or egress, so they are not the first flaw."
+          },
+          {
+            "id": "c",
+            "text": "The flaw is the use of security groups, which should be replaced entirely by NACLs.",
+            "correct": false,
+            "points": 0,
+            "feedback": "NACLs are a coarse backstop. They do not replace tier security groups or WAF."
+          },
+          {
+            "id": "d",
+            "text": "The flaw is that PrivateLink does not send partner traffic through the login WAF.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The partner API is not the browser login path."
+          }
+        ]
+      },
+      {
+        "id": "d3",
+        "exerciseType": "reject-design",
+        "prompt": "A proposal says: peer every VPC including the partner, put WAF on the NAT gateway, open security groups because the firewall will exist later, and store flow logs in a world-readable bucket. What is the right response?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "The proposal fails overlap, HTTP controls, least privilege, and log confidentiality together.",
+          "technicalCorrectness": "WAF does not attach to NAT. Peering does not solve overlap. Logs must not be public.",
+          "security": "Rejecting the design is the security decision, not a tuning exercise.",
+          "resilience": "A later hub can still be resilient without putting the partner on it now.",
+          "performance": "Keeping partner traffic off the mesh avoids a hairpin the API does not need.",
+          "cost": "A public log bucket is an unbounded data-transfer and disclosure cost.",
+          "operations": "Operators cannot reconstruct an incident from a log everyone can alter or read.",
+          "tradeoffReasoning": "Accepting the proposal to 'ship faster' recreates the incident the review exists to stop."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Reject the proposal. Peer only the non-overlapping internal pair, use PrivateLink for the partner, attach WAF to the ALB, tighten security groups, put egress through a symmetric firewall, and restrict the log bucket.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Each rejected idea maps to a control that can actually enforce the requirement."
+          },
+          {
+            "id": "b",
+            "text": "Accept peering and the open security groups, but encrypt the flow log bucket.",
+            "correct": false,
+            "points": 1,
+            "feedback": "Encryption does not fix exposure of the partner or the open tasks. It only helps the log."
+          },
+          {
+            "id": "c",
+            "text": "Accept the design if the NAT gateway is multi-AZ, because WAF will follow the NAT.",
+            "correct": false,
+            "points": 0,
+            "feedback": "WAF still does not ride a NAT gateway, and multi-AZ NAT is not inspection."
+          },
+          {
+            "id": "d",
+            "text": "Accept a world-readable log bucket so the partner can self-serve audit data.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The partner is not an auditor of your flow logs, and public logs are a breach."
+          }
+        ]
+      }
+    ],
+    "modelAnswer": "Peer the two internal VPCs because they need broad connectivity and do not overlap. Give the partner PrivateLink to the payments API only, and plan a Transit Gateway for the later fleet and Direct Connect rather than building a mesh. Put WAF on the login ALB, tighten security groups, and send private egress through multi-AZ Network Firewall endpoints with symmetric routing. Remove the bypass NAT. Keep flow logs in a restricted bucket as evidence, not as the block. Move databases off the public subnet when the VPC is rebuilt.",
+    "alternatives": [
+      "A Transit Gateway now wins if the Direct Connect attachment and the twenty VPCs arrive in the same change window.",
+      "A third-party appliance behind Gateway Load Balancer wins if a mandated signature set is not met by Network Firewall."
+    ],
+    "sources": [
+      {
+        "title": "SAP-C03 Domain 1",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+      }
+    ]
+  },
+  {
+    "id": "sc-d1-05",
+    "title": "Thistle Analytics lake and checkout",
+    "industry": "Retail analytics",
+    "domainIds": [
+      "d1"
+    ],
+    "skillIds": [
+      "1.5.1",
+      "1.5.3",
+      "1.5.7",
+      "1.5.4"
+    ],
+    "minutes": 18,
+    "difficulty": "advanced",
+    "company": "Thistle Analytics",
+    "context": "Thistle Analytics keeps five years of sales events as CSV in a bucket every analyst can read. Finance runs Redshift and must join a small product dimension to that history without loading all five years onto warehouse disks. Legal must delete one customer's curated rows and show that later queries do not return them. An internal merchandising account needs three columns, not the bucket. A new checkout service needs multi-row inventory transactions. A product page reads one item by a known key at a very high rate. Actuarial scans must not run on the checkout primary. The company does not need Oracle. A brand partner may receive only aggregated overlap counts, never raw shopper rows. Raw events must remain replayable.",
+    "existingArchitecture": "A single nightly job copies the CSV into Redshift with an admin password shared by email. Deletes are done by editing the CSV in place. Checkout is a proposal to reuse that warehouse as the system of record. The product page would scan the same table. The brand partner has a bucket policy draft that grants s3:GetObject on the raw prefix. There is no catalog grant process.",
+    "painPoints": [
+      "Cold history is reloaded into the warehouse, and the shared password is the access model.",
+      "In-place CSV edits cannot prove a delete, and the brand would receive raw rows.",
+      "Checkout, the hot key lookup, and actuarial scans are being forced into one store."
+    ],
+    "requirements": {
+      "functional": [
+        "Join finance dimensions to lake history.",
+        "Transactional checkout and a key-value product read.",
+        "Aggregates for the brand."
+      ],
+      "nonFunctional": [
+        "Curated deletes must be visible as a new table snapshot.",
+        "Scans must not land on the checkout writer."
+      ],
+      "security": [
+        "Column grants for the internal account.",
+        "No raw rows to the brand.",
+        "No shared warehouse password."
+      ],
+      "cost": [
+        "Do not store five cold years twice without a query reason.",
+        "Do not run a second warehouse for a single hot key."
+      ],
+      "operations": [
+        "Raw prefix stays immutable for replay.",
+        "Compaction is owned so tiny files do not return."
+      ],
+      "constraints": [
+        "The brand contract forbids identifiable rows.",
+        "Inventory updates stay relational this quarter."
+      ],
+      "exclusions": [
+        "Public bucket access.",
+        "Redshift as the checkout database.",
+        "Fine-tuning as a way to forget a deleted row."
+      ]
+    },
+    "diagram": {
+      "summary": "Raw events stay immutable in S3. A curated Iceberg table is granted through Lake Formation. Redshift Spectrum joins the long history. Aurora serves checkout. DynamoDB serves the hot product key. The brand queries a clean room.",
+      "nodes": [
+        {
+          "id": "n1",
+          "label": "Raw S3",
+          "detail": "Immutable sales events for replay."
+        },
+        {
+          "id": "n2",
+          "label": "Iceberg table",
+          "detail": "Curated rows with snapshot deletes."
+        },
+        {
+          "id": "n3",
+          "label": "Lake Formation",
+          "detail": "Column grant to the merchandising account."
+        },
+        {
+          "id": "n4",
+          "label": "Redshift",
+          "detail": "Local dimension plus Spectrum over the lake."
+        },
+        {
+          "id": "n5",
+          "label": "Aurora checkout",
+          "detail": "Transactional inventory and orders."
+        },
+        {
+          "id": "n6",
+          "label": "Clean room",
+          "detail": "Aggregated overlap for the brand only."
+        }
+      ],
+      "edges": [
+        {
+          "from": "n1",
+          "to": "n2",
+          "label": "curate"
+        },
+        {
+          "from": "n3",
+          "to": "n2",
+          "label": "grant"
+        },
+        {
+          "from": "n4",
+          "to": "n2",
+          "label": "Spectrum"
+        },
+        {
+          "from": "n5",
+          "to": "n1",
+          "label": "CDC land"
+        },
+        {
+          "from": "n6",
+          "to": "n2",
+          "label": "aggregation rule"
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "id": "d1",
+        "exerciseType": "data-store",
+        "prompt": "Which stores fit checkout, the hot product read, and the actuarial scan?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Three access patterns get three engines, and scans leave the writer.",
+          "technicalCorrectness": "Aurora fits relational transactions. DynamoDB fits a known key. Redshift or the lake fits aggregates.",
+          "security": "Each store is private and encrypted. The brand does not use these operational endpoints.",
+          "resilience": "Aurora is multi-AZ. The scan path is not a failover plan for checkout.",
+          "performance": "The hot key does not become a relational hot row scan.",
+          "cost": "A key-value store for one read is cheaper than enlarging the warehouse for page views.",
+          "operations": "The checkout team owns Aurora. Finance owns the warehouse query.",
+          "tradeoffReasoning": "One database for all three looks simpler and fails the constraints."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Aurora for checkout transactions, DynamoDB for the known-key product read, and Redshift or the lake for actuarial scans fed by a pipeline.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Each pattern matches an engine, and the scan stays off the primary."
+          },
+          {
+            "id": "b",
+            "text": "Redshift for checkout because the history is large, and DynamoDB for multi-row inventory.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That reverses OLTP and analytics and ignores constraints they cannot remodel."
+          },
+          {
+            "id": "c",
+            "text": "One DynamoDB table for checkout, product reads, and actuarial joins.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Ad hoc aggregates and multi-row rules are not this quarter's DynamoDB model."
+          },
+          {
+            "id": "d",
+            "text": "One EC2 database for all three paths so there is a single endpoint.",
+            "correct": false,
+            "points": 1,
+            "feedback": "Familiar operations do not provide managed failover or an analytic engine."
+          }
+        ]
+      },
+      {
+        "id": "d2",
+        "exerciseType": "reduce-cost",
+        "prompt": "Finance still wants five-year joins. Which pattern avoids paying to load all of that history into the warehouse?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Hot dimensions stay local. Cold facts stay in S3 and remain joinable.",
+          "technicalCorrectness": "Spectrum over a compacted columnar or Iceberg table is the technical fit.",
+          "security": "Lake Formation still limits who can query the external schema.",
+          "resilience": "The raw prefix remains immutable so a bad transform can be rebuilt.",
+          "performance": "Partitioning and compaction keep the Spectrum scan from becoming the new cost.",
+          "cost": "Not loading cold history is the cost decision. Verify Spectrum pricing rather than assuming it is free.",
+          "operations": "Finance SQL does not depend on a nightly full COPY finishing.",
+          "tradeoffReasoning": "A second full copy in Redshift is the bill this decision exists to avoid."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Keep the small dimension in Redshift and query compacted lake history with Spectrum. Do not COPY five cold years nightly.",
+            "correct": true,
+            "points": 2,
+            "feedback": "The warehouse pays for the working set, and the lake holds the history."
+          },
+          {
+            "id": "b",
+            "text": "COPY the full CSV into Redshift every night and drop the lake to save a bucket.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That reloads cold data and removes the replayable raw zone."
+          },
+          {
+            "id": "c",
+            "text": "Scan the raw CSV with the checkout Aurora writer so no analytic store is needed.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The scan on the primary is explicitly forbidden."
+          },
+          {
+            "id": "d",
+            "text": "Give every analyst admin on Redshift so they can load their own full copy.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Shared admin and more copies raise both risk and cost."
+          }
+        ]
+      },
+      {
+        "id": "d3",
+        "exerciseType": "select-service",
+        "prompt": "How should the merchandising account and the brand partner get access?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Internal users get columns. The brand gets aggregates without raw rows.",
+          "technicalCorrectness": "Lake Formation grants plus a Clean Rooms aggregation rule are the two sharing tools.",
+          "security": "The bucket policy that allows GetObject is removed so it cannot bypass the grant.",
+          "resilience": "Revoking a grant is faster than recalling a replicated copy.",
+          "performance": "The brand query is allowed to be narrower and slower than a local copy.",
+          "cost": "A second full replica for each consumer is the cost being avoided.",
+          "operations": "Resource links and analysis rules are reviewable. A README is not.",
+          "tradeoffReasoning": "Clean Rooms is the wrong tool for the internal team that is allowed to see columns."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Lake Formation column grant and a resource link for merchandising. Clean Rooms with an aggregation threshold for the brand. Remove broad bucket access. Curate deletes in Iceberg.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Each consumer gets the access the contract allows, and deletes stick in the curated table."
+          },
+          {
+            "id": "b",
+            "text": "Replicate the full bucket to both consumers nightly and mention the rules in a README.",
+            "correct": false,
+            "points": 0,
+            "feedback": "A full copy violates the column limit and the brand contract."
+          },
+          {
+            "id": "c",
+            "text": "Use a public bucket for the brand and a clean room for the internal merchandising SQL.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That inverts the two relationships."
+          },
+          {
+            "id": "d",
+            "text": "Email the Glue database name and keep the existing bucket policy.",
+            "correct": false,
+            "points": 0,
+            "feedback": "A name is not a grant, and the bucket policy remains the hole."
+          }
+        ]
+      }
+    ],
+    "modelAnswer": "Leave raw events immutable in S3 and curate an Iceberg table so legal deletes become a new snapshot. Grant merchandising three columns through Lake Formation. Let Redshift keep the hot dimension and query history with Spectrum instead of a nightly full load. Run checkout on Aurora, the high-rate key lookup on DynamoDB, and actuarial scans off the primary. Put the brand in a Clean Rooms collaboration that returns aggregates only. Remove the shared admin password and the bucket-wide GetObject policy.",
+    "alternatives": [
+      "Loading a hot one-year subset into Redshift wins if Spectrum latency misses a dashboard that finance runs all day. Cold years can still stay on the lake.",
+      "A full account silo for checkout wins if the transactional store must be isolated from the analytics account for a contractual blast-radius reason."
+    ],
+    "sources": [
+      {
+        "title": "SAP-C03 Domain 1",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+      }
+    ]
+  }
+]

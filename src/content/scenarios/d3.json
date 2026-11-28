@@ -1,0 +1,1453 @@
+[
+  {
+    "id": "sc-d3-01",
+    "title": "Commit the freight baseline, not the harvest of the peak",
+    "industry": "Freight",
+    "domainIds": [
+      "d3"
+    ],
+    "skillIds": [
+      "3.1.1",
+      "3.1.3"
+    ],
+    "minutes": 22,
+    "difficulty": "advanced",
+    "company": "Harborline Freight",
+    "context": "Harborline Freight runs a dispatch API that is busy every weekday and quiet at night. Session state still lives on the instances, so the steady fleet must be able to launch in one Availability Zone. A nightly route optimizer reads from a queue, checkpoints each completed region to DynamoDB, and can resume if a worker disappears. A two-week pricing experiment has no usage history. Leadership wants one commitment sized to the busiest hour of the year, covering the API, the optimizer, and the experiment.",
+    "existingArchitecture": "An Auto Scaling group in a single Availability Zone serves the dispatch API on a fixed instance family. The optimizer is a second Auto Scaling group that currently stays at peak size overnight. Both fleets are On-Demand. The pricing experiment is three instances left running all week. Cost Explorer shows a flat weekday baseline for the API and a sharp nightly window for the optimizer.",
+    "painPoints": [
+      "The dispatch API baseline has been On-Demand for a year even though the weekday shape is stable.",
+      "The optimizer and the experiment would be included in a peak-sized commitment that finance would pay in quiet months.",
+      "A later move to another instance family or to Fargate is likely for the API, but the proposed plan is locked to today's family."
+    ],
+    "requirements": {
+      "functional": [
+        "Dispatch responses stay available through the weekday.",
+        "The nightly optimizer can resume from the last checkpoint."
+      ],
+      "nonFunctional": [
+        "The steady API must be able to launch in the Availability Zone where session state is local."
+      ],
+      "security": [
+        "No durable customer record may exist only on a Spot instance's disk."
+      ],
+      "cost": [
+        "Commit only usage that is already stable.",
+        "Do not buy coverage for the pilot or for optimizer hours the company does not run all day."
+      ],
+      "operations": [
+        "Review the commitment if the API moves to another family or to Fargate."
+      ],
+      "constraints": [
+        "Finance will not commit to usage that lacks history.",
+        "The session redesign that removes local state is not in this quarter."
+      ],
+      "exclusions": [
+        "Do not place the session-holding API on Spot.",
+        "Do not treat a Capacity Reservation as a discount by itself."
+      ]
+    },
+    "diagram": {
+      "summary": "Weekday dispatch API in one Availability Zone, a checkpointed optimizer fed by a queue, and an unproven pricing pilot.",
+      "nodes": [
+        {
+          "id": "api",
+          "label": "Dispatch API",
+          "detail": "Steady weekday fleet, session state on the instance, one Availability Zone"
+        },
+        {
+          "id": "pilot",
+          "label": "Pricing pilot",
+          "detail": "Three instances, two-week experiment, no usage history"
+        },
+        {
+          "id": "queue",
+          "label": "Job queue",
+          "detail": "Nightly route work"
+        },
+        {
+          "id": "workers",
+          "label": "Optimizer workers",
+          "detail": "Checkpoint each finished region and can resume"
+        },
+        {
+          "id": "results",
+          "label": "DynamoDB checkpoints",
+          "detail": "Durable progress for the optimizer"
+        }
+      ],
+      "edges": [
+        {
+          "from": "api",
+          "to": "queue",
+          "label": "enqueue nightly routes"
+        },
+        {
+          "from": "queue",
+          "to": "workers",
+          "label": "poll"
+        },
+        {
+          "from": "workers",
+          "to": "results",
+          "label": "checkpoint"
+        },
+        {
+          "from": "pilot",
+          "to": "results",
+          "label": "read experimental rates"
+        },
+        {
+          "from": "api",
+          "to": "results",
+          "label": "read completed plans"
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "id": "sc-d3-01-d1",
+        "exerciseType": "reduce-cost",
+        "prompt": "Which purchase mix discounts the stable dispatch baseline, keeps Availability Zone capacity for that fleet, and leaves interruptible and unproven usage uncommitted?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Covers the steady API, the checkpointed optimizer, and the pilot as three different classes.",
+          "technicalCorrectness": "Uses a capacity hold for the session fleet and a flexible discount only if the family may change. Spot is limited to checkpointed work.",
+          "security": "Does not leave the only copy of session state on reclaimable capacity.",
+          "resilience": "The API can still launch in its Availability Zone. The optimizer survives worker loss because DynamoDB holds progress.",
+          "performance": "Purchase options do not change instance size. The API baseline stays large enough for the weekday.",
+          "cost": "Avoids a peak-sized family-locked plan and avoids committing the pilot.",
+          "operations": "Says to revisit the plan if the API moves to Fargate or another family.",
+          "tradeoffReasoning": "Separates discount, capacity, and interruption instead of buying one instrument for every fleet."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Buy an EC2 Instance Savings Plan sized to the busiest hour, and run the API, the optimizer, and the pilot as On-Demand under that plan.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The plan is locked to one family, will not follow Fargate, includes the pilot, and does not reserve the Availability Zone. Savings Plans also do not apply if you later move the optimizer to Spot."
+          },
+          {
+            "id": "b",
+            "text": "Hold the API's Availability Zone with a zonal Reserved Instance or a Capacity Reservation, discount only that steady baseline with a Compute Savings Plan if the family or Fargate move is still likely, run the checkpointed optimizer on Spot, and leave the pilot on On-Demand.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Capacity is held only where local sessions require it. The flexible commitment can follow a later move. Spot matches checkpointed work. The pilot stays outside the commitment."
+          },
+          {
+            "id": "c",
+            "text": "Move the dispatch API to Spot and buy a Capacity Reservation for the pilot as the discount.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Spot can drop the session-holding API. A Capacity Reservation does not lower the rate, and the pilot is the wrong thing to reserve."
+          },
+          {
+            "id": "d",
+            "text": "Leave every fleet on On-Demand permanently so no commitment can be wrong.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The weekday API baseline is the usage a commitment is for. Avoiding every commitment leaves a year of stable On-Demand in place."
+          }
+        ]
+      },
+      {
+        "id": "sc-d3-01-d2",
+        "exerciseType": "reject-design",
+        "prompt": "A platform proposal says Spot is acceptable for any fleet that sits behind a load balancer. Which flaw makes that proposal unsafe here?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Identifies which fleet holds irreplaceable local state and which fleet checkpoints.",
+          "technicalCorrectness": "Rejects Spot for the dispatch API and allows it for the optimizer.",
+          "security": "Session data is not durable on instance store.",
+          "resilience": "Losing the API instances loses in-memory sessions even if the load balancer is healthy.",
+          "performance": "Spot interruption does not make the API faster or the optimizer slower if checkpoints exist.",
+          "cost": "The cost win is on the optimizer, not on pretending the API is stateless.",
+          "operations": "The team must not learn this during a reclamation event.",
+          "tradeoffReasoning": "A load balancer does not externalize session state."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "The dispatch API keeps session state on the instance, so a Spot reclamation drops sessions even though a load balancer is in front. The optimizer can use Spot because progress is in DynamoDB.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Interruption safety depends on where state lives, not on the presence of a load balancer."
+          },
+          {
+            "id": "b",
+            "text": "Spot is unsafe for the optimizer because DynamoDB cannot store a checkpoint.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The checkpoint is why the optimizer can tolerate Spot. The unsafe fleet is the API."
+          },
+          {
+            "id": "c",
+            "text": "Spot is unsafe only because Savings Plans automatically cover Spot and would double-bill it.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Savings Plans do not apply to Spot. The flaw is lost session state, not double billing."
+          },
+          {
+            "id": "d",
+            "text": "The proposal is safe. Any target of a load balancer is stateless by definition.",
+            "correct": false,
+            "points": 0,
+            "feedback": "A load balancer does not move memory off the instance. Local sessions are still a single copy."
+          }
+        ]
+      },
+      {
+        "id": "sc-d3-01-d3",
+        "exerciseType": "order-flow",
+        "prompt": "Order the commitment workflow. Every step belongs in the sequence.",
+        "selection": "order",
+        "selectCount": 4,
+        "maxPoints": 2,
+        "correctOrder": [
+          "b",
+          "a",
+          "d",
+          "c"
+        ],
+        "idealRubric": {
+          "requirementCoverage": "The sequence classifies fleets before it buys anything.",
+          "technicalCorrectness": "Measurement precedes the purchase, and the purchase excludes pilot and peak.",
+          "security": "The sequence does not put secrets or sessions on Spot as a shortcut.",
+          "resilience": "Capacity is reserved only for the fleet that cannot wait to launch.",
+          "performance": "No step changes instance performance. It changes what you pay for and whether launch capacity exists.",
+          "cost": "The commitment is sized to the baseline that will still be running.",
+          "operations": "The last step reviews coverage after an architecture change.",
+          "tradeoffReasoning": "Buying first and measuring later is the rejected order."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Measure the API baseline and the optimizer window in Cost Explorer, using a period that includes a normal week.",
+            "correct": true,
+            "points": 0,
+            "feedback": "Measurement is second, after you know which fleets are even candidates, and before you buy."
+          },
+          {
+            "id": "b",
+            "text": "Classify the API as steady and capacity-critical, the optimizer as interruptible, and the pilot as unproven.",
+            "correct": true,
+            "points": 0,
+            "feedback": "Classification is first. A peak number without classes produces the wrong commitment."
+          },
+          {
+            "id": "c",
+            "text": "After any move to another family or to Fargate, check that the commitment still matches the usage and that Spot is still only on checkpointed work.",
+            "correct": true,
+            "points": 0,
+            "feedback": "Review is last. A plan that is not revisited becomes waste after the migration."
+          },
+          {
+            "id": "d",
+            "text": "Commit only the steady API baseline with the instrument that matches a possible family or Fargate move, hold Availability Zone capacity for that fleet, and leave the pilot and the Spot optimizer outside the commitment.",
+            "correct": true,
+            "points": 0,
+            "feedback": "The purchase is third, after classification and measurement."
+          }
+        ]
+      }
+    ],
+    "modelAnswer": "Classify the three fleets before looking at a discount. Measure the weekday API baseline separately from the nightly optimizer. Hold capacity in the API's Availability Zone with a zonal Reserved Instance only if that family will remain and still offers Reserved Instance pricing. Otherwise use a Capacity Reservation plus a Compute Savings Plan so a later Fargate or family move still receives the discount. Run the checkpointed optimizer on Spot. Leave the pilot on On-Demand. Revisit coverage when the session redesign or the processor move happens.",
+    "alternatives": [
+      {
+        "name": "On-Demand plus scheduled scale-in",
+        "note": "Acceptable if finance refuses every commitment. Scale the API in at night and stop the pilot when the experiment ends. You leave the stable baseline undiscounted."
+      },
+      {
+        "name": "Delay all purchases until sessions are externalized",
+        "note": "Cleaner architecture, but it keeps a year of known baseline on On-Demand if the redesign slips. A Capacity Reservation plus a flexible plan does not block that redesign."
+      }
+    ],
+    "sources": [
+      {
+        "title": "SAP-C03 Domain 3",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html"
+      },
+      {
+        "title": "What are Savings Plans",
+        "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html"
+      },
+      {
+        "title": "Amazon EC2 instance purchasing options",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html"
+      }
+    ]
+  },
+  {
+    "id": "sc-d3-02",
+    "title": "Stop hairpinning image layers through one NAT",
+    "industry": "Industrial robotics",
+    "domainIds": [
+      "d3"
+    ],
+    "skillIds": [
+      "3.2.2",
+      "3.2.4"
+    ],
+    "minutes": 20,
+    "difficulty": "advanced",
+    "company": "Aster Yard Robotics",
+    "context": "Aster Yard builds robot-control software in private subnets across three Availability Zones. One NAT Gateway in Availability Zone A is the default route. Cost and Usage Report data shows that most processed bytes are Amazon ECR image layers stored in S3 and telemetry writes to DynamoDB. A vendor license server on the public internet is a small remainder. There is no requirement to inspect AWS API traffic. A network diagram proposes a Transit Gateway path to a NAT Gateway in another Region.",
+    "existingArchitecture": "Three private subnets share one route to a single NAT Gateway. Tasks pull images at deploy time and write small telemetry records continuously. The vendor call is a heartbeat from tasks that already run in Availability Zone A. There are no gateway endpoints and no interface endpoints.",
+    "painPoints": [
+      "ECR layer downloads and DynamoDB writes pay NAT processing plus cross-AZ transfer to Availability Zone A.",
+      "A proposed second-Region NAT would add inter-Region transfer on top of that path.",
+      "Interface endpoints were suggested for S3 because the team heard endpoints are always free of hourly charges."
+    ],
+    "requirements": {
+      "functional": [
+        "Tasks must pull ECR images and write telemetry.",
+        "The vendor heartbeat must still reach the public license server."
+      ],
+      "nonFunctional": [
+        "AWS API calls should stay in the Region.",
+        "Deploy time should not depend on a cross-Region NAT."
+      ],
+      "security": [
+        "Private subnets stay private. AWS API access should not require public task addresses."
+      ],
+      "cost": [
+        "Remove NAT processing from S3 and DynamoDB.",
+        "Do not add a Transit Gateway or a second Region for this traffic matrix."
+      ],
+      "operations": [
+        "Route tables must prefer the endpoints after they exist.",
+        "Compare current interface-endpoint prices before adding more of them."
+      ],
+      "constraints": [
+        "No centralized inspection requirement for AWS APIs.",
+        "The vendor API cannot be reached by a gateway endpoint."
+      ],
+      "exclusions": [
+        "Do not give every task a public IP as the cost fix.",
+        "Do not claim interface endpoints have no hourly charge."
+      ]
+    },
+    "diagram": {
+      "summary": "Three private zones default to one NAT, while the heavy bytes are S3 and DynamoDB and only a heartbeat needs the internet.",
+      "nodes": [
+        {
+          "id": "tasks-a",
+          "label": "Tasks in AZ A",
+          "detail": "Also send the small vendor heartbeat"
+        },
+        {
+          "id": "tasks-b",
+          "label": "Tasks in AZ B and C",
+          "detail": "Currently hairpin to the NAT in AZ A"
+        },
+        {
+          "id": "nat",
+          "label": "NAT Gateway",
+          "detail": "Single gateway in AZ A, default route for every private subnet"
+        },
+        {
+          "id": "s3",
+          "label": "S3 and ECR layers",
+          "detail": "Largest byte source"
+        },
+        {
+          "id": "ddb",
+          "label": "DynamoDB telemetry",
+          "detail": "Steady item writes"
+        },
+        {
+          "id": "vendor",
+          "label": "Vendor license API",
+          "detail": "Small public HTTPS heartbeat"
+        }
+      ],
+      "edges": [
+        {
+          "from": "tasks-b",
+          "to": "nat",
+          "label": "cross-AZ default route"
+        },
+        {
+          "from": "tasks-a",
+          "to": "nat",
+          "label": "local default route"
+        },
+        {
+          "from": "nat",
+          "to": "s3",
+          "label": "image layers today"
+        },
+        {
+          "from": "nat",
+          "to": "ddb",
+          "label": "telemetry today"
+        },
+        {
+          "from": "nat",
+          "to": "vendor",
+          "label": "license heartbeat"
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "id": "sc-d3-02-d1",
+        "exerciseType": "network",
+        "prompt": "Which path removes the avoidable processing and keeps the private subnets private?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "S3, DynamoDB, and the vendor API are given different paths.",
+          "technicalCorrectness": "Gateway endpoints take S3 and DynamoDB. NAT remains only for the vendor heartbeat.",
+          "security": "Tasks do not need public addresses. Endpoint policies can stay tight.",
+          "resilience": "Losing one NAT no longer takes image pulls with it, because those pulls leave the NAT path.",
+          "performance": "Image pulls no longer cross a NAT bottleneck or another Region.",
+          "cost": "The dominant bytes stop paying NAT processing and needless cross-AZ hairpins.",
+          "operations": "Someone must update route tables and confirm the CUR no longer shows those bytes on NAT.",
+          "tradeoffReasoning": "Interface endpoints for S3 are rejected inside the VPC because they add charges the gateway endpoint does not."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Add S3 and DynamoDB gateway endpoints, keep one NAT in Availability Zone A only for the vendor heartbeat, and stop routing AWS API traffic across zones to that NAT.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Gateway endpoints have no data-processing charge. The small internet dependency keeps a local NAT. The other zones no longer hairpin AWS calls."
+          },
+          {
+            "id": "b",
+            "text": "Replace the design with interface endpoints for S3 and DynamoDB in every zone because those endpoints have no hourly or processing charge.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Interface endpoints have hourly and processing charges. The gateway endpoints are the no-processing-charge path for these two services."
+          },
+          {
+            "id": "c",
+            "text": "Send ECR, DynamoDB, and the vendor API through Transit Gateway to a NAT Gateway in another Region.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That adds hub processing and inter-Region transfer for traffic that should stay local, and S3 and DynamoDB should not use NAT."
+          },
+          {
+            "id": "d",
+            "text": "Assign public IPs and an internet gateway so NAT hourly charges disappear for every destination.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Public addressing drops the private data plane. A gateway endpoint keeps S3 private without that trade."
+          }
+        ]
+      },
+      {
+        "id": "sc-d3-02-d2",
+        "exerciseType": "reduce-cost",
+        "prompt": "Select TWO changes that cut this bill without opening the tasks to the internet.",
+        "selection": "multi",
+        "selectCount": 2,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Both selected changes attack the measured byte sources and leave the vendor path intact.",
+          "technicalCorrectness": "Gateway endpoints are correct for S3 and DynamoDB. Extra Regions and public IPs are not.",
+          "security": "The private subnet boundary remains. Endpoint policies are compatible with the answer.",
+          "resilience": "Image pulls no longer depend on one NAT's Availability Zone.",
+          "performance": "Deploys stop waiting on a cross-zone and cross-Region NAT.",
+          "cost": "NAT processing falls by the ECR and DynamoDB share. No new hub is introduced.",
+          "operations": "Route tables are part of the change. A diagram alone does not move the bytes.",
+          "tradeoffReasoning": "The team compares interface-endpoint prices only for APIs that are not S3 or DynamoDB."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Add a gateway endpoint for S3 so ECR image layers stop traversing the NAT Gateway.",
+            "correct": true,
+            "points": 1,
+            "feedback": "Layers live in S3. This is the largest processing line and the gateway endpoint does not add a data-processing charge."
+          },
+          {
+            "id": "b",
+            "text": "Add a gateway endpoint for DynamoDB so telemetry writes stop traversing the NAT Gateway.",
+            "correct": true,
+            "points": 1,
+            "feedback": "DynamoDB is the other measured bulk path and uses the same no-processing-charge endpoint type."
+          },
+          {
+            "id": "c",
+            "text": "Add a Transit Gateway attachment in each zone and a cross-Region peering connection for the image pulls.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The matrix does not need a hub, and another Region adds transfer the local endpoints avoid."
+          },
+          {
+            "id": "d",
+            "text": "Turn on interface endpoints for S3 in three zones and disable the gateway endpoint to avoid hourly charges.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Those interface endpoints are the option that has hourly and processing charges. Disabling the gateway endpoint moves bytes onto the expensive path."
+          },
+          {
+            "id": "e",
+            "text": "Publish the task subnets to the internet and allow outbound traffic to current AWS IP ranges only.",
+            "correct": false,
+            "points": 0,
+            "feedback": "IP-range allow lists are brittle and abandon the private path. They are not a data-perimeter or a cost design."
+          }
+        ]
+      },
+      {
+        "id": "sc-d3-02-d3",
+        "exerciseType": "find-flaw",
+        "prompt": "Which statement is the flaw in the proposal to centralize egress in another Region?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "The flaw names both the extra Region and the fact that the heavy bytes are AWS APIs.",
+          "technicalCorrectness": "Transit Gateway plus remote NAT is the wrong construct for S3 and DynamoDB.",
+          "security": "Centralizing egress does not satisfy a perimeter better than endpoints for these APIs.",
+          "resilience": "A remote NAT is a new dependency for deploys.",
+          "performance": "Cross-Region hops add latency to image pulls.",
+          "cost": "The proposal adds processing and inter-Region transfer instead of removing them.",
+          "operations": "The CUR already shows where the bytes go. The proposal ignores that evidence.",
+          "tradeoffReasoning": "Inspection was not required, so a central appliance is not the constraint."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "It sends S3 and DynamoDB across a Transit Gateway and an inter-Region NAT even though gateway endpoints in this VPC would keep those bytes off NAT entirely.",
+            "correct": true,
+            "points": 2,
+            "feedback": "The byte mix does not need a hub or another Region. Endpoints are both the cheaper and the more private path for these APIs."
+          },
+          {
+            "id": "b",
+            "text": "The flaw is that NAT Gateways cannot reach S3, so the current design is already impossible.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The current design works. It is expensive. NAT can reach S3. Endpoints are how you stop paying it to do so."
+          },
+          {
+            "id": "c",
+            "text": "The flaw is that gateway endpoints charge more data processing than a cross-Region NAT, so the remote NAT is cheaper.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Gateway endpoints for S3 and DynamoDB do not add a data-processing charge. A remote NAT adds processing and inter-Region transfer."
+          },
+          {
+            "id": "d",
+            "text": "The flaw is only cosmetic. Cross-Region NAT is required whenever a VPC has three Availability Zones.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Three zones do not require another Region. They require you not to hairpin AWS traffic to one NAT."
+          }
+        ]
+      }
+    ],
+    "modelAnswer": "Put S3 and DynamoDB on gateway endpoints and fix the route tables so private subnets prefer them. Leave a NAT Gateway for the vendor heartbeat in the Availability Zone that sends it. Do not build a Transit Gateway or a NAT in another Region for this matrix. If other AWS APIs later dominate the NAT graph, price interface endpoints against NAT before you add them. Confirm in the next CUR that ECR and DynamoDB bytes have left the NAT line.",
+    "alternatives": [
+      {
+        "name": "Interface endpoints for ECR API plus the S3 gateway endpoint",
+        "note": "Use the ECR interface endpoints when the API calls themselves must stay off the internet. The large bytes are still the S3 layers, which remain on the gateway endpoint."
+      },
+      {
+        "name": "One NAT per Availability Zone for the vendor heartbeat only",
+        "note": "Worth it if the vendor volume grows and spreads across zones. It is not worth it while the heartbeat is small and already local to Availability Zone A."
+      }
+    ],
+    "sources": [
+      {
+        "title": "SAP-C03 Domain 3",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html"
+      },
+      {
+        "title": "NAT gateways",
+        "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html"
+      },
+      {
+        "title": "What is AWS PrivateLink",
+        "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html"
+      }
+    ]
+  },
+  {
+    "id": "sc-d3-03",
+    "title": "Replicate the hot payments path only",
+    "industry": "Payments",
+    "domainIds": [
+      "d3"
+    ],
+    "skillIds": [
+      "3.2.3"
+    ],
+    "minutes": 18,
+    "difficulty": "advanced",
+    "company": "Kestrel Payments",
+    "context": "Kestrel Payments serves a hot transaction index from DynamoDB in eu-west-1 and eu-central-1. Applications in both Regions read and write that index. An audit table is appended in eu-west-1 and is never read elsewhere. A restore measured in hours meets the audit retention rule. Transaction images sit in S3. Recent images are fetched by both Regions. Seven-year images are almost never opened, and a multi-hour retrieval would be acceptable for those. A proposal turns on bucket-wide Cross-Region Replication and global tables for both DynamoDB tables.",
+    "existingArchitecture": "One S3 bucket mixes the recent-image prefix and the seven-year archive prefix. Two DynamoDB tables share a billing discussion but not an access pattern. There is no replication today. Backups exist for the audit table with a retention that already matches the written rule. No application in eu-central-1 queries the audit table.",
+    "painPoints": [
+      "A full-bucket replica would transfer and store cold archives that have no second-Region reader.",
+      "Global tables on the audit table would bill every append in a Region that never reads it.",
+      "The team is treating replication as a backup and has no independent retention story for the images."
+    ],
+    "requirements": {
+      "functional": [
+        "Both Regions must read and write the hot transaction index.",
+        "Both Regions must fetch recent images with local-bucket latency."
+      ],
+      "nonFunctional": [
+        "Audit recovery can take hours.",
+        "Seven-year images do not need to be served hot in the second Region."
+      ],
+      "security": [
+        "A replica must not become the only copy after a bad delete. Encryption and bucket policy apply to any destination."
+      ],
+      "cost": [
+        "Pay continuous inter-Region transfer only for data the other Region serves.",
+        "Do not multiply audit writes."
+      ],
+      "operations": [
+        "Replication filters must be explicit prefixes or tags.",
+        "A backup or export remains for the audit table."
+      ],
+      "constraints": [
+        "The hot index access pattern is not changing this quarter.",
+        "Compliance already accepted an hours-long audit restore."
+      ],
+      "exclusions": [
+        "Do not enable global tables on the unread audit table.",
+        "Do not use Same-Region Replication as if it satisfied the second Region."
+      ]
+    },
+    "diagram": {
+      "summary": "Two Regions actively use the hot index and recent images. Audit rows and cold archives do not have a second-Region reader.",
+      "nodes": [
+        {
+          "id": "app-home",
+          "label": "eu-west-1 applications",
+          "detail": "Read and write the hot index, append audit rows"
+        },
+        {
+          "id": "app-remote",
+          "label": "eu-central-1 applications",
+          "detail": "Read and write the hot index, never query audit"
+        },
+        {
+          "id": "hot-index",
+          "label": "Hot transaction index",
+          "detail": "Candidate for global tables"
+        },
+        {
+          "id": "audit",
+          "label": "Audit table",
+          "detail": "Write-once in the home Region, hours-long restore is enough"
+        },
+        {
+          "id": "recent",
+          "label": "Recent image prefix",
+          "detail": "Fetched in both Regions"
+        },
+        {
+          "id": "archive",
+          "label": "Seven-year image prefix",
+          "detail": "Rarely opened, multi-hour retrieval is acceptable"
+        }
+      ],
+      "edges": [
+        {
+          "from": "app-home",
+          "to": "hot-index",
+          "label": "read and write"
+        },
+        {
+          "from": "app-remote",
+          "to": "hot-index",
+          "label": "read and write"
+        },
+        {
+          "from": "app-home",
+          "to": "audit",
+          "label": "append only"
+        },
+        {
+          "from": "app-home",
+          "to": "recent",
+          "label": "fetch"
+        },
+        {
+          "from": "app-remote",
+          "to": "recent",
+          "label": "fetch"
+        },
+        {
+          "from": "app-home",
+          "to": "archive",
+          "label": "rare restore"
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "id": "sc-d3-03-d1",
+        "exerciseType": "data-store",
+        "prompt": "Which replication scope meets the two-Region latency need without continuously copying cold and write-once data?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Hot index, recent images, audit, and cold archives are four different decisions.",
+          "technicalCorrectness": "Global tables are limited to the hot index. CRR is filtered to the recent prefix. Audit uses the existing backup.",
+          "security": "The destination bucket still needs encryption and a policy. Replication is not left world-readable.",
+          "resilience": "The hot path survives a Regional loss of the replicated subset. The audit backup covers a bad write that replication would copy.",
+          "performance": "Local reads of the hot index and recent images are the performance outcome.",
+          "cost": "Cold archives avoid inter-Region transfer. Audit writes are not billed twice.",
+          "operations": "Filters and backup jobs are documented. A bucket-wide rule is rejected because it will be forgotten.",
+          "tradeoffReasoning": "A replica is not described as a backup."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Enable global tables only on the hot index. Replicate only the recent-image prefix. Keep the audit table in eu-west-1 with its existing backup. Lifecycle the seven-year prefix instead of continuously replicating it.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Each class pays for the property it needs: multi-Region latency, or retention, or a colder storage class."
+          },
+          {
+            "id": "b",
+            "text": "Enable global tables on both tables and CRR on the entire bucket so one setting covers every recovery story.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That bills audit writes in an unused Region and transfers cold archives that are not served there."
+          },
+          {
+            "id": "c",
+            "text": "Turn off every multi-Region feature, including for the hot index, because backups are always cheaper than replication.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The hot index is actively used in both Regions. Removing it misses the latency requirement. Backups are not automatically more expensive than write amplification."
+          },
+          {
+            "id": "d",
+            "text": "Use Same-Region Replication for recent images and global tables for the audit table only.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Same-Region Replication does not place images in eu-central-1. Global tables on the unread audit table are the write-amplification mistake."
+          }
+        ]
+      },
+      {
+        "id": "sc-d3-03-d2",
+        "exerciseType": "reject-design",
+        "prompt": "Why should Kestrel reject the statement that a cross-Region replica is the backup for the audit table?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "The audit requirement is retention with an hours-long restore, which the team already has a backup for.",
+          "technicalCorrectness": "A replica copies ongoing changes, including deletes and bad writes, and stores another full copy.",
+          "security": "Replication does not add an independent retention lock by itself.",
+          "resilience": "An hours-long backup restore was accepted. A live replica is a stronger and costlier control.",
+          "performance": "Auditors do not query the second Region, so replica latency does not help them.",
+          "cost": "Global tables would bill every audit append again.",
+          "operations": "The existing backup job should stay. The replica proposal should not replace it.",
+          "tradeoffReasoning": "Serving latency and retention are different products."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "A replica keeps a second live copy and replicates mistakes. The audit need is an hours-long restore, so the existing backup is the cost-shaped control and global tables would bill unread writes.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Replication is not an independent retention history. The second Region never reads the table."
+          },
+          {
+            "id": "b",
+            "text": "The statement is acceptable because global tables share one free storage pool across Regions.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Each replica Region stores the table and bills replicated writes. There is no shared free pool."
+          },
+          {
+            "id": "c",
+            "text": "The statement is acceptable because on-demand mode waives replicated write charges.",
+            "correct": false,
+            "points": 0,
+            "feedback": "On-demand changes the billing mode. It does not make replicated writes free."
+          },
+          {
+            "id": "d",
+            "text": "The statement is acceptable because CRR filters cannot exclude a prefix, so the audit table must follow the images.",
+            "correct": false,
+            "points": 0,
+            "feedback": "CRR filters by prefix or tag, and the audit data is not even in the image bucket. The table decision is separate."
+          }
+        ]
+      },
+      {
+        "id": "sc-d3-03-d3",
+        "exerciseType": "select-service",
+        "prompt": "The seven-year images must remain durable in the home Region and can wait hours to be retrieved. What should Kestrel do with that prefix instead of continuous CRR?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "The prefix stays in the home Region and moves to a class that matches a multi-hour retrieval.",
+          "technicalCorrectness": "An explicit lifecycle is chosen over CRR and over leaving the prefix in a hot class.",
+          "security": "Lifecycle does not remove encryption or a required retention control.",
+          "resilience": "Durability stays with S3. The lifecycle is not a delete of the only copy on day one.",
+          "performance": "Retrieval will be slower, which the requirement allows.",
+          "cost": "Inter-Region transfer and a second hot copy are avoided.",
+          "operations": "The team verifies current Glacier retrieval options and minimum storage duration before the rule is wide.",
+          "tradeoffReasoning": "Recent images are not swept into the same archive rule."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Apply a lifecycle on the seven-year prefix to a Glacier class that allows multi-hour retrieval, and verify current transition and minimum-duration rules. Do not add that prefix to CRR.",
+            "correct": true,
+            "points": 2,
+            "feedback": "The access pattern is known and cold. A second Region is not a reader. Lifecycle is the cost control."
+          },
+          {
+            "id": "b",
+            "text": "Move the seven-year prefix to S3 Standard in both Regions so retrieval stays fast and CRR is still enabled for it.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That pays a hot class twice for data that can wait hours and has no second-Region application."
+          },
+          {
+            "id": "c",
+            "text": "Delete the prefix after thirty days because seven-year data is too old to store.",
+            "correct": false,
+            "points": 0,
+            "feedback": "The retention requirement is the opposite of a short delete. Cost work does not erase the archive."
+          },
+          {
+            "id": "d",
+            "text": "Put the prefix in DynamoDB global tables as binary items so it inherits the hot index's replication.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Large cold objects do not belong in the hot index, and global tables would amplify writes for data that is not updated in two Regions."
+          }
+        ]
+      }
+    ],
+    "modelAnswer": "Turn on DynamoDB global tables for the hot transaction index only. Create an S3 replication rule for the recent-image prefix only, and lifecycle that replica if the recovery copy can be colder. Leave the audit table in eu-west-1 and keep the backup that already meets the hours-long restore. Lifecycle the seven-year prefix in the home Region to a Glacier class whose retrieval fits a multi-hour wait, after you verify current rules. Do not describe any replica as the backup.",
+    "alternatives": [
+      {
+        "name": "A scheduled export of recent images",
+        "note": "Use this only if the second Region can tolerate a delayed copy. The stated need is local fetch latency, so continuous filtered CRR fits better than a nightly export."
+      },
+      {
+        "name": "Aurora Global Database for a future relational index",
+        "note": "Not a substitute for the DynamoDB access pattern that already exists. Introduce it only if the data model changes, and price that replica separately."
+      }
+    ],
+    "sources": [
+      {
+        "title": "SAP-C03 Domain 3",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html"
+      },
+      {
+        "title": "Managing the lifecycle of objects",
+        "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html"
+      },
+      {
+        "title": "DynamoDB read/write capacity mode",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadWriteCapacityMode.html"
+      }
+    ]
+  },
+  {
+    "id": "sc-d3-04",
+    "title": "Show back the studio, not a shared inbox",
+    "industry": "Media production",
+    "domainIds": [
+      "d3"
+    ],
+    "skillIds": [
+      "3.3.1",
+      "3.3.3",
+      "3.3.4"
+    ],
+    "minutes": 20,
+    "difficulty": "advanced",
+    "company": "Marlowe Studios",
+    "context": "Marlowe Studios has three production accounts and one platform account. The platform account pays for enterprise support, a shared NAT Gateway, and an Amazon ECS on EC2 cluster used by all three shows. Business-unit tags exist on the production accounts under two different key spellings and have never been activated. All three shows call Amazon Bedrock through one untagged application inference profile in the platform account. Finance wants a monthly showback. An engineer suggests emailing an equal-split budget as the invoice and skipping tag enforcement because a tag policy is assumed to block bad launches already.",
+    "existingArchitecture": "Cost Explorer can filter by linked account and service. It cannot group by the business-unit tag. The CUR is daily, stored in a restricted bucket, and does not include split cost allocation columns. There is no cost category. EC2 launches succeed with a missing or misspelled environment tag. Config is enabled and has no required-tag rule.",
+    "painPoints": [
+      "Direct show spend cannot be grouped because the tag key is inconsistent and not activated.",
+      "Support, NAT, and the shared cluster sit in the platform account with no split rule.",
+      "Token use for three shows is one untagged Bedrock profile, so finance cannot see which show to ask."
+    ],
+    "requirements": {
+      "functional": [
+        "Monthly showback by show for direct spend, support, NAT, the ECS cluster, and token use."
+      ],
+      "nonFunctional": [
+        "The report must be reproducible from billing data, not from a hand-edited spreadsheet."
+      ],
+      "security": [
+        "Do not put prompt text into the finance extract. Keep the CUR bucket restricted."
+      ],
+      "cost": [
+        "Use proportional splits for shared platform costs rather than an equal guess.",
+        "Do not open a new account per microservice."
+      ],
+      "operations": [
+        "New EC2 launches in production accounts must carry the agreed Environment value.",
+        "Existing gaps are reported, not deleted."
+      ],
+      "constraints": [
+        "Finance will show back for two months before any chargeback.",
+        "A budget email is not an acceptable invoice."
+      ],
+      "exclusions": [
+        "Do not deny Describe calls with a tag SCP.",
+        "Do not expect container split data to allocate enterprise support."
+      ]
+    },
+    "diagram": {
+      "summary": "Three show accounts with inactive tags, and a platform account holding support, NAT, a shared cluster, and one Bedrock profile.",
+      "nodes": [
+        {
+          "id": "show-a",
+          "label": "Show account A",
+          "detail": "Tagged with BusinessUnit, not activated"
+        },
+        {
+          "id": "show-b",
+          "label": "Show account B",
+          "detail": "Tagged with BusUnit, a different key"
+        },
+        {
+          "id": "show-c",
+          "label": "Show account C",
+          "detail": "Same inconsistency on Environment values"
+        },
+        {
+          "id": "platform",
+          "label": "Platform account",
+          "detail": "Enterprise support, shared NAT, ECS on EC2"
+        },
+        {
+          "id": "bedrock",
+          "label": "Shared Bedrock profile",
+          "detail": "One untagged application inference profile for all shows"
+        },
+        {
+          "id": "cur",
+          "label": "Restricted CUR bucket",
+          "detail": "Daily export, no split-cost columns yet"
+        }
+      ],
+      "edges": [
+        {
+          "from": "show-a",
+          "to": "platform",
+          "label": "uses shared cluster and NAT"
+        },
+        {
+          "from": "show-b",
+          "to": "platform",
+          "label": "uses shared cluster and NAT"
+        },
+        {
+          "from": "show-c",
+          "to": "bedrock",
+          "label": "token calls through one profile"
+        },
+        {
+          "from": "platform",
+          "to": "cur",
+          "label": "payer export"
+        },
+        {
+          "from": "bedrock",
+          "to": "cur",
+          "label": "token usage types, currently unowned"
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "id": "sc-d3-04-d1",
+        "exerciseType": "select-service",
+        "prompt": "Which reporting design produces the showback finance asked for?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Direct tags, shared support and NAT, the ECS cluster, and Bedrock tokens each have a mechanism.",
+          "technicalCorrectness": "Cost categories, ECS split data, and per-show inference profiles are used for the right lines.",
+          "security": "The CUR stays restricted and does not gain prompt text.",
+          "resilience": "Showback does not change runtime resilience. It does make an owner visible for a runaway NAT.",
+          "performance": "No performance claim is required. The report is daily, which matches a monthly showback.",
+          "cost": "Equal budget splits are rejected. Proportional rules and measured container share are used.",
+          "operations": "Tag activation and the CUR columns are operational steps, not optional polish.",
+          "tradeoffReasoning": "The team shows back with stable rules before chargeback."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Standardize and activate one business-unit tag, map it with a cost category, split support and NAT proportionally, enable ECS split cost allocation data in the CUR, and give each show a tagged Bedrock application inference profile.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Each shared cost uses the feature that can actually see it. Activation is what makes the tag a billing dimension."
+          },
+          {
+            "id": "b",
+            "text": "Email one budget per show at an equal fraction of last month's payer total and call that the invoice.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Budgets do not read NAT bytes, container share, or tokens. An equal split ignores the measurement finance asked for."
+          },
+          {
+            "id": "c",
+            "text": "Enable split cost allocation data and assume it also divides support, NAT, and Bedrock tokens.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That feature attributes shared ECS or EKS compute. It does not allocate enterprise support, a NAT Gateway, or an untagged model profile."
+          },
+          {
+            "id": "d",
+            "text": "Leave the Bedrock profile untagged so all shows receive a shared token discount, and skip activation because cost categories rewrite last year's tags.",
+            "correct": false,
+            "points": 0,
+            "feedback": "An untagged profile removes the owner. There is no basis to claim a discount from sharing it. Cost categories do not invent historical tags."
+          }
+        ]
+      },
+      {
+        "id": "sc-d3-04-d2",
+        "exerciseType": "select-service",
+        "prompt": "Select TWO enforcement choices that fix new and existing tag gaps without blocking incident response.",
+        "selection": "multi",
+        "selectCount": 2,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "New launches are blocked only when the request tag is missing, and old resources are reported.",
+          "technicalCorrectness": "The SCP uses aws:RequestTag on create actions. Config is detective and non-destructive.",
+          "security": "Describe remains allowed. Break-glass remains possible.",
+          "resilience": "A bad SCP is not allowed to become an outage.",
+          "performance": "Enforcement does not change application latency.",
+          "cost": "Enforcement does not by itself cut the bill. It makes the next showback true.",
+          "operations": "The SCP is tested in a non-production OU before the production accounts.",
+          "tradeoffReasoning": "A tag policy is kept as the vocabulary, not mistaken for the only gate."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "An SCP that denies ec2:RunInstances when aws:RequestTag/Environment is missing or outside prod, test, and dev, tested before production, with a break-glass role.",
+            "correct": true,
+            "points": 1,
+            "feedback": "This is a create-time control on the API that accepts the tag, without denying Describe."
+          },
+          {
+            "id": "b",
+            "text": "A Config required-tag rule that reports existing misspelled or missing tags and notifies the show owner instead of deleting resources.",
+            "correct": true,
+            "points": 1,
+            "feedback": "Older resources and APIs the SCP cannot see still need a detective control."
+          },
+          {
+            "id": "c",
+            "text": "An SCP that denies all EC2 actions, including Describe, when aws:ResourceTag/Environment is absent.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That locks operators out and uses the wrong condition key for create-time checks."
+          },
+          {
+            "id": "d",
+            "text": "A tag policy alone, with no SCP and no Config, because the policy already blocks every untagged API call.",
+            "correct": false,
+            "points": 0,
+            "feedback": "A tag policy standardizes values and reports. It is not automatically a create-time block."
+          },
+          {
+            "id": "e",
+            "text": "A budget action that attaches a deny-all SCP to the production OU when the first forecast threshold is crossed.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That is an outage control tied to spend, not a tag control. It does not fix key spelling."
+          }
+        ]
+      },
+      {
+        "id": "sc-d3-04-d3",
+        "exerciseType": "find-flaw",
+        "prompt": "Which flaw remains if Marlowe activates tags and stops there?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Activation fixes direct account grouping and leaves shared lines unowned.",
+          "technicalCorrectness": "Support, NAT, the cluster, and the Bedrock profile are named as the remainder.",
+          "security": "The flaw is not a security hole by itself, but an unowned NAT is harder to assign during an incident.",
+          "resilience": "No resilience feature replaces an owner for shared cost.",
+          "performance": "Not a performance question.",
+          "cost": "The bill is attributable only for lines that carry the activated tag or a split rule.",
+          "operations": "The CUR still needs split columns and a cost category before the monthly pack is honest.",
+          "tradeoffReasoning": "Tag activation is necessary and not sufficient."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Support, the NAT Gateway, the shared ECS cluster, and the single Bedrock profile still have no owner. Activation does not split those lines or rewrite the two spellings of the key that already diverged.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Shared costs need cost categories, container split data, and a profile per show. Inconsistent historical keys are not repaired by activation alone."
+          },
+          {
+            "id": "b",
+            "text": "Activation is enough because every NAT byte and every token automatically inherits the caller's tag, including months before activation.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Many shared usage types do not carry the caller tag, token lines need a profile or account dimension, and user-defined tags are not retroactive."
+          },
+          {
+            "id": "c",
+            "text": "Activation fails unless the tag contains the show's prompt text so finance can see what the model said.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Prompt text does not belong in a cost tag or a finance file. It is sensitive and it is not a billing dimension."
+          },
+          {
+            "id": "d",
+            "text": "There is no remaining flaw. Cost Explorer rejects untagged spend, so the platform account will show zero until someone tags the NAT Gateway.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Untagged and shared spend still appears. Explorer does not drop it, and a NAT Gateway tag would not split three shows' bytes by itself."
+          }
+        ]
+      }
+    ],
+    "modelAnswer": "Pick one BusinessUnit key and one Environment value list. Stamp them from automation, activate them in the payer account, and accept that earlier months stay ungrouped. Deny untagged ec2:RunInstances with a request-tag SCP after a non-production test, and use Config to report older gaps. Build a cost category that maps the tag and the account, then split support and NAT with a proportional rule. Enable ECS split cost allocation data in the CUR. Give each show a tagged Bedrock application inference profile and confirm token usage types follow it. Show the pack for two months before anyone is invoiced.",
+    "alternatives": [
+      {
+        "name": "One account per show for Bedrock",
+        "note": "Cleaner than profiles if token lines do not follow a profile tag in the current CUR. Marlowe asked to avoid an account per microservice, not necessarily one extra account per show."
+      },
+      {
+        "name": "A finance spreadsheet ratio",
+        "note": "Use it for one cycle only if the CUR columns are not ready. Replace it with cost-category rules so the next month does not depend on the analyst who wrote the ratio."
+      }
+    ],
+    "sources": [
+      {
+        "title": "SAP-C03 Domain 3",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html"
+      },
+      {
+        "title": "Using cost allocation tags",
+        "url": "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html"
+      },
+      {
+        "title": "What are AWS Cost and Usage Reports",
+        "url": "https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html"
+      }
+    ]
+  },
+  {
+    "id": "sc-d3-05",
+    "title": "Shrink the historian bill without shrinking the recovery point",
+    "industry": "Manufacturing",
+    "domainIds": [
+      "d3"
+    ],
+    "skillIds": [
+      "3.4.1",
+      "3.4.2",
+      "3.4.3",
+      "3.4.4"
+    ],
+    "minutes": 24,
+    "difficulty": "advanced",
+    "company": "Ironwood Manufacturing",
+    "context": "Ironwood Manufacturing keeps a plant historian on gp2 volumes that were enlarged only to raise baseline IOPS. Burst credits empty during every shift. Measured steady IOPS fit gp3. Monthly export volumes are read once. A production Aurora cluster's largest current line is metered I/O. A development Aurora cluster is stopped on weekends and has little I/O. A flat DynamoDB table of gauge definitions sits next to a spiky launch table. Hourly EBS snapshots are kept for four hundred days and copied to two Regions. The accepted recovery point is twenty-four hours and retention is thirty days. No cross-Region failover is required. The team has not verified Database Savings Plan eligibility.",
+    "existingArchitecture": "Historian volumes are gp2 and still growing. Aurora production and development share a proposal to move both to I/O-Optimized. Both DynamoDB tables are provisioned at last month's launch peak. AWS Backup is not in use. A Data Lifecycle Manager policy keeps the long hourly chain. There is no Vault Lock. An engineer suggested Spot EC2 as the primary database to avoid I/O charges.",
+    "painPoints": [
+      "gp2 growth is buying IOPS with empty gigabytes, and a blanket io2 conversion would include cold exports.",
+      "Production I/O and a quiet development cluster are being given the same Aurora storage configuration.",
+      "Snapshot retention and cross-Region copies far exceed the twenty-four-hour recovery point and thirty-day retention."
+    ],
+    "requirements": {
+      "functional": [
+        "The historian remains durable across instance stop.",
+        "Gauge lookups stay available, including during a product launch spike."
+      ],
+      "nonFunctional": [
+        "Recovery point of twenty-four hours.",
+        "Retain backups for thirty days and not longer."
+      ],
+      "security": [
+        "Do not disable EBS encryption while modifying volume type.",
+        "Do not put the primary database on Spot."
+      ],
+      "cost": [
+        "Pay for provisioned IOPS only where measurement requires them.",
+        "Move Aurora to I/O-Optimized only if current rates show a saving on the production I/O line.",
+        "Verify database commitment eligibility before any purchase."
+      ],
+      "operations": [
+        "Test a gp3 modification on one volume before the fleet.",
+        "Test a restore before any vault lock."
+      ],
+      "constraints": [
+        "No cross-Region disaster recovery requirement.",
+        "Database Savings Plan coverage must be verified rather than assumed."
+      ],
+      "exclusions": [
+        "Do not lock a seven-year hourly retention.",
+        "Do not use instance store as the historian system of record."
+      ]
+    },
+    "diagram": {
+      "summary": "Historian volumes, two Aurora clusters, two DynamoDB shapes, and a snapshot chain that outlives the recovery objective.",
+      "nodes": [
+        {
+          "id": "historian",
+          "label": "Historian gp2 volumes",
+          "detail": "Grown for IOPS, credits empty each shift, steady load fits gp3"
+        },
+        {
+          "id": "exports",
+          "label": "Monthly export volumes",
+          "detail": "Read once, low IOPS"
+        },
+        {
+          "id": "aurora-prod",
+          "label": "Production Aurora",
+          "detail": "Metered I/O is the dominant current line"
+        },
+        {
+          "id": "aurora-dev",
+          "label": "Development Aurora",
+          "detail": "Stopped on weekends, small I/O line"
+        },
+        {
+          "id": "tables",
+          "label": "DynamoDB tables",
+          "detail": "One flat gauge table and one spiky launch table, both provisioned at the launch peak"
+        },
+        {
+          "id": "snaps",
+          "label": "Snapshot chain",
+          "detail": "Hourly for four hundred days, copied to two Regions"
+        }
+      ],
+      "edges": [
+        {
+          "from": "historian",
+          "to": "snaps",
+          "label": "hourly copies"
+        },
+        {
+          "from": "exports",
+          "to": "snaps",
+          "label": "included in the same long policy"
+        },
+        {
+          "from": "aurora-prod",
+          "to": "tables",
+          "label": "application reads gauges"
+        },
+        {
+          "from": "historian",
+          "to": "aurora-prod",
+          "label": "shift summaries"
+        },
+        {
+          "from": "aurora-dev",
+          "to": "tables",
+          "label": "non-production tests"
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "id": "sc-d3-05-d1",
+        "exerciseType": "data-store",
+        "prompt": "Which storage and database shape matches the measurements without putting the primary database on Spot?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Volumes, Aurora clusters, and DynamoDB tables are not given one setting.",
+          "technicalCorrectness": "gp3 for the measured historian, Standard Aurora for dev, I/O-Optimized for prod only after a rate check, on-demand for the spiky table.",
+          "security": "Encryption stays on. Spot is rejected for the primary database.",
+          "resilience": "The historian remains on EBS, so a stop does not erase it. Snapshots are a separate decision.",
+          "performance": "Provisioned IOPS match the shift measurement. The launch table can absorb a spike on on-demand.",
+          "cost": "Empty gp2 gigabytes, blanket io2, and a peak provisioned table are avoided. Eligibility is not invented.",
+          "operations": "One volume is modified and watched before the rest. Mode changes follow current cooldowns.",
+          "tradeoffReasoning": "I/O-Optimized is a bill-shape decision, not a badge for every cluster."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Modify historian volumes to gp3 at the measured IOPS, leave export volumes on general-purpose storage, use on-demand for the spiky table and provisioned capacity for the flat table, and consider I/O-Optimized only for production after comparing current rates. Keep development on Standard. Do not buy a database commitment until eligibility is verified.",
+            "correct": true,
+            "points": 2,
+            "feedback": "Each resource follows its own shape. The commitment is a verified floor, not a peak assumption."
+          },
+          {
+            "id": "b",
+            "text": "Convert every volume to io2, move both Aurora clusters to I/O-Optimized, provision both tables at the launch peak, and buy a Database Savings Plan for that peak without an eligibility check.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Cold exports, a quiet dev cluster, and a spiky table are all over-provisioned. The plan invents coverage."
+          },
+          {
+            "id": "c",
+            "text": "Move the historian and the primary Aurora writer to Spot instances so storage and I/O charges stop.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Spot can be reclaimed. It is not a home for the historian's only copy or for a primary database."
+          },
+          {
+            "id": "d",
+            "text": "Grow the gp2 volumes again and leave both DynamoDB tables provisioned at the peak so no mode change is required.",
+            "correct": false,
+            "points": 0,
+            "feedback": "More empty gp2 gigabytes repeat the original mistake. Peak provisioning pays for the launch table's quiet weeks."
+          }
+        ]
+      },
+      {
+        "id": "sc-d3-05-d2",
+        "exerciseType": "reduce-cost",
+        "prompt": "The recovery point is twenty-four hours, retention is thirty days, and no second Region is required. Security will accept immutability only for that thirty-day window after a restore test. Which backup design cuts the snapshot bill?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Frequency, retention, copy count, and immutability match the written numbers.",
+          "technicalCorrectness": "Daily points for thirty days in one Region. Vault Lock only if immutability is required, and only for that window. DLM is enough when a lock is not required.",
+          "security": "A locked window that matches the requirement resists deletion. A seven-year lock does not.",
+          "resilience": "Thirty days covers detection of a bad write better than deleting all backups, and it does not pretend hourly points for a year are the resilience design.",
+          "performance": "Restore time stays within what a daily snapshot provides. Cold storage is used only if that restore time still works.",
+          "cost": "The four-hundred-day chain and two extra Regions are the waste.",
+          "operations": "A restore is tested before any compliance-mode lock.",
+          "tradeoffReasoning": "Incremental snapshots are kept. The savings come from expiry and fewer copies, not from refusing incrementals."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Keep daily recovery points for thirty days in one Region. Drop the cross-Region copies and the four-hundred-day hourly chain. If the thirty-day window must be immutable, use AWS Backup Vault Lock for that window only, after a restore test. Use Data Lifecycle Manager if immutability is not required and the scope stays EBS.",
+            "correct": true,
+            "points": 2,
+            "feedback": "The design matches the recovery point, the retention, and the decision not to fail over to another Region."
+          },
+          {
+            "id": "b",
+            "text": "Lock hourly snapshots for seven years in every enabled Region so the window never has to be revisited.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Compliance mode would freeze a retention nobody required and multiply it by Region count."
+          },
+          {
+            "id": "c",
+            "text": "Delete all snapshots. The volumes themselves are the backup, and incremental snapshots always cost more than a full copy every hour.",
+            "correct": false,
+            "points": 0,
+            "feedback": "That misses the thirty-day requirement. Incrementals are not the expensive part. Unbounded retention is."
+          },
+          {
+            "id": "d",
+            "text": "Keep the current Data Lifecycle Manager policy and add Vault Lock on it without shortening retention.",
+            "correct": false,
+            "points": 0,
+            "feedback": "DLM does not provide Vault Lock. Adding a lock to a four-hundred-day chain would freeze the waste, and Vault Lock belongs to AWS Backup."
+          }
+        ]
+      },
+      {
+        "id": "sc-d3-05-d3",
+        "exerciseType": "dr-strategy",
+        "prompt": "Select TWO statements that should guide the database and backup decisions together.",
+        "selection": "multi",
+        "selectCount": 2,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "The selected statements keep the primary database durable and the backup window equal to the requirement.",
+          "technicalCorrectness": "Spot is rejected. Eligibility is verified. Retention is not lengthened just because a lock exists.",
+          "security": "Encryption and a tested restore stay in the design. A lock is not applied to an untested seven-year copy.",
+          "resilience": "The recovery point stays twenty-four hours. Extra Regions are not added for comfort.",
+          "performance": "gp3 and the right DynamoDB mode protect latency without buying io2 or peak capacity by default.",
+          "cost": "Both statements prevent a commitment or a retention choice that outlives the requirement.",
+          "operations": "A restore test comes before Vault Lock. A rate check comes before I/O-Optimized.",
+          "tradeoffReasoning": "Cost and recovery are designed from the same numbers instead of from a maximum setting."
+        },
+        "options": [
+          {
+            "id": "a",
+            "text": "Verify which database engines and products a Database Savings Plan currently covers, and size any commitment to a steady eligible floor rather than to the launch peak or the stopped development cluster.",
+            "correct": true,
+            "points": 1,
+            "feedback": "The commitment is real only after eligibility is checked, and only for usage Ironwood will still run."
+          },
+          {
+            "id": "b",
+            "text": "Keep backup frequency and retention tied to the twenty-four-hour recovery point and the thirty-day rule, with a second Region copy only if a regional recovery requirement appears.",
+            "correct": true,
+            "points": 1,
+            "feedback": "Copies and hourly points beyond that rule are the snapshot bill. Add them when the requirement changes, not before."
+          },
+          {
+            "id": "c",
+            "text": "Place the Aurora writer on Spot until the I/O line shrinks, then move it back.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Spot reclamation is not a temporary storage configuration. The primary writer needs a durable capacity mode."
+          },
+          {
+            "id": "d",
+            "text": "Enable Vault Lock for seven years first, then shorten it later if finance objects.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Compliance-mode lock is how you lose the ability to shorten a window. Lock only the thirty days you can defend."
+          },
+          {
+            "id": "e",
+            "text": "Treat gp2 burst credits as a permanent IOPS purchase so the historian never needs a type change or a snapshot policy.",
+            "correct": false,
+            "points": 0,
+            "feedback": "Credits empty every shift. They are not provisioned IOPS, and they do not replace a thirty-day backup."
+          }
+        ]
+      }
+    ],
+    "modelAnswer": "Modify the active historian volumes to gp3 and provision the measured IOPS. Leave monthly exports on general-purpose storage. Use provisioned DynamoDB capacity for the flat gauge table and on-demand for the spiky launch table. Compare current Aurora rates and move only the production cluster to I/O-Optimized if included I/O wins. Keep development on Standard. Do not buy a Database Savings Plan until you verify which engines and products are eligible, and then cover only the steady floor. Replace the four-hundred-day multi-Region hourly snapshot chain with thirty daily days in one Region. Add AWS Backup Vault Lock only for that window, and only after a restore test. Use Data Lifecycle Manager if you do not need the lock.",
+    "alternatives": [
+      {
+        "name": "Stay on Aurora Standard and tune queries",
+        "note": "Right if the I/O line is large because of a missing index rather than because of unavoidable transaction volume. Fix the query before you buy a higher storage configuration."
+      },
+      {
+        "name": "Native Aurora backups for the tight recovery point and AWS Backup for the thirty-day governed copy",
+        "note": "Useful if the engine's native window is operationally simpler. Do not also keep the four-hundred-day DLM chain of the same volumes."
+      }
+    ],
+    "sources": [
+      {
+        "title": "SAP-C03 Domain 3",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html"
+      },
+      {
+        "title": "Amazon EBS general purpose volumes",
+        "url": "https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html"
+      },
+      {
+        "title": "What is AWS Backup",
+        "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+      },
+      {
+        "title": "DynamoDB read/write capacity mode",
+        "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadWriteCapacityMode.html"
+      }
+    ]
+  }
+]

@@ -1,0 +1,3478 @@
+[
+  {
+    "id": "q-d5-001",
+    "primarySkillId": "5.1.1",
+    "skillIds": [
+      "5.1.1"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.1"
+    ],
+    "type": "single",
+    "difficulty": "advanced",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": "cs-d5-1",
+    "caseStudyTitle": "Harborline Logistics standardizes landing-zone infrastructure",
+    "caseStudyBrief": "Harborline Logistics runs freight tracking in a multi-account organization. Platform engineering must codify shared network and IAM baselines in a language squads can reuse, and must stop noncompliant resources before they are created while still finding resources changed later in the console.",
+    "stem": "Harborline squads want shared network baselines written in TypeScript. The security board will approve a release only when a CloudFormation change set shows resource replacements before anything is updated. A proposal drops templates and says the AWS CDK deploys by itself. Which design meets both constraints?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Author the baseline as a CDK app, synthesize CloudFormation, and require the change set to be the approval artifact before execute.",
+        "correct": true,
+        "why": "CDK is the programming model. CloudFormation is still the declarative deploy, and the change set is what shows replacements."
+      },
+      {
+        "id": "b",
+        "text": "Deploy with the CDK only, and let reviewers approve the TypeScript diff instead of a change set.",
+        "correct": false,
+        "why": "A language diff does not list resource replacements, and the CDK does not bypass CloudFormation."
+      },
+      {
+        "id": "c",
+        "text": "Ban TypeScript and have each squad click the VPC console, then store a screenshot as the review record.",
+        "correct": false,
+        "why": "Console clicks are not a shared authoring model and do not produce a change set."
+      },
+      {
+        "id": "d",
+        "text": "Replace the change-set review with a stack policy that denies cloudformation:ExecuteChangeSet.",
+        "correct": false,
+        "why": "A stack policy does not preview replacements, and denying execute would stop deploys rather than review them."
+      }
+    ],
+    "rationale": "The squads need a language. The board needs the resources CloudFormation will change. Synthesis plus a change set is the only option that keeps both. Treating the CDK as a separate deployment engine hides IAM and replacement behavior.",
+    "decisiveClues": [
+      "TypeScript authoring is required",
+      "Change sets must show replacements before update",
+      "The proposal that CDK deploys alone is the trap"
+    ],
+    "services": [
+      "AWS CDK",
+      "AWS CloudFormation"
+    ],
+    "sources": [
+      {
+        "title": "What is AWS CloudFormation?",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html"
+      },
+      {
+        "title": "What is the AWS CDK?",
+        "url": "https://docs.aws.amazon.com/cdk/v2/guide/home.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "cloudformation",
+      "cdk",
+      "change-sets"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-002",
+    "primarySkillId": "5.1.1",
+    "skillIds": [
+      "5.1.1"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.1"
+    ],
+    "type": "single",
+    "difficulty": "intermediate",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Which statement best describes how the AWS CDK relates to AWS CloudFormation?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "CDK apps synthesize CloudFormation templates, and you still review the resources, IAM, and update behavior in that template.",
+        "correct": true,
+        "why": "CDK is an authoring layer. The stack that changes the account is CloudFormation."
+      },
+      {
+        "id": "b",
+        "text": "The CDK replaces CloudFormation, so template review and drift detection no longer apply.",
+        "correct": false,
+        "why": "Synthesis still produces a template. Drift and change sets remain CloudFormation behaviors."
+      },
+      {
+        "id": "c",
+        "text": "CloudFormation cannot deploy a template that a CDK app emitted.",
+        "correct": false,
+        "why": "Deploying the synthesized template is the normal path."
+      },
+      {
+        "id": "d",
+        "text": "L2 constructs are runtime services that update accounts without a stack.",
+        "correct": false,
+        "why": "Constructs are code. They become template resources. They are not a second control plane."
+      }
+    ],
+    "rationale": "The exam distinction is authoring versus deployment. Convenience in the CDK does not remove the need to understand the resources CloudFormation will create, replace, or leave behind.",
+    "decisiveClues": [
+      "Relationship question, not a tooling preference",
+      "Review of IAM and update behavior still matters"
+    ],
+    "services": [
+      "AWS CDK",
+      "AWS CloudFormation"
+    ],
+    "sources": [
+      {
+        "title": "What is the AWS CDK?",
+        "url": "https://docs.aws.amazon.com/cdk/v2/guide/home.html"
+      },
+      {
+        "title": "What is AWS CloudFormation?",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "cloudformation",
+      "cdk"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-003",
+    "primarySkillId": "5.1.2",
+    "skillIds": [
+      "5.1.2"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.1"
+    ],
+    "type": "multi",
+    "difficulty": "advanced",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": "cs-d5-1",
+    "caseStudyTitle": "Harborline Logistics standardizes landing-zone infrastructure",
+    "caseStudyBrief": "Harborline Logistics runs freight tracking in a multi-account organization. Platform engineering must codify shared network and IAM baselines in a language squads can reuse, and must stop noncompliant resources before they are created while still finding resources changed later in the console.",
+    "stem": "Harborline must reject a CloudFormation create when an S3 bucket omits Block Public Access, and must find buckets that were made public in the console last week. Select TWO controls that match those timings.",
+    "selectCount": 2,
+    "options": [
+      {
+        "id": "a",
+        "text": "A CloudFormation Hook that fails the stack operation when the bucket is noncompliant.",
+        "correct": true,
+        "why": "A Hook is proactive. It can stop the create before provisioning."
+      },
+      {
+        "id": "b",
+        "text": "An AWS Config rule that evaluates existing buckets and can start remediation.",
+        "correct": true,
+        "why": "Config sees resources that already exist, including console drift from last week."
+      },
+      {
+        "id": "c",
+        "text": "An SCP that creates compliant buckets and rewrites buckets changed last week.",
+        "correct": false,
+        "why": "An SCP does not create or repair resources. It filters APIs and does not grant permission."
+      },
+      {
+        "id": "d",
+        "text": "A CDK Aspect that runs only on developer laptops and is not part of the pipeline or the stack operation.",
+        "correct": false,
+        "why": "A skipped local check does not enforce the create, and it does not find last week's console edit."
+      },
+      {
+        "id": "e",
+        "text": "A stack policy used as the only control for both the create and the later console change.",
+        "correct": false,
+        "why": "A stack policy limits updates through the stack. It does not evaluate public access after a console edit."
+      }
+    ],
+    "rationale": "The two requirements happen at different times. Fail the CloudFormation create with a Hook. Detect the bucket that already changed with Config. An SCP, a local Aspect, or a stack policy does not cover both timings.",
+    "decisiveClues": [
+      "Reject the create inside CloudFormation",
+      "Find a console change that already happened",
+      "Select TWO"
+    ],
+    "services": [
+      "AWS CloudFormation",
+      "AWS Config",
+      "AWS CDK"
+    ],
+    "sources": [
+      {
+        "title": "Creating and managing CloudFormation Hooks",
+        "url": "https://docs.aws.amazon.com/cloudformation-cli/latest/hooks-userguide/creating-and-managing-hooks.html"
+      },
+      {
+        "title": "SAP-C03 Domain 5",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "hooks",
+      "config",
+      "policy-as-code"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-004",
+    "primarySkillId": "5.1.2",
+    "skillIds": [
+      "5.1.2",
+      "2.3.4"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5",
+      "d2"
+    ],
+    "taskIds": [
+      "5.1",
+      "2.3"
+    ],
+    "type": "single",
+    "difficulty": "advanced",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": true,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "A member-account pipeline role, the console, and the CLI must all be unable to call a specific S3 API. The control must not grant any permission by itself, and it must not apply only during a CloudFormation operation. Which control is that?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "A service control policy attached to the member account or its OU.",
+        "correct": true,
+        "why": "An SCP filters APIs for principals in member accounts no matter which tool calls them, and it does not grant access."
+      },
+      {
+        "id": "b",
+        "text": "A CloudFormation Hook in FAIL mode.",
+        "correct": false,
+        "why": "A Hook evaluates stack operations. It does not stop a console or CLI call made outside CloudFormation."
+      },
+      {
+        "id": "c",
+        "text": "A CDK Aspect that fails synthesis.",
+        "correct": false,
+        "why": "An Aspect runs when the app synthesizes. It does not see a later CLI call."
+      },
+      {
+        "id": "d",
+        "text": "An AWS Config rule with remediation.",
+        "correct": false,
+        "why": "Config detects and can remediate after the fact. It is not the preventive API filter, and remediation is not the same as an SCP."
+      }
+    ],
+    "rationale": "Hooks and Aspects are proactive only on their path: synthesis or a stack operation. Config is detective. An SCP is the organization guardrail that denies the API regardless of the pipeline. It still does not grant the calls it allows.",
+    "decisiveClues": [
+      "Pipeline, console, and CLI",
+      "Must not grant permission",
+      "Not limited to CloudFormation"
+    ],
+    "services": [
+      "AWS Organizations",
+      "AWS CloudFormation",
+      "AWS Config"
+    ],
+    "sources": [
+      {
+        "title": "SAP-C03 Domain 5",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "scp",
+      "hooks",
+      "governance"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-005",
+    "primarySkillId": "5.1.3",
+    "skillIds": [
+      "5.1.3"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.1"
+    ],
+    "type": "single",
+    "difficulty": "advanced",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Quill and Ledger must rotate an Aurora password on a schedule without putting the password in a CloudFormation template. A reporting account must be allowed to read that secret through a resource policy. Non-secret endpoints can stay as configuration. Which design fits?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Store the password in Secrets Manager, enable rotation, allow the reporting account in the secret resource policy, and pass only the secret name into the template.",
+        "correct": true,
+        "why": "Rotation and a cross-account secret resource policy are the Secrets Manager decision. The template holds a reference."
+      },
+      {
+        "id": "b",
+        "text": "Store the password as a Parameter Store SecureString and rotate it by committing a new template parameter every night.",
+        "correct": false,
+        "why": "SecureString can encrypt a value. A nightly template commit is not managed rotation and puts the secret back on the delivery path."
+      },
+      {
+        "id": "c",
+        "text": "Embed the password in the CDK source so the synthesized template is the credential record.",
+        "correct": false,
+        "why": "The repository and the template would contain the secret."
+      },
+      {
+        "id": "d",
+        "text": "Choose Parameter Store because it is always cheaper, and publish the password to an SNS topic for the other account.",
+        "correct": false,
+        "why": "No price was established, and an SNS topic is not a secret resource policy."
+      }
+    ],
+    "rationale": "The decisive requirements are automatic rotation and cross-account access expressed on the secret. Secrets Manager matches that pair. Parameter Store remains appropriate for the non-secret endpoints. Do not invent a price to break the tie.",
+    "decisiveClues": [
+      "Aurora password must rotate",
+      "Other account needs a resource policy on the secret",
+      "Template must not contain the password"
+    ],
+    "services": [
+      "AWS Secrets Manager",
+      "AWS Systems Manager Parameter Store",
+      "AWS CloudFormation"
+    ],
+    "sources": [
+      {
+        "title": "What is AWS Secrets Manager?",
+        "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html"
+      },
+      {
+        "title": "AWS Systems Manager Parameter Store",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "secrets-manager",
+      "parameter-store"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-006",
+    "primarySkillId": "5.1.3",
+    "skillIds": [
+      "5.1.3",
+      "2.2.1"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5",
+      "d2"
+    ],
+    "taskIds": [
+      "5.1",
+      "2.2"
+    ],
+    "type": "multi",
+    "difficulty": "intermediate",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": true,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "A database credential must be encrypted with a customer managed KMS key and must not appear in a CloudFormation template or output. Select TWO practices that fit.",
+    "selectCount": 2,
+    "options": [
+      {
+        "id": "a",
+        "text": "Store the credential in Secrets Manager or, when rotation is not required, as a SecureString, and reference it so the template contains the name only.",
+        "correct": true,
+        "why": "The value stays in the secret store. Dynamic references or runtime reads keep it out of the template."
+      },
+      {
+        "id": "b",
+        "text": "Allow kms:Decrypt only for the workload role and the rotation or deploy role that must read the value.",
+        "correct": true,
+        "why": "A customer managed key policy plus IAM is how you constrain who can decrypt."
+      },
+      {
+        "id": "c",
+        "text": "Commit the password in the template so change-set reviewers can audit it.",
+        "correct": false,
+        "why": "Reviewers would see the secret, and it would land in logs and history."
+      },
+      {
+        "id": "d",
+        "text": "Echo the resolved password in a stack output so the next pipeline stage can copy it.",
+        "correct": false,
+        "why": "Outputs publish the value. That breaks the requirement to keep it out of the stack."
+      },
+      {
+        "id": "e",
+        "text": "Disable encryption because CloudFormation dynamic references cannot resolve an encrypted secret.",
+        "correct": false,
+        "why": "Dynamic references are how templates point at encrypted secrets without embedding them. Encryption stays on."
+      }
+    ],
+    "rationale": "Encryption and template hygiene are separate from the rotation decision. Keep the value in the secret store, constrain decrypt, and never print it through an output. The store you pick still follows whether rotation and a secret resource policy are required.",
+    "decisiveClues": [
+      "Customer managed key",
+      "Value must not be in the template or an output",
+      "Select TWO"
+    ],
+    "services": [
+      "AWS Secrets Manager",
+      "AWS KMS",
+      "AWS CloudFormation",
+      "AWS Systems Manager Parameter Store"
+    ],
+    "sources": [
+      {
+        "title": "What is AWS Secrets Manager?",
+        "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html"
+      },
+      {
+        "title": "SAP-C03 Domain 5",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "secrets",
+      "kms",
+      "cloudformation"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-007",
+    "primarySkillId": "5.1.4",
+    "skillIds": [
+      "5.1.4"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.1"
+    ],
+    "type": "single",
+    "difficulty": "advanced",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Copperline Transit vends a new member account whenever an office opens. Every account needs the same logging IAM roles in two Regions, including accounts created next month. Application images must be promoted, not rebuilt, by a different pipeline. How should the logging baseline be deployed?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Use a service-managed CloudFormation StackSet targeted at the workload OU and the two Regions so new accounts receive the same template.",
+        "correct": true,
+        "why": "StackSets repeat one template across accounts and Regions. Service-managed mode follows the organization, which matches account vending."
+      },
+      {
+        "id": "b",
+        "text": "Rebuild the application image inside a StackSet instance in every account so logging roles and the app version stay independent.",
+        "correct": false,
+        "why": "That mixes a baseline with artifact promotion and violates the rebuild constraint."
+      },
+      {
+        "id": "c",
+        "text": "Attach an SCP that creates the IAM roles in each member account.",
+        "correct": false,
+        "why": "SCPs do not create resources."
+      },
+      {
+        "id": "d",
+        "text": "Ask each account owner to clone a stack in one Region and skip the second Region if the first stack succeeds.",
+        "correct": false,
+        "why": "Manual cloning misses new accounts and the second Region."
+      }
+    ],
+    "rationale": "Repeated baseline infrastructure is a StackSet. OU targeting with service-managed permissions is how new accounts inherit it. The application pipeline remains responsible for one image digest.",
+    "decisiveClues": [
+      "New accounts next month",
+      "Same roles in two Regions",
+      "Images must not be rebuilt by this mechanism"
+    ],
+    "services": [
+      "AWS CloudFormation",
+      "AWS Organizations"
+    ],
+    "sources": [
+      {
+        "title": "Working with AWS CloudFormation StackSets",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/what-is-cfnstacksets.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "stacksets",
+      "multi-account"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-008",
+    "primarySkillId": "5.1.4",
+    "skillIds": [
+      "5.1.4"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.1"
+    ],
+    "type": "multi",
+    "difficulty": "intermediate",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Select THREE statements about CloudFormation StackSets that are accurate.",
+    "selectCount": 3,
+    "options": [
+      {
+        "id": "a",
+        "text": "A stack set creates stack instances in target accounts and Regions.",
+        "correct": true,
+        "why": "The instance is the stack deployed to one account and Region pair."
+      },
+      {
+        "id": "b",
+        "text": "Service-managed permissions integrate with AWS Organizations. Self-managed permissions use IAM roles you administer.",
+        "correct": true,
+        "why": "Those are the two permission models. Pick them based on who should own targeting and roles."
+      },
+      {
+        "id": "c",
+        "text": "StackSets repeat infrastructure. They are not a substitute for promoting one immutable application artifact.",
+        "correct": true,
+        "why": "Application promotion is a pipeline concern. A stack set fans out a template."
+      },
+      {
+        "id": "d",
+        "text": "A stack set replaces SCPs and can grant APIs the template needs.",
+        "correct": false,
+        "why": "SCPs still filter APIs. A stack set does not grant permission."
+      },
+      {
+        "id": "e",
+        "text": "A stack instance is only a change set and does not create resources.",
+        "correct": false,
+        "why": "An instance is a stack. A change set is a preview of a stack operation, not the instance itself."
+      }
+    ],
+    "rationale": "StackSets are multi-account, multi-Region stacks with two permission models, and they stay on the infrastructure baseline side of the promotion line. They do not override SCPs or skip resource creation.",
+    "decisiveClues": [
+      "Select THREE",
+      "Instances versus change sets",
+      "Service-managed versus self-managed"
+    ],
+    "services": [
+      "AWS CloudFormation",
+      "AWS Organizations"
+    ],
+    "sources": [
+      {
+        "title": "Working with AWS CloudFormation StackSets",
+        "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/what-is-cfnstacksets.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "stacksets"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-009",
+    "primarySkillId": "5.2.1",
+    "skillIds": [
+      "5.2.1"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.2"
+    ],
+    "type": "single",
+    "difficulty": "advanced",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Vesper Media needs a build, a deploy, and a human approval before production. A teammate says the design is invalid unless the Git host is AWS CodeCommit. The account may not be eligible to create a new CodeCommit repository. What should the architect do?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Design source, CodeBuild, approval, and CodeDeploy around one promoted artifact. Confirm CodeCommit eligibility before a new repository, and use another supported source if the account is not eligible.",
+        "correct": true,
+        "why": "The exam guide lists CodeCommit as an example. Eligibility must be confirmed. The architecture is the pipeline, not the Git logo."
+      },
+      {
+        "id": "b",
+        "text": "Require CodeCommit even when the account cannot create a repository, because CodePipeline rejects every other source.",
+        "correct": false,
+        "why": "CodePipeline supports more than CodeCommit. Inventing that limit ignores eligibility."
+      },
+      {
+        "id": "c",
+        "text": "Use CodeBuild alone and copy the artifact to production with a long-lived access key.",
+        "correct": false,
+        "why": "That skips orchestration, approval, and a deploy action, and it stores a powerful key in the build."
+      },
+      {
+        "id": "d",
+        "text": "Skip the approval because CodeDeploy on every compute type knows the business change window.",
+        "correct": false,
+        "why": "Approval is a stage gate. CodeDeploy does not infer a change window, and strategies differ by platform."
+      }
+    ],
+    "rationale": "CodeCommit remains an in-scope example. The user-guide history checked on 28 November 2026 says new-customer access returned on 25 November 2025 after a 2024 closure, and other AWS pages still describe the closure. Confirm the account. Either way, the design that matters is source, build, deploy, and promotion of one artifact with an approval before production.",
+    "decisiveClues": [
+      "Approval before production",
+      "CodeCommit eligibility is uncertain",
+      "One artifact should move forward"
+    ],
+    "services": [
+      "AWS CodePipeline",
+      "AWS CodeBuild",
+      "AWS CodeDeploy",
+      "AWS CodeCommit"
+    ],
+    "sources": [
+      {
+        "title": "What is AWS CodePipeline?",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html"
+      },
+      {
+        "title": "What is AWS CodeCommit?",
+        "url": "https://docs.aws.amazon.com/codecommit/latest/userguide/welcome.html"
+      },
+      {
+        "title": "SAP-C03 Domain 5",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "codepipeline",
+      "codecommit",
+      "needs-review"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "needs-review",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-010",
+    "primarySkillId": "5.2.1",
+    "skillIds": [
+      "5.2.1"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.2"
+    ],
+    "type": "multi",
+    "difficulty": "foundational",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Select TWO responsibilities that belong in an AWS CI/CD design even when the Git host is not settled.",
+    "selectCount": 2,
+    "options": [
+      {
+        "id": "a",
+        "text": "CodeBuild produces the artifact from the build spec for the revision you intend to release.",
+        "correct": true,
+        "why": "Build is separate from source hosting and from the deploy action."
+      },
+      {
+        "id": "b",
+        "text": "CodeDeploy, or a deploy action that matches the platform, releases that artifact with a strategy the platform supports.",
+        "correct": true,
+        "why": "Deploy is a stage. The strategy still depends on the compute type."
+      },
+      {
+        "id": "c",
+        "text": "A new CodeCommit repository is mandatory even when the account cannot create one.",
+        "correct": false,
+        "why": "Confirm eligibility. The pipeline does not require loyalty to one Git host."
+      },
+      {
+        "id": "d",
+        "text": "Store production database passwords in the pipeline definition so every stage can print them.",
+        "correct": false,
+        "why": "The pipeline is not the secret store. Secrets Manager or Parameter Store hold those values."
+      },
+      {
+        "id": "e",
+        "text": "A source stage replaces the need for an artifact, because each environment should rebuild from a moving branch.",
+        "correct": false,
+        "why": "Promotion means later stages consume the artifact that passed, not a new build from a different commit."
+      }
+    ],
+    "rationale": "Source, build, deploy, and promotion are the architecture. CodeBuild and the deploy action stay even if CodeCommit is not eligible. Rebuilding per environment and embedding secrets are the failures.",
+    "decisiveClues": [
+      "Git host is not the question",
+      "Select TWO",
+      "Artifact versus rebuild"
+    ],
+    "services": [
+      "AWS CodePipeline",
+      "AWS CodeBuild",
+      "AWS CodeDeploy",
+      "AWS CodeCommit"
+    ],
+    "sources": [
+      {
+        "title": "What is AWS CodeBuild?",
+        "url": "https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html"
+      },
+      {
+        "title": "What is AWS CodeDeploy?",
+        "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "codepipeline",
+      "codebuild",
+      "codedeploy"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "needs-review",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-011",
+    "primarySkillId": "5.2.2",
+    "skillIds": [
+      "5.2.2"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.2"
+    ],
+    "type": "single",
+    "difficulty": "advanced",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Northglass Analytics pushes images to Amazon ECR and scans whatever is already running, the morning after production deploy. Nothing checks that the running digest was signed. A vulnerable base image ran overnight. What should the pipeline do?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Scan the built image with ECR image scanning integrated with Amazon Inspector before promotion, fail the release on the security team's policy, sign that digest, and deploy only the signed digest.",
+        "correct": true,
+        "why": "The gate has to stop the artifact. Scanning and signing apply to the digest you promote. Confirm enhanced scanning when Inspector findings are required."
+      },
+      {
+        "id": "b",
+        "text": "Rebuild a different image inside production if the next-day scan finds issues, then switch traffic to the new digest.",
+        "correct": false,
+        "why": "A rebuild is not the scanned artifact, and customers already ran the vulnerable image."
+      },
+      {
+        "id": "c",
+        "text": "Turn scanning off so releases stay fast, and rely on a web application firewall to block package vulnerabilities.",
+        "correct": false,
+        "why": "A WAF does not remove a vulnerable library from the image."
+      },
+      {
+        "id": "d",
+        "text": "Lint the Git repository and treat a passing lint as both the Inspector image assessment and the signature.",
+        "correct": false,
+        "why": "A linter is neither an image vulnerability scan nor a signature on the digest."
+      }
+    ],
+    "rationale": "Inspector and ECR scanning answer what is in the image. A signature answers whether production is running that image. Both belong before promotion, on one digest, using a scanning mode you have verified. Do not invent a universal severity score.",
+    "decisiveClues": [
+      "Scan currently happens after production",
+      "Signature is not checked",
+      "Same digest must be the one that was assessed"
+    ],
+    "services": [
+      "Amazon Inspector",
+      "Amazon ECR",
+      "AWS CodePipeline"
+    ],
+    "sources": [
+      {
+        "title": "What is Amazon Inspector?",
+        "url": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html"
+      },
+      {
+        "title": "Scan images for software vulnerabilities in Amazon ECR",
+        "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "inspector",
+      "ecr",
+      "signing"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-012",
+    "primarySkillId": "5.2.2",
+    "skillIds": [
+      "5.2.2"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.2"
+    ],
+    "type": "multi",
+    "difficulty": "intermediate",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Select TWO controls that should gate a container promotion.",
+    "selectCount": 2,
+    "options": [
+      {
+        "id": "a",
+        "text": "Assess the image with Amazon ECR scanning, using Amazon Inspector enhanced scanning when Inspector findings are the requirement, and confirm the mode.",
+        "correct": true,
+        "why": "Basic scanning and Inspector enhanced scanning are different. The gate needs the mode that matches the finding requirement."
+      },
+      {
+        "id": "b",
+        "text": "Sign the digest and verify the signature before production runs it.",
+        "correct": true,
+        "why": "A scan does not prove the cluster is running the scanned bytes. Verification does."
+      },
+      {
+        "id": "c",
+        "text": "Scan only after the service is healthy in production, and treat that report as the only gate.",
+        "correct": false,
+        "why": "A post-deploy report does not stop the bad digest from serving traffic."
+      },
+      {
+        "id": "d",
+        "text": "Put the signing private key inside the image so every node can read it.",
+        "correct": false,
+        "why": "The key must stay out of the artifact. Shipping it in the image defeats the signature."
+      },
+      {
+        "id": "e",
+        "text": "Rebuild the image in each environment so the digest changes after the scan.",
+        "correct": false,
+        "why": "Promotion has to deploy the digest that passed, not a new build."
+      }
+    ],
+    "rationale": "Vulnerability assessment and signature verification answer different questions and both belong on the path into production. Rebuilding, scanning late, or embedding the key removes one of those guarantees.",
+    "decisiveClues": [
+      "Select TWO",
+      "Inspector versus basic scanning",
+      "Signature is not the same as a scan"
+    ],
+    "services": [
+      "Amazon Inspector",
+      "Amazon ECR"
+    ],
+    "sources": [
+      {
+        "title": "Scan images for software vulnerabilities in Amazon ECR",
+        "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html"
+      },
+      {
+        "title": "What is Amazon Inspector?",
+        "url": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "ecr",
+      "inspector",
+      "signing"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-013",
+    "primarySkillId": "5.2.3",
+    "skillIds": [
+      "5.2.3",
+      "2.1.3"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5",
+      "d2"
+    ],
+    "taskIds": [
+      "5.2",
+      "2.1"
+    ],
+    "type": "single",
+    "difficulty": "expert",
+    "scenarioLength": "long",
+    "scenarioHeavy": true,
+    "crossDomain": true,
+    "caseStudyId": "cs-d5-2",
+    "caseStudyTitle": "Lumen and Co promotes one checkout release",
+    "caseStudyBrief": "Lumen and Co, a regional retailer, builds a container once in a shared-services account and must promote that same digest to a separate production account. Checkout runs on Amazon ECS. A bad release must return traffic to the previous task set if an alarm fires.",
+    "stem": "Lumen and Co builds one image in a shared-services account. Production is a different account. The pipeline currently stores an access key for a production administrator. The artifact KMS key policy allows only the shared-services account, so engineers disabled encryption. Auditors require least privilege and the same digest in production. Which fix is correct?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Delete the access key. Let the pipeline assume a production role scoped to the ECS deploy. Keep encryption, and allow that role in the artifact bucket policy and the KMS key policy. Deploy the original digest after approval.",
+        "correct": true,
+        "why": "Cross-account promotion is assume-role plus read and decrypt. The digest does not change, and the role is not an admin key."
+      },
+      {
+        "id": "b",
+        "text": "Keep the administrator access key, but store it in Parameter Store so the pipeline is encrypted at rest.",
+        "correct": false,
+        "why": "A stored admin key is still a long-lived admin credential."
+      },
+      {
+        "id": "c",
+        "text": "Rebuild the image from the main branch in production so production never reads the shared-services artifact.",
+        "correct": false,
+        "why": "A rebuild is a different digest and skips the bytes that were approved."
+      },
+      {
+        "id": "d",
+        "text": "Attach an SCP in production that grants the pipeline AdministratorAccess.",
+        "correct": false,
+        "why": "SCPs do not grant permissions. AdministratorAccess is also the opposite of a scoped deploy role."
+      }
+    ],
+    "rationale": "Least privilege here is a target role the pipeline can assume, not a key and not an SCP grant. The bucket and the KMS key both have to name that role or promotion fails and teams turn encryption off. The approved digest is the artifact.",
+    "decisiveClues": [
+      "Same digest",
+      "Admin access key must disappear",
+      "KMS key policy blocks production",
+      "SCP cannot grant access"
+    ],
+    "services": [
+      "AWS CodePipeline",
+      "AWS KMS",
+      "AWS Identity and Access Management",
+      "Amazon ECR"
+    ],
+    "sources": [
+      {
+        "title": "What is AWS CodePipeline?",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html"
+      },
+      {
+        "title": "SAP-C03 Domain 5",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+      }
+    ],
+    "estimatedMinutes": 4,
+    "tags": [
+      "cross-account",
+      "kms",
+      "promotion"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-014",
+    "primarySkillId": "5.2.3",
+    "skillIds": [
+      "5.2.3",
+      "2.1.3"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5",
+      "d2"
+    ],
+    "taskIds": [
+      "5.2",
+      "2.1"
+    ],
+    "type": "multi",
+    "difficulty": "advanced",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": true,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "A tooling-account pipeline must deploy a CloudFormation artifact into another account. Select TWO requirements of a least-privilege promotion.",
+    "selectCount": 2,
+    "options": [
+      {
+        "id": "a",
+        "text": "A target-account role that trusts the pipeline role and is scoped to the deploy actions.",
+        "correct": true,
+        "why": "Assume-role replaces a long-lived key and limits what the pipeline can change."
+      },
+      {
+        "id": "b",
+        "text": "An artifact bucket policy and a KMS key policy that allow the target role to read and decrypt.",
+        "correct": true,
+        "why": "IAM on the role is not enough when the key policy or the bucket policy still denies the target."
+      },
+      {
+        "id": "c",
+        "text": "An SCP that grants the pipeline AdministratorAccess in the target account.",
+        "correct": false,
+        "why": "SCPs do not grant access, and admin is not least privilege."
+      },
+      {
+        "id": "d",
+        "text": "The target account root access key stored as a pipeline variable.",
+        "correct": false,
+        "why": "That is a long-lived privileged secret in the pipeline, which is the design to remove."
+      },
+      {
+        "id": "e",
+        "text": "A fresh build in the target account so the artifact store and KMS can be skipped.",
+        "correct": false,
+        "why": "Rebuilding abandons promotion of the approved artifact."
+      }
+    ],
+    "rationale": "Cross-account delivery needs a scoped role and an encrypted artifact that role can actually read. Grants do not come from SCPs. Skipping encryption or rebuilding hides a missing allow.",
+    "decisiveClues": [
+      "Select TWO",
+      "Least privilege",
+      "Encrypted artifact must be readable in the other account"
+    ],
+    "services": [
+      "AWS CodePipeline",
+      "AWS KMS",
+      "AWS Identity and Access Management",
+      "Amazon S3"
+    ],
+    "sources": [
+      {
+        "title": "What is AWS CodePipeline?",
+        "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "cross-account",
+      "iam",
+      "kms"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-015",
+    "primarySkillId": "5.2.4",
+    "skillIds": [
+      "5.2.4"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.2"
+    ],
+    "type": "single",
+    "difficulty": "expert",
+    "scenarioLength": "long",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": "cs-d5-5",
+    "caseStudyTitle": "Kindling Health gates an education assistant",
+    "caseStudyBrief": "Kindling Health is changing the model and prompt behind a patient-education assistant that must not diagnose. Legal wants evidence that off-topic answers do not increase before users see the change. Production latency is already green, and reviewers are seeing more off-topic answers from an earlier change.",
+    "stem": "Kindling Health will change the model and prompt for an education assistant that must not give a diagnosis. Legal wants evidence that off-topic answers do not increase before users see the change. The new model is cheaper and a single demo answer looked fluent. Engineering proposes to launch tonight and alarm on latency. What is the right gate?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Run Amazon Bedrock Evaluations on a representative set that includes off-topic and unsafe items, compare with the current baseline, add human review for subjective answers, and block promotion on a regression. Verify current job types and do not invent metric APIs.",
+        "correct": true,
+        "why": "The release question is output quality and safety against a baseline. Latency and a demo are not that evidence."
+      },
+      {
+        "id": "b",
+        "text": "Promote tonight because lower latency and a lower price prove the answers are safer.",
+        "correct": false,
+        "why": "Price and latency are not quality or safety results."
+      },
+      {
+        "id": "c",
+        "text": "Skip the pre-promotion test and rely on a production latency alarm as the quality gate.",
+        "correct": false,
+        "why": "A latency alarm speaks after users are exposed and does not measure off-topic answers."
+      },
+      {
+        "id": "d",
+        "text": "Fine-tune the model in the pipeline with a metric API name the team invents, and promote when that call succeeds.",
+        "correct": false,
+        "why": "Training is not the requirement, and an invented metric API is not Bedrock Evaluations."
+      }
+    ],
+    "rationale": "Evaluate model output before promotion. Bedrock Evaluations is the managed example for that evidence, including human review when the rubric is subjective. Confirm the current job types. A fluent demo, a lower price, or a green latency alarm does not answer legal's question.",
+    "decisiveClues": [
+      "Evidence before users see the change",
+      "Off-topic answers are the risk",
+      "Cheaper and faster is not quality",
+      "Do not invent metric APIs"
+    ],
+    "services": [
+      "Amazon Bedrock"
+    ],
+    "sources": [
+      {
+        "title": "Evaluate the performance of Amazon Bedrock resources",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html"
+      },
+      {
+        "title": "SAP-C03 Domain 5",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+      }
+    ],
+    "estimatedMinutes": 4,
+    "tags": [
+      "bedrock",
+      "evaluations",
+      "promotion"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "needs-review",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-016",
+    "primarySkillId": "5.2.4",
+    "skillIds": [
+      "5.2.4"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.2"
+    ],
+    "type": "single",
+    "difficulty": "intermediate",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Why put an evaluation of model or agent output before promotion, instead of treating a successful deploy as enough?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "A deploy proves the artifact started. An evaluation compares outputs with a baseline on a representative set so a regression is caught before users see it.",
+        "correct": true,
+        "why": "Quality and safety are not implied by a healthy endpoint. The gate needs a comparison."
+      },
+      {
+        "id": "b",
+        "text": "Bedrock Evaluations replace IAM and runtime guardrails, so those controls can be removed after the first job.",
+        "correct": false,
+        "why": "Evaluation is a release test. Identity and runtime filters still apply on every request."
+      },
+      {
+        "id": "c",
+        "text": "Evaluation jobs exist only to pick the cheapest model, so quality rubrics are optional.",
+        "correct": false,
+        "why": "Cost can be a separate input. It does not define whether answers stayed on task."
+      },
+      {
+        "id": "d",
+        "text": "One impressive demo prompt is the representative set, so a formal baseline is unnecessary.",
+        "correct": false,
+        "why": "A single demo cannot show regression on the cases legal or safety care about."
+      }
+    ],
+    "rationale": "Promotion of a prompt, model, or agent is a behavior change. Bedrock Evaluations, with a set and a baseline, is how you refuse that promotion when outputs get worse. Verify current job types rather than inventing metric APIs. Runtime controls remain.",
+    "decisiveClues": [
+      "Before promotion",
+      "Baseline comparison",
+      "A running deploy is not a quality result"
+    ],
+    "services": [
+      "Amazon Bedrock"
+    ],
+    "sources": [
+      {
+        "title": "Evaluate the performance of Amazon Bedrock resources",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "bedrock",
+      "evaluations"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "needs-review",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-017",
+    "primarySkillId": "5.2.5",
+    "skillIds": [
+      "5.2.5"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.2"
+    ],
+    "type": "single",
+    "difficulty": "advanced",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": "cs-d5-2",
+    "caseStudyTitle": "Lumen and Co promotes one checkout release",
+    "caseStudyBrief": "Lumen and Co, a regional retailer, builds a container once in a shared-services account and must promote that same digest to a separate production account. Checkout runs on Amazon ECS. A bad release must return traffic to the previous task set if an alarm fires.",
+    "stem": "Lumen and Co's checkout service runs on Amazon ECS. A release must send a small share of traffic to the new task set first. If a CloudWatch alarm fires, all traffic must return to the previous task set, which can stay up during the bake. Extra tasks during the overlap are acceptable. Which approach matches the platform and the rollback?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Use CodeDeploy blue/green on ECS with a canary traffic shift, keep the original task set, and roll back by returning traffic when the alarm fires.",
+        "correct": true,
+        "why": "ECS CodeDeploy can shift a canary between task sets and send traffic back to the retained set."
+      },
+      {
+        "id": "b",
+        "text": "Use an in-place rolling update and, on alarm, rebuild yesterday's source as a new commit.",
+        "correct": false,
+        "why": "Rolling does not return traffic to a retained task set, and a rebuild is not a rollback of the deployed digest."
+      },
+      {
+        "id": "c",
+        "text": "Apply an EC2 one-at-a-time in-place configuration and call it an ECS canary.",
+        "correct": false,
+        "why": "EC2 in-place configurations are not ECS canary traffic shifting."
+      },
+      {
+        "id": "d",
+        "text": "Shift all traffic at once and delete the previous task set immediately so only one version exists.",
+        "correct": false,
+        "why": "Immediate deletion removes the version the rollback needs, and all-at-once skips the small first share."
+      }
+    ],
+    "rationale": "The requirement is a small first shift and a traffic return while the old task set still exists. That is ECS blue/green with a canary, not a rolling replacement and not an EC2 configuration renamed to sound like a canary.",
+    "decisiveClues": [
+      "Amazon ECS",
+      "Small share first",
+      "Alarm returns traffic to the previous task set",
+      "Overlap capacity is allowed"
+    ],
+    "services": [
+      "AWS CodeDeploy",
+      "Amazon ECS",
+      "Amazon CloudWatch"
+    ],
+    "sources": [
+      {
+        "title": "Working with deployment configurations in CodeDeploy",
+        "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "codedeploy",
+      "ecs",
+      "canary"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-018",
+    "primarySkillId": "5.2.5",
+    "skillIds": [
+      "5.2.5"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.2"
+    ],
+    "type": "multi",
+    "difficulty": "intermediate",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Select TWO accurate statements about rollback and deployment strategy.",
+    "selectCount": 2,
+    "options": [
+      {
+        "id": "a",
+        "text": "Blue/green and canary can keep the previous version serving so rollback returns traffic instead of replacing the fleet again.",
+        "correct": true,
+        "why": "The retained version is what makes the rollback a traffic shift."
+      },
+      {
+        "id": "b",
+        "text": "A rolling deployment replaces capacity gradually, and rolling back is another rollout, so mixed versions last longer.",
+        "correct": true,
+        "why": "Rolling does not keep a second environment ready for an instant shift back."
+      },
+      {
+        "id": "c",
+        "text": "Every compute platform supports the same CodeDeploy canary configuration.",
+        "correct": false,
+        "why": "Canary and linear traffic shifting are Lambda and ECS behaviors. EC2 in-place deployments are different. EKS is not the same matrix."
+      },
+      {
+        "id": "d",
+        "text": "Rolling is always safer because it never runs two versions at the same time.",
+        "correct": false,
+        "why": "During a rolling update, old and new versions do run together."
+      },
+      {
+        "id": "e",
+        "text": "If the requirement does not mention rollback, blue/green is still mandatory because it is newer.",
+        "correct": false,
+        "why": "Blue/green costs overlap capacity. Without a rollback or isolation need, rolling may fit."
+      }
+    ],
+    "rationale": "Choose the strategy from the rollback you need and the platform you have. Traffic shift back requires a retained version. Rolling's undo is slower and mixed. Do not universalize canary across compute types.",
+    "decisiveClues": [
+      "Select TWO",
+      "Rollback is the distinguisher",
+      "Platform support is not universal"
+    ],
+    "services": [
+      "AWS CodeDeploy",
+      "Amazon ECS",
+      "AWS Lambda",
+      "Amazon EC2"
+    ],
+    "sources": [
+      {
+        "title": "Working with deployment configurations in CodeDeploy",
+        "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "blue-green",
+      "canary",
+      "rolling"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-019",
+    "primarySkillId": "5.3.1",
+    "skillIds": [
+      "5.3.1"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.3"
+    ],
+    "type": "single",
+    "difficulty": "advanced",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": "cs-d5-3",
+    "caseStudyTitle": "Pellucid Mutual explains claims latency",
+    "caseStudyBrief": "Pellucid Mutual's claims API calls pricing and a database. Latency pages are firing, logs do not share an identifier, and the product owner wants a latency objective the business will set rather than a platform default. Investigators must be able to name the slow hop and to track the promise.",
+    "stem": "Pellucid Mutual's claims API calls a pricing service and a database. The load balancer latency alarm is firing. Three log formats share no identifier, and there are no traces. Investigators must name the slow dependency on the next incident. Which design does that?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Instrument with AWS Distro for OpenTelemetry, export metrics and logs to CloudWatch and traces to X-Ray, and put the trace id in each hop's structured logs.",
+        "correct": true,
+        "why": "The trace names the segment. The shared id joins logs. Metrics still drive the alarm."
+      },
+      {
+        "id": "b",
+        "text": "Add a CPU alarm on each instance and leave the log formats unchanged.",
+        "correct": false,
+        "why": "CPU does not name a downstream hop, and the logs still do not join."
+      },
+      {
+        "id": "c",
+        "text": "Enable VPC Flow Logs only and treat packet logs as the application trace.",
+        "correct": false,
+        "why": "Flow logs show network tuples, not pricing or database segments."
+      },
+      {
+        "id": "d",
+        "text": "Put the full request body on a CloudWatch metric dimension so the graph becomes the trace.",
+        "correct": false,
+        "why": "High-cardinality metric dimensions are the wrong store for a payload and still are not spans."
+      }
+    ],
+    "rationale": "Naming a slow dependency requires traces, with logs correlated by the trace id and metrics left as the alarm. ADOT is the instrumentation path. CloudWatch and X-Ray are the backends. Flow logs and CPU do not provide segments.",
+    "decisiveClues": [
+      "Multiple hops",
+      "No shared identifier",
+      "Outcome is the name of the slow dependency"
+    ],
+    "services": [
+      "AWS Distro for OpenTelemetry",
+      "Amazon CloudWatch",
+      "AWS X-Ray"
+    ],
+    "sources": [
+      {
+        "title": "What is AWS X-Ray?",
+        "url": "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html"
+      },
+      {
+        "title": "OpenTelemetry and CloudWatch",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Agent-OpenTelemetry-metrics.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "xray",
+      "adot",
+      "cloudwatch"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-020",
+    "primarySkillId": "5.3.1",
+    "skillIds": [
+      "5.3.1"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.3"
+    ],
+    "type": "multi",
+    "difficulty": "intermediate",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "A request path crosses several services. Select THREE capabilities that together let an operator alarm, then explain one slow call.",
+    "selectCount": 3,
+    "options": [
+      {
+        "id": "a",
+        "text": "CloudWatch metrics for latency and errors, with dimensions coarse enough to alarm on.",
+        "correct": true,
+        "why": "Metrics are the alarm signal. They should not use a unique id as a dimension."
+      },
+      {
+        "id": "b",
+        "text": "Traces in X-Ray, produced through ADOT or equivalent instrumentation, showing downstream segments.",
+        "correct": true,
+        "why": "The trace names which hop consumed the time."
+      },
+      {
+        "id": "c",
+        "text": "Structured logs that include the trace id so a span can be joined to the error text.",
+        "correct": true,
+        "why": "Logs hold the detail the trace will not fully carry."
+      },
+      {
+        "id": "d",
+        "text": "A daily CSV export from the database used as the only trace store.",
+        "correct": false,
+        "why": "A CSV is not a correlated trace and is too late to explain a live request."
+      },
+      {
+        "id": "e",
+        "text": "An SCP that collects telemetry by denying unused APIs.",
+        "correct": false,
+        "why": "An SCP filters APIs. It does not emit metrics, logs, or traces."
+      }
+    ],
+    "rationale": "Metrics, traces, and correlated logs are the three signals. ADOT instruments. CloudWatch and X-Ray store. A database dump or an SCP does not explain a single call.",
+    "decisiveClues": [
+      "Select THREE",
+      "Alarm plus explain one call",
+      "Correlation across hops"
+    ],
+    "services": [
+      "Amazon CloudWatch",
+      "AWS X-Ray",
+      "AWS Distro for OpenTelemetry"
+    ],
+    "sources": [
+      {
+        "title": "What is Amazon CloudWatch?",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+      },
+      {
+        "title": "What is AWS X-Ray?",
+        "url": "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "observability",
+      "metrics",
+      "traces",
+      "logs"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-021",
+    "primarySkillId": "5.3.2",
+    "skillIds": [
+      "5.3.2"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.3"
+    ],
+    "type": "single",
+    "difficulty": "advanced",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Aster Labs runs Amazon ECS on Fargate and Amazon EKS. On-call can see an old EC2 CPU alarm for an instance the Fargate service does not use, and cannot tell which service or pod is out of memory. Request traces are explicitly out of scope for this phase. What should they enable first?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "CloudWatch Container Insights on the ECS and EKS clusters, with the Fargate collection path confirmed, and alarms on service and pod resources.",
+        "correct": true,
+        "why": "Container Insights is the managed resource-metric path for ECS and EKS. The unused EC2 alarm does not cover Fargate."
+      },
+      {
+        "id": "b",
+        "text": "AWS X-Ray only, and use the service map as the CPU and memory source.",
+        "correct": false,
+        "why": "Traces are out of scope and do not replace container resource metrics."
+      },
+      {
+        "id": "c",
+        "text": "CloudTrail data events graphed as pod memory.",
+        "correct": false,
+        "why": "CloudTrail audits API calls. It is not a container performance metric."
+      },
+      {
+        "id": "d",
+        "text": "Synthetic canaries whose duration is treated as pod memory.",
+        "correct": false,
+        "why": "A canary probes a journey. It does not report task or pod memory."
+      }
+    ],
+    "rationale": "The question is orchestrator saturation for ECS and EKS, including Fargate. Container Insights matches that. Confirm the current collection mode rather than memorizing a metric list. Add traces later if a request path becomes the question.",
+    "decisiveClues": [
+      "ECS Fargate and EKS",
+      "Which pod is out of memory",
+      "Traces are out of scope"
+    ],
+    "services": [
+      "Amazon CloudWatch",
+      "Amazon ECS",
+      "Amazon EKS"
+    ],
+    "sources": [
+      {
+        "title": "Container Insights",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContainerInsights.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "container-insights",
+      "ecs",
+      "eks"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-022",
+    "primarySkillId": "5.3.2",
+    "skillIds": [
+      "5.3.2"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.3"
+    ],
+    "type": "multi",
+    "difficulty": "foundational",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Select TWO statements about CloudWatch Container Insights that are accurate.",
+    "selectCount": 2,
+    "options": [
+      {
+        "id": "a",
+        "text": "It is the exam example for operational metrics from Amazon ECS and Amazon EKS workloads.",
+        "correct": true,
+        "why": "Cluster, service, task, and pod performance data is the Container Insights job."
+      },
+      {
+        "id": "b",
+        "text": "A distributed trace of one request still needs X-Ray or ADOT-style tracing, not Container Insights alone.",
+        "correct": true,
+        "why": "Resource metrics do not carry spans across services."
+      },
+      {
+        "id": "c",
+        "text": "Container Insights is only for AWS Lambda functions and replaces Lambda metrics.",
+        "correct": false,
+        "why": "The exam example is ECS and EKS, not a Lambda replacement."
+      },
+      {
+        "id": "d",
+        "text": "Enabling it removes the need for application logs when debugging one error string.",
+        "correct": false,
+        "why": "Logs still hold the error text. Container metrics show saturation."
+      },
+      {
+        "id": "e",
+        "text": "An EC2 status alarm on an unrelated instance is equivalent for Fargate tasks.",
+        "correct": false,
+        "why": "Fargate tasks are not that instance. The alarm can stay green while a task is exhausted."
+      }
+    ],
+    "rationale": "Use Container Insights for ECS and EKS resource behavior, and confirm launch-type details when you implement. Do not ask it to be a trace, a log, or a Lambda product.",
+    "decisiveClues": [
+      "Select TWO",
+      "ECS and EKS versus traces",
+      "Fargate is not an unrelated EC2 alarm"
+    ],
+    "services": [
+      "Amazon CloudWatch",
+      "Amazon ECS",
+      "Amazon EKS"
+    ],
+    "sources": [
+      {
+        "title": "Container Insights",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContainerInsights.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "container-insights"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-023",
+    "primarySkillId": "5.3.3",
+    "skillIds": [
+      "5.3.3"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.3"
+    ],
+    "type": "single",
+    "difficulty": "advanced",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Marlowe Civic has dozens of member accounts. Investigators need recent application errors without logging into each account, and auditors want an archive after CloudWatch Logs retention ends. Legal has not chosen the number of days. Debug logs are most of the bytes. Which design is appropriate?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Filter CloudWatch Logs subscriptions from member accounts to a destination in a log-archive account, store them in S3, and apply a lifecycle only after legal sets the ages. Leave noisy debug logs off that path.",
+        "correct": true,
+        "why": "Cross-account subscriptions plus S3 are the aggregation and archive pattern. Days must come from the requirement."
+      },
+      {
+        "id": "b",
+        "text": "Copy every log, including debug, into the management account using the organization admin role.",
+        "correct": false,
+        "why": "That widens the management account and pays to centralize noise."
+      },
+      {
+        "id": "c",
+        "text": "Rely on a CloudTrail organization trail and delete application logs.",
+        "correct": false,
+        "why": "CloudTrail records management and data API activity. It is not the application log archive."
+      },
+      {
+        "id": "d",
+        "text": "Transition objects to the coldest tier after a fixed number of days you invent because it is a common default.",
+        "correct": false,
+        "why": "Legal has not set the age. Inventing a transition can make recent investigation impractical."
+      }
+    ],
+    "rationale": "Centralize with a destination member accounts are allowed to write, filter the bytes, and separate hot search from archive. Do not invent retention days, and do not substitute CloudTrail or the management account for the log archive.",
+    "decisiveClues": [
+      "Many accounts",
+      "Archive after hot retention",
+      "Retention days are undecided",
+      "Debug volume is large"
+    ],
+    "services": [
+      "Amazon CloudWatch Logs",
+      "Amazon S3",
+      "Amazon Kinesis Data Firehose"
+    ],
+    "sources": [
+      {
+        "title": "What is Amazon CloudWatch?",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+      },
+      {
+        "title": "SAP-C03 Domain 5",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "cloudwatch-logs",
+      "s3",
+      "multi-account"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-024",
+    "primarySkillId": "5.3.3",
+    "skillIds": [
+      "5.3.3",
+      "3.4.5"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5",
+      "d3"
+    ],
+    "taskIds": [
+      "5.3",
+      "3.4"
+    ],
+    "type": "multi",
+    "difficulty": "intermediate",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": true,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "A log archive must stay useful for investigations and must not store every debug line twice forever. Select TWO cost-aware controls that do not invent a retention number.",
+    "selectCount": 2,
+    "options": [
+      {
+        "id": "a",
+        "text": "Filter the subscription so high-volume debug logs are not sent on the same path as the events investigators use.",
+        "correct": true,
+        "why": "The filter is the volume lever. Shipping everything and then complaining about ingestion cost is the avoidable design."
+      },
+      {
+        "id": "b",
+        "text": "Land the archive in S3 and use a lifecycle policy whose ages match the real access pattern once the owners set them.",
+        "correct": true,
+        "why": "Colder storage fits bytes you rarely read. The ages are a requirement, not a memorized default."
+      },
+      {
+        "id": "c",
+        "text": "Keep every log line in CloudWatch Logs and in S3 with no expiration because storage can be treated as free.",
+        "correct": false,
+        "why": "Storage and ingestion are not free. Verify pricing, and do not retain noise forever."
+      },
+      {
+        "id": "d",
+        "text": "Delete production application logs to save money even though the audit program requires an archive.",
+        "correct": false,
+        "why": "Cost optimization cannot drop a stated retention duty."
+      },
+      {
+        "id": "e",
+        "text": "Use an AWS Config rule as the byte archive for application logs.",
+        "correct": false,
+        "why": "Config records configuration. It is not the log archive."
+      }
+    ],
+    "rationale": "Cost-effective observability filters what you ingest and moves cold bytes to a cheaper tier you can justify. It does not delete a required archive or pretend a compliance tool is a log lake. Do not invent the number of days.",
+    "decisiveClues": [
+      "Select TWO",
+      "Do not invent days",
+      "Debug volume is the cost driver",
+      "Audit archive still required"
+    ],
+    "services": [
+      "Amazon CloudWatch Logs",
+      "Amazon S3",
+      "AWS Config"
+    ],
+    "sources": [
+      {
+        "title": "SAP-C03 Domain 5",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "logging",
+      "cost",
+      "s3-lifecycle"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-025",
+    "primarySkillId": "5.3.4",
+    "skillIds": [
+      "5.3.4"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.3"
+    ],
+    "type": "single",
+    "difficulty": "advanced",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Driftwood Hospitality pages on-call for every one-minute CPU spike, including a nightly batch. The channel is muted. A booking outage was noticed by the front desk. The known fix for a stuck worker is a documented, low-risk restart. What should they change?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Page on a sustained booking-failure alarm through SNS, and start a scoped Systems Manager Automation runbook for the known restart. Keep batch CPU as a non-paging signal.",
+        "correct": true,
+        "why": "The page matches user pain. SNS notifies. Systems Manager performs the known safe fix."
+      },
+      {
+        "id": "b",
+        "text": "Delete every alarm so the muted channel is no longer a problem.",
+        "correct": false,
+        "why": "Removing detection does not reveal the next booking failure."
+      },
+      {
+        "id": "c",
+        "text": "Page on every transition to INSUFFICIENT_DATA, including metrics that are not published yet.",
+        "correct": false,
+        "why": "Missing data may deserve a deliberate alarm. Paging on every insufficient-data state recreates noise."
+      },
+      {
+        "id": "d",
+        "text": "Email every application log line through SNS so someone can spot the failure visually.",
+        "correct": false,
+        "why": "Raw log email is not an alarm and will be ignored, which is the current failure mode."
+      }
+    ],
+    "rationale": "Alerting is a decision to interrupt a human or start a safe runbook. CPU during batch is the wrong page. Booking failure is the symptom. The restart is narrow enough to automate with a scoped role.",
+    "decisiveClues": [
+      "CPU pages are muted",
+      "Booking failure is the real incident",
+      "Restart is known and low risk"
+    ],
+    "services": [
+      "Amazon CloudWatch",
+      "Amazon SNS",
+      "AWS Systems Manager"
+    ],
+    "sources": [
+      {
+        "title": "What is Amazon CloudWatch?",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+      },
+      {
+        "title": "What is AWS Systems Manager?",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "alarms",
+      "sns",
+      "systems-manager"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-026",
+    "primarySkillId": "5.3.4",
+    "skillIds": [
+      "5.3.4"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.3"
+    ],
+    "type": "single",
+    "difficulty": "intermediate",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "A team wants a user-facing metric to notify on-call and, for one known safe fix, to start a documented change. Which pairing fits?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "A CloudWatch alarm publishes to Amazon SNS, and EventBridge or an alarm action starts a Systems Manager Automation runbook.",
+        "correct": true,
+        "why": "The alarm detects, SNS notifies, and Systems Manager performs the known fix."
+      },
+      {
+        "id": "b",
+        "text": "An SCP denies the metric API so the condition cannot occur, which also pages on-call.",
+        "correct": false,
+        "why": "An SCP does not evaluate a metric and does not notify."
+      },
+      {
+        "id": "c",
+        "text": "A dashboard with no alarm, reviewed when someone remembers.",
+        "correct": false,
+        "why": "A dashboard does not interrupt on-call or start a runbook."
+      },
+      {
+        "id": "d",
+        "text": "An AWS Config rule used as the only pager for request latency.",
+        "correct": false,
+        "why": "Config evaluates resource configuration. It is not the latency alarm path."
+      }
+    ],
+    "rationale": "Operational alerting is CloudWatch plus a notification bus plus an optional runbook. Governance controls such as SCPs and Config answer different questions and do not page on a latency symptom.",
+    "decisiveClues": [
+      "Notify a human",
+      "Start one known safe fix",
+      "The signal is a user-facing metric"
+    ],
+    "services": [
+      "Amazon CloudWatch",
+      "Amazon SNS",
+      "AWS Systems Manager",
+      "Amazon EventBridge"
+    ],
+    "sources": [
+      {
+        "title": "What is Amazon EventBridge?",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "alarms",
+      "eventbridge",
+      "runbooks"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-027",
+    "primarySkillId": "5.3.5",
+    "skillIds": [
+      "5.3.5"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.3"
+    ],
+    "type": "single",
+    "difficulty": "expert",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": "cs-d5-5",
+    "caseStudyTitle": "Kindling Health gates an education assistant",
+    "caseStudyBrief": "Kindling Health is changing the model and prompt behind a patient-education assistant that must not diagnose. Legal wants evidence that off-topic answers do not increase before users see the change. Production latency is already green, and reviewers are seeing more off-topic answers from an earlier change.",
+    "stem": "Kindling Health's education assistant meets its latency target, and the only production alarm is p50 latency. After an earlier prompt change, reviewers see more off-topic answers. An agent path returns a successful model response while its tool calls fail. Prompts are being copied into a shared debug log. What monitoring change addresses this?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep verified alarms for latency, errors, and throttles, and add a baseline comparison for answer quality plus a separate view of tool-call failure. Stop the open prompt copy.",
+        "correct": true,
+        "why": "Speed missed both drift and broken tools. Quality needs a baseline. Prompts are sensitive and do not belong in an open log."
+      },
+      {
+        "id": "b",
+        "text": "Tighten the latency alarm. A fast assistant cannot be off topic.",
+        "correct": false,
+        "why": "Latency does not measure topical quality or tool success."
+      },
+      {
+        "id": "c",
+        "text": "Remove production monitoring because a pre-launch demo was fluent.",
+        "correct": false,
+        "why": "The off-topic behavior appeared after launch. A demo is not ongoing monitoring."
+      },
+      {
+        "id": "d",
+        "text": "Store every prompt in a world-readable log so any employee can score drift informally.",
+        "correct": false,
+        "why": "Open logging breaks confidentiality and still does not define a baseline or a tool metric."
+      }
+    ],
+    "rationale": "Operational metrics and quality signals are different. Verify the invocation metrics the service publishes. Compare outputs and agent tool success with a baseline. Protect the text you collect. A green latency alarm is not model health.",
+    "decisiveClues": [
+      "Latency is already green",
+      "Off-topic answers increased",
+      "Tool calls fail while the model call succeeds",
+      "Prompts are in a shared log"
+    ],
+    "services": [
+      "Amazon CloudWatch",
+      "Amazon Bedrock"
+    ],
+    "sources": [
+      {
+        "title": "What is Amazon Bedrock?",
+        "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html"
+      },
+      {
+        "title": "What is Amazon CloudWatch?",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "bedrock",
+      "drift",
+      "latency"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-028",
+    "primarySkillId": "5.3.5",
+    "skillIds": [
+      "5.3.5"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.3"
+    ],
+    "type": "multi",
+    "difficulty": "intermediate",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Select TWO distinctions that matter when monitoring an AI workload.",
+    "selectCount": 2,
+    "options": [
+      {
+        "id": "a",
+        "text": "Inference latency, errors, and throttles are operational metrics. Verify the names the service currently publishes.",
+        "correct": true,
+        "why": "These describe whether calls complete in time. They are not a quality score."
+      },
+      {
+        "id": "b",
+        "text": "Output quality and drift need a comparison with a baseline, and a fast response can still be wrong.",
+        "correct": true,
+        "why": "Correctness is a separate signal from speed."
+      },
+      {
+        "id": "c",
+        "text": "Model drift is the same alarm as CPU utilization on an unrelated web fleet.",
+        "correct": false,
+        "why": "A web fleet's CPU does not measure model or agent behavior."
+      },
+      {
+        "id": "d",
+        "text": "Monitoring means only a latency graph, so prompt logging controls are irrelevant.",
+        "correct": false,
+        "why": "If you collect prompts to judge quality, access and retention are part of the design."
+      },
+      {
+        "id": "e",
+        "text": "A single thumbs-up on one response is a sufficient drift detector for the next promotion.",
+        "correct": false,
+        "why": "One anecdote is not a baseline. Promotion still needs a representative comparison."
+      }
+    ],
+    "rationale": "Split the on-call question in two: is the endpoint up, and is the output still acceptable. Do not invent metric names, and do not treat a single reaction or an unrelated CPU graph as drift detection.",
+    "decisiveClues": [
+      "Select TWO",
+      "Latency versus quality",
+      "Baseline, not an anecdote"
+    ],
+    "services": [
+      "Amazon CloudWatch",
+      "Amazon Bedrock"
+    ],
+    "sources": [
+      {
+        "title": "SAP-C03 Domain 5",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "ai-monitoring",
+      "drift"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-029",
+    "primarySkillId": "5.3.6",
+    "skillIds": [
+      "5.3.6"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.3"
+    ],
+    "type": "single",
+    "difficulty": "advanced",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Aster Labs deploys the booking site at 02:00, when real traffic is absent. A broken payment button was invisible to CPU alarms. The team also needs daytime evidence of which browsers are slow, and the monitor must not create a real booking. Which design fits?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Schedule a CloudWatch Synthetics canary for the booking journey with test data, and enable CloudWatch RUM for real browser performance during the day.",
+        "correct": true,
+        "why": "The canary covers empty hours. RUM covers real browsers when people are present. Test data avoids a real booking."
+      },
+      {
+        "id": "b",
+        "text": "Enable RUM only. If no events arrive at 02:00, mark the deployment healthy.",
+        "correct": false,
+        "why": "RUM cannot see a failure when there are no sessions. Empty data is not a successful journey."
+      },
+      {
+        "id": "c",
+        "text": "Click the site once from an office laptop during business hours and skip RUM.",
+        "correct": false,
+        "why": "One browser misses customers, and a daytime click misses the overnight release."
+      },
+      {
+        "id": "d",
+        "text": "Trace the database with X-Ray and treat a fast query as proof the button renders.",
+        "correct": false,
+        "why": "A server trace does not execute the button the customer uses."
+      }
+    ],
+    "rationale": "Quiet-hour availability of a user journey is a synthetic canary. Real browser mix is RUM. Use both when the stem states both constraints. Server health and traces answer a different question.",
+    "decisiveClues": [
+      "Deploy at 02:00 with no traffic",
+      "Broken button with healthy CPU",
+      "Real browser evidence",
+      "No real bookings"
+    ],
+    "services": [
+      "Amazon CloudWatch Synthetics",
+      "Amazon CloudWatch RUM"
+    ],
+    "sources": [
+      {
+        "title": "CloudWatch Synthetics canaries",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries.html"
+      },
+      {
+        "title": "CloudWatch RUM",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-RUM.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "synthetics",
+      "rum"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-030",
+    "primarySkillId": "5.3.6",
+    "skillIds": [
+      "5.3.6"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.3"
+    ],
+    "type": "single",
+    "difficulty": "foundational",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "A canary fails at 03:00 and CloudWatch RUM shows no sessions. What does that combination mean?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "The scripted journey failed while there was no real-user traffic, so RUM cannot reassure you. Investigate the canary.",
+        "correct": true,
+        "why": "Synthetics run without users. Empty RUM is expected when nobody is online and is not a health result."
+      },
+      {
+        "id": "b",
+        "text": "The site is healthy because RUM is empty.",
+        "correct": false,
+        "why": "Empty RUM means no samples, not a successful page load."
+      },
+      {
+        "id": "c",
+        "text": "Delete the canary because an alarm without users is always a false positive.",
+        "correct": false,
+        "why": "The quiet hours are when a canary is most useful. A failure then is a signal."
+      },
+      {
+        "id": "d",
+        "text": "RUM and Synthetics always report the same number, so one of the tools is misconfigured by definition.",
+        "correct": false,
+        "why": "They measure different populations. Disagreement at night is normal."
+      }
+    ],
+    "rationale": "Canaries answer whether the path works when you ask. RUM answers what real browsers experienced. No sessions means RUM is silent, not that the canary was wrong.",
+    "decisiveClues": [
+      "Canary failed",
+      "RUM has no sessions",
+      "Nighttime"
+    ],
+    "services": [
+      "Amazon CloudWatch Synthetics",
+      "Amazon CloudWatch RUM"
+    ],
+    "sources": [
+      {
+        "title": "CloudWatch Synthetics canaries",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries.html"
+      },
+      {
+        "title": "CloudWatch RUM",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-RUM.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "synthetics",
+      "rum"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-031",
+    "primarySkillId": "5.3.7",
+    "skillIds": [
+      "5.3.7"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.3"
+    ],
+    "type": "single",
+    "difficulty": "expert",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": "cs-d5-3",
+    "caseStudyTitle": "Pellucid Mutual explains claims latency",
+    "caseStudyBrief": "Pellucid Mutual's claims API calls pricing and a database. Latency pages are firing, logs do not share an identifier, and the product owner wants a latency objective the business will set rather than a platform default. Investigators must be able to name the slow hop and to track the promise.",
+    "stem": "Pellucid Mutual's product owner will set a monthly latency target for the claims API. The team wants that target tracked as an SLO, with an alert tied to the target rather than to instance CPU. An engineer says Application Signals requires a default of 99.99 percent. The downstream rating service has a weaker published target. What should the architect do?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Define a latency SLI, use the product owner's target as the SLO, track it with Application Signals and CloudWatch, and reconcile it with the rating service before promising it. Do not adopt an invented default.",
+        "correct": true,
+        "why": "The business sets the number. Application Signals and CloudWatch track it. A weaker dependency changes the promise or the design."
+      },
+      {
+        "id": "b",
+        "text": "Enter 99.99 percent because Application Signals rejects any other objective.",
+        "correct": false,
+        "why": "There is no such required default. Inventing one creates a vanity or impossible SLO."
+      },
+      {
+        "id": "c",
+        "text": "Alarm when CPU exceeds a fixed line and report that alarm as the monthly SLO.",
+        "correct": false,
+        "why": "CPU is saturation, not the latency SLI the product owner is setting."
+      },
+      {
+        "id": "d",
+        "text": "Set the claims SLO tighter than the rating service and page on any single slow call, with no window.",
+        "correct": false,
+        "why": "One call is not a monthly objective, and a target the dependency cannot support will page continuously."
+      }
+    ],
+    "rationale": "An SLI is the measurement and an SLO is the business target over a window. Application Signals is the exam example for application SLO health. Do not invent a default percentage or burn formula. A dependency that cannot meet the number is a design problem, not an alarm threshold.",
+    "decisiveClues": [
+      "Product owner sets the target",
+      "Not a CPU alarm",
+      "Claimed 99.99 default",
+      "Dependency target is weaker"
+    ],
+    "services": [
+      "Amazon CloudWatch Application Signals",
+      "Amazon CloudWatch"
+    ],
+    "sources": [
+      {
+        "title": "Application Signals",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Application-Signals.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "slo",
+      "application-signals"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-032",
+    "primarySkillId": "5.3.7",
+    "skillIds": [
+      "5.3.7"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.3"
+    ],
+    "type": "multi",
+    "difficulty": "intermediate",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Select TWO statements about SLOs that an architect should defend.",
+    "selectCount": 2,
+    "options": [
+      {
+        "id": "a",
+        "text": "An SLI is the measurement. An SLO is the target for that measurement over a window the business chooses.",
+        "correct": true,
+        "why": "The indicator and the objective are different. The business owns the target."
+      },
+      {
+        "id": "b",
+        "text": "Application Signals is the exam-guide example for application SLO health used with CloudWatch, and it does not ship a universal numeric SLO to memorize.",
+        "correct": true,
+        "why": "Use the service for attainment. Verify current behavior. Do not invent a default percentage."
+      },
+      {
+        "id": "c",
+        "text": "An SLO is a CloudWatch Logs retention setting.",
+        "correct": false,
+        "why": "Retention is an operational cost and compliance choice, not a user-facing objective."
+      },
+      {
+        "id": "d",
+        "text": "If a dashboard is green for one hour, the monthly SLO has been met.",
+        "correct": false,
+        "why": "Attainment is over the SLO window, not one healthy hour."
+      },
+      {
+        "id": "e",
+        "text": "Once an SLO exists, traces are unnecessary when the objective is missed.",
+        "correct": false,
+        "why": "The SLO says the promise was missed. Traces and logs still name the hop."
+      }
+    ],
+    "rationale": "Define the indicator, let the business set the target, and track it with Application Signals and CloudWatch. A green hour, a log retention value, or the absence of traces does not replace that design.",
+    "decisiveClues": [
+      "Select TWO",
+      "No universal percentage",
+      "SLI versus SLO"
+    ],
+    "services": [
+      "Amazon CloudWatch",
+      "Amazon CloudWatch Application Signals"
+    ],
+    "sources": [
+      {
+        "title": "Application Signals",
+        "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Application-Signals.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "slo",
+      "sli",
+      "application-signals"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-033",
+    "primarySkillId": "5.4.1",
+    "skillIds": [
+      "5.4.1"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.4"
+    ],
+    "type": "single",
+    "difficulty": "advanced",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Northglass Analytics is throttling on a service quota before a launch. Scaling the web Auto Scaling group did not help. The team wants an early alarm and a rehearsed request path, and they must not embed a guessed quota number in a runbook. Which design fits?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Read the applied quota in Service Quotas, alarm on utilization in CloudWatch, and use EventBridge to start a Systems Manager runbook that follows the approved increase path.",
+        "correct": true,
+        "why": "The ceiling is the quota. The alarm is early utilization. EventBridge and Systems Manager make the response repeatable without a memorized number."
+      },
+      {
+        "id": "b",
+        "text": "Keep scaling the web fleet. More instances raise the API quota automatically.",
+        "correct": false,
+        "why": "Fleet size does not raise a service quota. That response already failed."
+      },
+      {
+        "id": "c",
+        "text": "Hard-code a quota integer from a blog and use an SCP to deny CloudWatch alarms for throttling.",
+        "correct": false,
+        "why": "A guessed number drifts from the account. An SCP does not request an increase or page anyone."
+      },
+      {
+        "id": "d",
+        "text": "Retry failed calls immediately so the quota is consumed faster and AWS raises it.",
+        "correct": false,
+        "why": "A retry storm deepens throttling. Increases are requested, not forced."
+      }
+    ],
+    "rationale": "Match the response to the limit. Service Quotas holds the applied value. CloudWatch sees utilization. EventBridge routes the alarm to a constrained runbook. Scaling the wrong tier and retrying harder both miss the quota.",
+    "decisiveClues": [
+      "Throttle is a service quota",
+      "Web scaling did not help",
+      "No guessed number"
+    ],
+    "services": [
+      "Service Quotas",
+      "Amazon CloudWatch",
+      "Amazon EventBridge",
+      "AWS Systems Manager"
+    ],
+    "sources": [
+      {
+        "title": "What is Service Quotas?",
+        "url": "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html"
+      },
+      {
+        "title": "What is Amazon EventBridge?",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "service-quotas",
+      "eventbridge",
+      "systems-manager"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-034",
+    "primarySkillId": "5.4.1",
+    "skillIds": [
+      "5.4.1"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.4"
+    ],
+    "type": "single",
+    "difficulty": "intermediate",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "What is the role of Amazon EventBridge in an operational response that also uses CloudWatch, Systems Manager, and Service Quotas?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Route an alarm state change, a health event, or a schedule to a target such as Systems Manager Automation or SNS.",
+        "correct": true,
+        "why": "EventBridge is the router. It does not store the metric or hold the quota."
+      },
+      {
+        "id": "b",
+        "text": "Replace Service Quotas and raise account limits by itself when a rule matches.",
+        "correct": false,
+        "why": "A rule can start a request path. It does not change the applied quota on its own."
+      },
+      {
+        "id": "c",
+        "text": "Store the time-series metrics that CloudWatch alarms evaluate.",
+        "correct": false,
+        "why": "CloudWatch is the metric store. EventBridge reacts to events."
+      },
+      {
+        "id": "d",
+        "text": "Grant IAM permissions to the remediation role.",
+        "correct": false,
+        "why": "IAM grants permissions. EventBridge invokes a target that already has a role."
+      }
+    ],
+    "rationale": "Detector, router, and action are different. CloudWatch detects, EventBridge routes, Systems Manager acts, and Service Quotas records the ceiling. Mixing those roles produces a design that scales the wrong thing.",
+    "decisiveClues": [
+      "EventBridge's job among four tools",
+      "Not the metric store",
+      "Not the quota service"
+    ],
+    "services": [
+      "Amazon EventBridge",
+      "Amazon CloudWatch",
+      "AWS Systems Manager",
+      "Service Quotas"
+    ],
+    "sources": [
+      {
+        "title": "What is Amazon EventBridge?",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "eventbridge",
+      "operations"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-035",
+    "primarySkillId": "5.4.2",
+    "skillIds": [
+      "5.4.2",
+      "1.1.1"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5",
+      "d1"
+    ],
+    "taskIds": [
+      "5.4",
+      "1.1"
+    ],
+    "type": "multi",
+    "difficulty": "expert",
+    "scenarioLength": "long",
+    "scenarioHeavy": true,
+    "crossDomain": true,
+    "caseStudyId": "cs-d5-4",
+    "caseStudyTitle": "Ridgeline Payments contains a ledger failure",
+    "caseStudyBrief": "Ridgeline Payments posts charges to a ledger and runs fraud checks beside checkout. Timeouts have produced duplicate charges and exhausted a shared pool. ECS tasks can deadlock while process checks stay green, and Lambda consumers must not assume one retry count.",
+    "stem": "Ridgeline checkout shares a connection pool with a fraud vendor. When the vendor times out, checkout stalls. The client retries a charge immediately and customers are charged twice. Select THREE controls that match these symptoms.",
+    "selectCount": 3,
+    "options": [
+      {
+        "id": "a",
+        "text": "Make the charge idempotent, and retry only transient errors with exponential backoff and jitter.",
+        "correct": true,
+        "why": "Immediate retries duplicated the side effect. Backoff and jitter are safe only when the write is idempotent."
+      },
+      {
+        "id": "b",
+        "text": "Open a circuit breaker that stops calling the dependency while it is failing and fails fast.",
+        "correct": true,
+        "why": "A breaker stops the timeout storm. A rate limit alone does not notice that the dependency is failing."
+      },
+      {
+        "id": "c",
+        "text": "Put fraud checks in a separate bulkhead so they cannot exhaust checkout concurrency.",
+        "correct": true,
+        "why": "The shared pool is the blast radius. A bulkhead contains it."
+      },
+      {
+        "id": "d",
+        "text": "Retry in a tight loop and raise the shared concurrency so both paths can time out together.",
+        "correct": false,
+        "why": "That amplifies the storm and keeps one pool."
+      },
+      {
+        "id": "e",
+        "text": "Remove idempotency keys so retries stay simple, and rely on a single pool for operational ease.",
+        "correct": false,
+        "why": "Simpler retries without idempotency are how the duplicate charges happened."
+      }
+    ],
+    "rationale": "The stem has a duplicate side effect, a failing dependency, and a shared pool. Idempotent backoff, a circuit breaker, and a bulkhead map to those three failures. Retrying faster in one pool removes the safety constraints. A rate limit is a different control and is not required to answer this stem.",
+    "decisiveClues": [
+      "Select THREE",
+      "Duplicate charges",
+      "Shared pool",
+      "Timeouts, not only a healthy-day cap"
+    ],
+    "services": [
+      "Amazon SQS",
+      "AWS Lambda",
+      "Elastic Load Balancing"
+    ],
+    "sources": [
+      {
+        "title": "SAP-C03 Domain 5",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+      }
+    ],
+    "estimatedMinutes": 4,
+    "tags": [
+      "circuit-breaker",
+      "bulkhead",
+      "idempotency"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-036",
+    "primarySkillId": "5.4.2",
+    "skillIds": [
+      "5.4.2"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.4"
+    ],
+    "type": "multi",
+    "difficulty": "intermediate",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Select TWO distinctions among safety controls for a dependency call.",
+    "selectCount": 2,
+    "options": [
+      {
+        "id": "a",
+        "text": "A rate limit caps throughput even when the dependency is healthy.",
+        "correct": true,
+        "why": "The limit enforces a contract or a quota on the good path."
+      },
+      {
+        "id": "b",
+        "text": "A circuit breaker opens because of failures and stops calls until a trial is allowed.",
+        "correct": true,
+        "why": "The breaker is a reaction to failure, not a steady cap."
+      },
+      {
+        "id": "c",
+        "text": "A bulkhead is a faster retry loop.",
+        "correct": false,
+        "why": "A bulkhead isolates capacity. It does not retry."
+      },
+      {
+        "id": "d",
+        "text": "Backoff without idempotency is safe for a payment post.",
+        "correct": false,
+        "why": "A retry repeats the side effect unless the post is idempotent."
+      },
+      {
+        "id": "e",
+        "text": "A circuit breaker increases concurrency to clear the backlog.",
+        "correct": false,
+        "why": "An open breaker stops calls. Adding concurrency defeats it."
+      }
+    ],
+    "rationale": "Rate limits shape healthy traffic. Circuit breakers stop a failing dependency. Bulkheads isolate pools. Retries need backoff, jitter, and idempotency. Using one name for all four patterns is how duplicate charges and retry storms get designed in.",
+    "decisiveClues": [
+      "Select TWO",
+      "Healthy traffic versus failing dependency",
+      "Payment posts and idempotency"
+    ],
+    "services": [
+      "Amazon API Gateway",
+      "AWS Lambda"
+    ],
+    "sources": [
+      {
+        "title": "SAP-C03 Domain 5",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "rate-limit",
+      "circuit-breaker",
+      "retry"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-037",
+    "primarySkillId": "5.4.3",
+    "skillIds": [
+      "5.4.3",
+      "3.1.3"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5",
+      "d3"
+    ],
+    "taskIds": [
+      "5.4",
+      "3.1"
+    ],
+    "type": "single",
+    "difficulty": "advanced",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": true,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Bramble Market peaks every weekday at 11:00 and is idle overnight. Finance rejects a permanent large fleet. A one-day festival did not match the forecast, and target tracking reacted only after shoppers were slow. Which policy mix fits the cost and the load shape?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Schedule a higher minimum before 11:00 and a lower minimum afterward, and keep target tracking for surprises. Do not rely on predictive scaling alone for the next festival.",
+        "correct": true,
+        "why": "The clock peak is a schedule, which avoids paying for overnight capacity. Tracking covers a day the forecast missed. Predictive scaling is not always better."
+      },
+      {
+        "id": "b",
+        "text": "Use predictive scaling alone. Forecasts are always better than schedules for both the weekday and any future festival.",
+        "correct": false,
+        "why": "The festival already showed a forecast can be wrong. Predictive scaling is not always better."
+      },
+      {
+        "id": "c",
+        "text": "Use target tracking alone and accept the late scale-out, because a known 11:00 peak should not be scheduled.",
+        "correct": false,
+        "why": "A sharp known peak is what a schedule is for. Tracking reacts after the metric moves."
+      },
+      {
+        "id": "d",
+        "text": "Set the maximum to the peak size all night so no policy is required.",
+        "correct": false,
+        "why": "That pays for idle capacity, which finance rejected."
+      }
+    ],
+    "rationale": "Scheduled scaling handles the known lunch peak at a lower overnight cost. Target tracking handles residual and one-off load. Predictive scaling can help a stable weekday pattern only as a companion, and it already failed the festival. Verify which services support it before you depend on it.",
+    "decisiveClues": [
+      "Weekday clock peak",
+      "Overnight cost constraint",
+      "Festival was not in the forecast",
+      "Tracking was late"
+    ],
+    "services": [
+      "Amazon EC2 Auto Scaling",
+      "Amazon CloudWatch"
+    ],
+    "sources": [
+      {
+        "title": "What is Amazon EC2 Auto Scaling?",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "autoscaling",
+      "scheduled",
+      "predictive",
+      "cost"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-038",
+    "primarySkillId": "5.4.3",
+    "skillIds": [
+      "5.4.3"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.4"
+    ],
+    "type": "single",
+    "difficulty": "foundational",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Which Auto Scaling policy chases a metric such as CPU or request count toward a target you set?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Target tracking.",
+        "correct": true,
+        "why": "Target tracking adds or removes capacity to keep the chosen metric near the target."
+      },
+      {
+        "id": "b",
+        "text": "Scheduled scaling.",
+        "correct": false,
+        "why": "A schedule follows the clock, not a live metric."
+      },
+      {
+        "id": "c",
+        "text": "Predictive scaling.",
+        "correct": false,
+        "why": "Predictive scaling follows a forecast. It does not chase the current metric as its primary behavior."
+      },
+      {
+        "id": "d",
+        "text": "A service control policy.",
+        "correct": false,
+        "why": "An SCP filters APIs. It does not scale a fleet."
+      }
+    ],
+    "rationale": "Name the policy from the input it uses. A metric target is target tracking. A clock is a schedule. A forecast is predictive scaling, which is not always the better choice.",
+    "decisiveClues": [
+      "Chases a metric",
+      "Not a clock",
+      "Not a forecast"
+    ],
+    "services": [
+      "Amazon EC2 Auto Scaling"
+    ],
+    "sources": [
+      {
+        "title": "What is Amazon EC2 Auto Scaling?",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
+      }
+    ],
+    "estimatedMinutes": 1,
+    "tags": [
+      "target-tracking",
+      "autoscaling"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-039",
+    "primarySkillId": "5.4.4",
+    "skillIds": [
+      "5.4.4",
+      "4.3.3"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5",
+      "d4"
+    ],
+    "taskIds": [
+      "5.4",
+      "4.3"
+    ],
+    "type": "single",
+    "difficulty": "expert",
+    "scenarioLength": "long",
+    "scenarioHeavy": true,
+    "crossDomain": true,
+    "caseStudyId": "cs-d5-4",
+    "caseStudyTitle": "Ridgeline Payments contains a ledger failure",
+    "caseStudyBrief": "Ridgeline Payments posts charges to a ledger and runs fraud checks beside checkout. Timeouts have produced duplicate charges and exhausted a shared pool. ECS tasks can deadlock while process checks stay green, and Lambda consumers must not assume one retry count.",
+    "stem": "Ridgeline's ECS tasks stay in service when the application deadlocks because only the process check is used. A Lambda function is invoked asynchronously for receipts, and a separate event-source mapping reads a stream. Both have duplicated ledger posts. The team wants one hard-coded retry count for every path and does not want to change the payment write. Which design is sound?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Replace tasks that fail the load balancer health check, keep deployment rollback as a separate control, verify current Lambda retry behavior for asynchronous invocations and for the stream mapping separately, and make the payment write idempotent.",
+        "correct": true,
+        "why": "The health signal matches the deadlock. The two Lambda paths are not one count. Idempotency makes redelivery safe. Verify counts instead of inventing them."
+      },
+      {
+        "id": "b",
+        "text": "Rely on EC2 status checks only, and set the same retry count on the synchronous caller, the asynchronous function, and the stream mapping.",
+        "correct": false,
+        "why": "Status checks miss a wedged application. One count does not describe the different Lambda mechanisms."
+      },
+      {
+        "id": "c",
+        "text": "Turn health checks off so tasks are not restarted, and remove idempotency so the write stays simple.",
+        "correct": false,
+        "why": "Disabling checks leaves the deadlock in service. Removing idempotency makes duplicates worse."
+      },
+      {
+        "id": "d",
+        "text": "Use the ECS deployment circuit breaker as the control that replaces a task which deadlocks a week after a good deploy.",
+        "correct": false,
+        "why": "The circuit breaker judges a deployment. Steady-state replacement handles a task that becomes unhealthy later."
+      }
+    ],
+    "rationale": "Self-healing starts with the health check that can see the failure, then replaces the task. Lambda synchronous calls, asynchronous invocations, and stream mappings retry differently. Verify current behavior and do not encode a memorized count. Duplicate posts stop when the write is idempotent, not when retries are forbidden by wish.",
+    "decisiveClues": [
+      "Process check stays green",
+      "Async Lambda and a stream mapping",
+      "One hard-coded retry count",
+      "Duplicate ledger posts"
+    ],
+    "services": [
+      "Amazon ECS",
+      "AWS Lambda",
+      "Elastic Load Balancing",
+      "Amazon EC2 Auto Scaling"
+    ],
+    "sources": [
+      {
+        "title": "What is Amazon EC2 Auto Scaling?",
+        "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"
+      },
+      {
+        "title": "How Lambda handles errors and retries with asynchronous invocation",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html"
+      },
+      {
+        "title": "SAP-C03 Domain 5",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+      }
+    ],
+    "estimatedMinutes": 4,
+    "tags": [
+      "ecs",
+      "lambda",
+      "health-checks",
+      "idempotency"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-040",
+    "primarySkillId": "5.4.4",
+    "skillIds": [
+      "5.4.4"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.4"
+    ],
+    "type": "multi",
+    "difficulty": "advanced",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Select TWO statements about automatic replacement and Lambda retries that are safe to teach.",
+    "selectCount": 2,
+    "options": [
+      {
+        "id": "a",
+        "text": "An Auto Scaling group using ELB health checks can replace instances that fail the load balancer check, which EC2 status checks alone may not do.",
+        "correct": true,
+        "why": "Status checks miss an application that is up and not serving. The grace period still has to cover boot. Verify its current behavior."
+      },
+      {
+        "id": "b",
+        "text": "Lambda asynchronous retries, errors returned to a synchronous caller, and stream event-source mapping retries are different mechanisms. Verify current behavior before you depend on a count.",
+        "correct": true,
+        "why": "One memorized count will be wrong for at least one of these paths."
+      },
+      {
+        "id": "c",
+        "text": "Amazon ECS never replaces a task that fails its health check.",
+        "correct": false,
+        "why": "The service scheduler replaces tasks that fail the health check you configured."
+      },
+      {
+        "id": "d",
+        "text": "The ECS deployment circuit breaker and steady-state replacement of an unhealthy task are the same control.",
+        "correct": false,
+        "why": "The circuit breaker rolls back a bad deployment. Steady-state replacement handles a task that fails later."
+      },
+      {
+        "id": "e",
+        "text": "Synchronous Lambda invocations are queued and retried by Lambda the same way as asynchronous events.",
+        "correct": false,
+        "why": "Synchronous errors go back to the caller. Any retry is the caller's policy, not the async event queue."
+      }
+    ],
+    "rationale": "Teach the health signal and the distinct retry paths. Do not invent a retry count. Do not collapse ECS deployment rollback into ordinary task replacement.",
+    "decisiveClues": [
+      "Select TWO",
+      "No numeric retry count",
+      "ELB versus status checks",
+      "Sync versus async versus streams"
+    ],
+    "services": [
+      "Amazon EC2 Auto Scaling",
+      "Amazon ECS",
+      "AWS Lambda"
+    ],
+    "sources": [
+      {
+        "title": "How Lambda handles errors and retries with asynchronous invocation",
+        "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html"
+      },
+      {
+        "title": "SAP-C03 Domain 5",
+        "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "lambda",
+      "asg",
+      "ecs"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-041",
+    "primarySkillId": "5.4.5",
+    "skillIds": [
+      "5.4.5"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.4"
+    ],
+    "type": "single",
+    "difficulty": "advanced",
+    "scenarioLength": "medium",
+    "scenarioHeavy": true,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Copperline Transit wants one Systems Manager Automation document, running as administrator, to patch every instance immediately, revoke any security group rule that Config flags, and set desired capacity to whatever an event payload says. Leadership wants those tasks automated without taking the whole fleet down or accepting an unbounded payload. What should the architect require?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Split the work into Patch Manager on a maintenance window with a concurrency limit, a scoped remediation document that asks for approval when traffic is at risk, and a scaling document that refuses capacities above a documented maximum.",
+        "correct": true,
+        "why": "Each task has a different safety constraint. Separate least-privilege documents can enforce them."
+      },
+      {
+        "id": "b",
+        "text": "Keep the single administrator document so the on-call path stays simple, and log the payload afterward.",
+        "correct": false,
+        "why": "A log does not prevent an unbounded privileged change."
+      },
+      {
+        "id": "c",
+        "text": "Replace the documents with an SCP that patches instances, edits security groups, and sets desired capacity.",
+        "correct": false,
+        "why": "SCPs filter APIs. They do not patch or scale."
+      },
+      {
+        "id": "d",
+        "text": "Patch every instance at once outside a window, and allow the payload to set any desired capacity.",
+        "correct": false,
+        "why": "Unconstrained concurrency and uncapped capacity are the outages leadership wants to prevent."
+      }
+    ],
+    "rationale": "Automation is acceptable inside the constraint of the task. Windows and concurrency protect patching. Approval protects a risky rule change. A maximum protects scaling. One admin document provides none of those stops.",
+    "decisiveClues": [
+      "One admin document",
+      "Immediate fleet-wide patching",
+      "Capacity payload is unbounded"
+    ],
+    "services": [
+      "AWS Systems Manager",
+      "AWS Config",
+      "Amazon EC2 Auto Scaling",
+      "Amazon EventBridge"
+    ],
+    "sources": [
+      {
+        "title": "What is AWS Systems Manager?",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html"
+      }
+    ],
+    "estimatedMinutes": 3,
+    "tags": [
+      "runbooks",
+      "patch-manager",
+      "automation"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  },
+  {
+    "id": "q-d5-042",
+    "primarySkillId": "5.4.5",
+    "skillIds": [
+      "5.4.5"
+    ],
+    "primaryDomainId": "d5",
+    "domainIds": [
+      "d5"
+    ],
+    "taskIds": [
+      "5.4"
+    ],
+    "type": "single",
+    "difficulty": "intermediate",
+    "scenarioLength": "short",
+    "scenarioHeavy": false,
+    "crossDomain": false,
+    "caseStudyId": null,
+    "caseStudyTitle": null,
+    "caseStudyBrief": null,
+    "stem": "Which decision rule best describes an automated runbook for patching, remediation, or scaling?",
+    "selectCount": 1,
+    "options": [
+      {
+        "id": "a",
+        "text": "Use a separate idempotent document per task, with a least-privilege role, a concurrency or capacity cap, and an approval when the change can disrupt users.",
+        "correct": true,
+        "why": "The safety constraint is part of the runbook. Patching, remediation, and scaling do not share one unbounded document."
+      },
+      {
+        "id": "b",
+        "text": "Run every document as the root user so authorization never fails.",
+        "correct": false,
+        "why": "Root removes the least-privilege boundary the automation needs."
+      },
+      {
+        "id": "c",
+        "text": "A successful run does not need an execution log if the metric recovered.",
+        "correct": false,
+        "why": "You still need to know what changed, especially when the runbook was wrong."
+      },
+      {
+        "id": "d",
+        "text": "An EventBridge schedule removes the need for a maintenance window or a concurrency limit.",
+        "correct": false,
+        "why": "A schedule only chooses when to start. It does not limit blast radius."
+      }
+    ],
+    "rationale": "The exam wants the stop condition: which instances, which API, what maximum, and who approves a disruptive step. Starting the document from EventBridge or a maintenance window does not replace those limits.",
+    "decisiveClues": [
+      "Patching, remediation, and scaling are different tasks",
+      "Least privilege and a cap",
+      "A schedule is not a blast-radius control"
+    ],
+    "services": [
+      "AWS Systems Manager",
+      "Amazon EventBridge"
+    ],
+    "sources": [
+      {
+        "title": "What is AWS Systems Manager?",
+        "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html"
+      },
+      {
+        "title": "What is Amazon EventBridge?",
+        "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html"
+      }
+    ],
+    "estimatedMinutes": 2,
+    "tags": [
+      "runbooks",
+      "automation"
+    ],
+    "version": 1,
+    "explanationVersion": 1,
+    "verificationStatus": "reviewed",
+    "lastReviewed": "2026-11-28",
+    "contentKind": "original-practice"
+  }
+]

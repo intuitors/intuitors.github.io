@@ -1,0 +1,501 @@
+[
+  {
+    "id": "fc-d4-001",
+    "skillIds": [
+      "4.1.1"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "What decides whether two applications belong in the same migration wave?",
+    "back": "A shared cutover boundary, not a server count. Shared databases, file shares the jobs mount, and synchronous calls inside a user request move together. Foundations such as identity and connectivity come first or are built in the landing zone. Use a low-risk system to prove that zone before revenue anchors.",
+    "tags": [
+      "waves",
+      "dependencies"
+    ],
+    "kind": "decision-rule",
+    "services": [
+      "AWS Migration Hub"
+    ]
+  },
+  {
+    "id": "fc-d4-002",
+    "skillIds": [
+      "4.1.2"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "How should you separate AWS Transform MGN from the broader AWS Transform name?",
+    "back": "AWS Transform MGN, formerly Application Migration Service, is continuous block-level rehost onto EC2: replicate, test while the source stays live, cut over, then finalize. Finalize stops replication. The Transform MGN FAQ checked on 28 November 2026 says AWS Transform is the broader workflow that can drive that rehost, and that the MGN console remains the hands-on path. Do not treat the names as one refactor engine. Supported operating systems still need a current page. This area is needs-review.",
+    "tags": [
+      "mgn",
+      "transform",
+      "needs-review"
+    ],
+    "kind": "comparison",
+    "services": [
+      "AWS Transform MGN",
+      "AWS Transform"
+    ]
+  },
+  {
+    "id": "fc-d4-003",
+    "skillIds": [
+      "4.1.3"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "When do you pick DMS instead of DataSync?",
+    "back": "DMS moves databases, including full load and change data capture, so a short write fence can finish a cutover onto RDS or Aurora. Heterogeneous engines also need schema and SQL conversion. DataSync moves files and objects, such as NFS, SMB, or HDFS, to S3, EFS, or FSx, including a final incremental sync. Do not use DataSync as transactional capture, or DMS as the tool for a large unstructured share.",
+    "tags": [
+      "dms",
+      "datasync"
+    ],
+    "kind": "comparison",
+    "services": [
+      "AWS Database Migration Service",
+      "AWS DataSync"
+    ]
+  },
+  {
+    "id": "fc-d4-004",
+    "skillIds": [
+      "4.1.4"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "What requirement makes replatform a better fit than rehost or refactor?",
+    "back": "Choose replatform when behavior can stay, the managed service supports the engine or runtime, and the goal is less patching or less undifferentiated operations. Typical targets are RDS or Aurora, ECS, and Lambda only when the job is short and event-shaped. Rehost if the platform cannot change. Refactor if a named capability must release independently.",
+    "tags": [
+      "replatform"
+    ],
+    "kind": "decision-rule",
+    "services": [
+      "Amazon RDS",
+      "Amazon Aurora",
+      "Amazon ECS",
+      "AWS Lambda"
+    ]
+  },
+  {
+    "id": "fc-d4-005",
+    "skillIds": [
+      "4.1.5"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "Why does a strangler extraction fail if services still share tables?",
+    "back": "A shared database keeps the release trains coupled. The new capability needs a facade so only its traffic moves, and a store it owns so the monolith stops writing that data. Dual-run until results match, then retire that path. A big-bang rewrite or a service count without data ownership is not the pattern.",
+    "tags": [
+      "strangler",
+      "microservices"
+    ],
+    "kind": "exam-trap",
+    "services": [
+      "Amazon API Gateway"
+    ]
+  },
+  {
+    "id": "fc-d4-006",
+    "skillIds": [
+      "4.1.6"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "How do you choose preserve versus refactor for a mainframe slice?",
+    "back": "Preserve stable batch on a compatible runtime and prove it with a parallel run that includes month-end jobs and downstream file contracts. Refactor only the transaction families that change often, in slices, with data reconciliation. A successful compile is not equivalence. Verify current AWS Transform packaging after the pattern is chosen.",
+    "tags": [
+      "mainframe"
+    ],
+    "kind": "decision-rule",
+    "services": [
+      "AWS Transform"
+    ]
+  },
+  {
+    "id": "fc-d4-007",
+    "skillIds": [
+      "4.2.1"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "Which disaster recovery pattern wins when RPO is tight, RTO allows a launch, and a second full stack is refused?",
+    "back": "Pilot light. Continuous data replication can meet the recovery point while compute is launched at failover. Backup and restore loses if a measured restore or the backup interval misses the targets. Warm standby and active/active lose when the business will not pay for a running second footprint. Active/active is not always best. Multi-AZ is not multi-Region.",
+    "tags": [
+      "pilot-light",
+      "rto",
+      "rpo"
+    ],
+    "kind": "decision-rule",
+    "services": [
+      "AWS Elastic Disaster Recovery",
+      "AWS Backup"
+    ]
+  },
+  {
+    "id": "fc-d4-008",
+    "skillIds": [
+      "4.2.2"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "How is Elastic Disaster Recovery different from AWS Backup and from finalized MGN?",
+    "back": "Elastic Disaster Recovery continuously replicates server blocks into low-cost staging for drills, point-in-time recovery, and failback. AWS Backup stores scheduled recovery points for retention and governance. The RPO is the backup interval, not a replication stream. Finalizing AWS Transform MGN stops replication on purpose. That is a completed migration, not a standing recovery pair.",
+    "tags": [
+      "drs",
+      "backup",
+      "mgn"
+    ],
+    "kind": "comparison",
+    "services": [
+      "AWS Elastic Disaster Recovery",
+      "AWS Backup",
+      "AWS Transform MGN"
+    ]
+  },
+  {
+    "id": "fc-d4-009",
+    "skillIds": [
+      "4.2.3"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "What does Resilience Hub do that a Systems Manager runbook does not?",
+    "back": "Resilience Hub assesses an application against the RTO and RPO you set and recommends gaps. It does not inject failure and it does not replicate data. Systems Manager Automation runbooks execute the approved steps under an IAM role, ideally from a surviving Region. Fault Injection Service is the injector. None of the three is a substitute for the others.",
+    "tags": [
+      "resilience-hub",
+      "runbooks"
+    ],
+    "kind": "comparison",
+    "services": [
+      "AWS Resilience Hub",
+      "AWS Systems Manager",
+      "AWS Fault Injection Service"
+    ]
+  },
+  {
+    "id": "fc-d4-010",
+    "skillIds": [
+      "4.2.4"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "Why is a Multi-AZ deployment not a multi-Region failover design?",
+    "back": "Multi-AZ is synchronous redundancy inside one Region. It does not survive regional loss. A cross-Region read replica is asynchronous. Promoting it includes lag, so its RPO is not the Multi-AZ standby's RPO. Clients still need a path: Route 53 failover is cache-dependent, Global Accelerator fits stable IPs, and Application Recovery Controller is a deliberate control plane. Verify ARC docs and do not invent quotas.",
+    "tags": [
+      "multi-az",
+      "multi-region"
+    ],
+    "kind": "exam-trap",
+    "services": [
+      "Amazon Route 53",
+      "AWS Global Accelerator",
+      "Amazon Application Recovery Controller"
+    ]
+  },
+  {
+    "id": "fc-d4-011",
+    "skillIds": [
+      "4.2.5"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "What evidence shows a disaster recovery test met its targets?",
+    "back": "A timed business transaction in the recovery environment, and the age of the newest data present, compared with the customer's RTO and RPO. Instance launch screenshots are not enough. Resilience Hub keeps the assessment against those targets. It does not replace the drill. Test writer fencing and failback separately. There is no AWS default RTO for a pattern.",
+    "tags": [
+      "dr-test"
+    ],
+    "kind": "concept",
+    "services": [
+      "AWS Resilience Hub"
+    ]
+  },
+  {
+    "id": "fc-d4-012",
+    "skillIds": [
+      "4.2.6"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "Why is a multi-AZ EKS or ECS cluster not regional disaster recovery?",
+    "back": "Zonal spread and pod or task restart survive node and Availability Zone loss inside one Region. A regional design needs a second cluster, a way to pull the same images, secrets and config, and a data store whose RPO you can actually meet. A namespace in the same cluster is not a second Region. Active/active pods against one regional database are not an honest active/active pattern.",
+    "tags": [
+      "eks",
+      "ecs"
+    ],
+    "kind": "exam-trap",
+    "services": [
+      "Amazon EKS",
+      "Amazon ECS"
+    ]
+  },
+  {
+    "id": "fc-d4-013",
+    "skillIds": [
+      "4.3.1"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "What does centralized AWS Backup governance include that a local snapshot does not?",
+    "back": "Organizations backup policies and a delegated administrator so accounts inherit frequency, retention, and copy into a security-owned vault. Cross-account and cross-Region copies answer different losses. KMS key policy must let the destination restore. Monitor copy jobs. A copy is not immutable until a vault lock is added, and Backup is not continuous block replication.",
+    "tags": [
+      "aws-backup",
+      "organizations"
+    ],
+    "kind": "concept",
+    "services": [
+      "AWS Backup",
+      "AWS Organizations",
+      "AWS KMS"
+    ]
+  },
+  {
+    "id": "fc-d4-014",
+    "skillIds": [
+      "4.3.2"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "Where does the recovery-time clock start and stop in a failover test?",
+    "back": "Start at the injected or declared failure, often a Fault Injection Service experiment with a stop condition. Stop when the business transaction succeeds on the recovery path, not when a Route 53 health check flips and not at the health-check interval. Point checks at the critical journey. FIS does not store backups. Resilience Hub does not inject the fault.",
+    "tags": [
+      "fis",
+      "route53"
+    ],
+    "kind": "decision-rule",
+    "services": [
+      "AWS Fault Injection Service",
+      "Amazon Route 53"
+    ]
+  },
+  {
+    "id": "fc-d4-015",
+    "skillIds": [
+      "4.3.3"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "How do redundancy, fault tolerance, and self-healing differ?",
+    "back": "Redundancy is extra capacity, such as another Availability Zone. Fault tolerance means the objective is still met while a part is failed. Self-healing replaces the failed part from a health check and a known image or task. Retries need idempotency. Multi-AZ database failover does not undo a bad write or a regional outage, and it is not a backup.",
+    "tags": [
+      "ha",
+      "idempotency"
+    ],
+    "kind": "concept",
+    "services": [
+      "Amazon EC2 Auto Scaling",
+      "Elastic Load Balancing"
+    ]
+  },
+  {
+    "id": "fc-d4-016",
+    "skillIds": [
+      "4.3.4"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "Which lock mode matches a rule that nobody, including root, may shorten retention?",
+    "back": "Compliance mode. S3 Object Lock compliance mode stops deletion or overwrite of a locked version and stops shortening that retention, including by root. Backup Vault Lock and EBS snapshot lock have the same idea for vaults and snapshots. Governance mode still allows a privileged override. Versioning alone is not Object Lock. Do not invent an API that shortens compliance retention.",
+    "tags": [
+      "object-lock",
+      "vault-lock"
+    ],
+    "kind": "exam-trap",
+    "services": [
+      "Amazon S3",
+      "Amazon EBS",
+      "AWS Backup"
+    ]
+  },
+  {
+    "id": "fc-d4-017",
+    "skillIds": [
+      "4.3.5"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "What has to exist before a Fault Injection Service action is evidence?",
+    "back": "A steady-state hypothesis in business metrics, confirmed before injection. Then one action, the smallest targets that can disprove it, a narrow role, and a CloudWatch stop condition. If the hypothesis fails, fix the design. Resilience Hub assesses targets. It does not inject the fault. A template that has never run has not improved resilience.",
+    "tags": [
+      "chaos",
+      "fis"
+    ],
+    "kind": "concept",
+    "services": [
+      "AWS Fault Injection Service",
+      "Amazon CloudWatch"
+    ]
+  },
+  {
+    "id": "fc-d4-018",
+    "skillIds": [
+      "4.2.4"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "What limit should you refuse to memorize for Application Recovery Controller?",
+    "back": "Do not memorize a routing-control quota or an endpoint count as if it were exam arithmetic. ARC is named in task 4.2.4 and is not a separate line on the in-scope services list verified on 2026-11-28. The list is non-exhaustive. Teach the decision: a highly available on/off control and readiness checks, separate from data replication. Verify current ARC documentation before you depend on a control.",
+    "tags": [
+      "arc",
+      "quota"
+    ],
+    "kind": "limit",
+    "services": [
+      "Amazon Application Recovery Controller"
+    ]
+  },
+  {
+    "id": "fc-d4-019",
+    "skillIds": [
+      "4.2.1"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "Compare backup and restore, pilot light, warm standby, and active/active on cost and startup.",
+    "back": "Backup and restore is cheapest and usually slowest. It fits when the backup interval and a tested restore meet the targets. Pilot light pays for data replication and launches compute later. Warm standby pays every month for a scaled-down running stack so scale-up is shorter. Active/active pays to serve both sites and is the most complex. Pick the cheapest pattern that meets the written RTO, RPO, and budget.",
+    "tags": [
+      "dr-patterns"
+    ],
+    "kind": "comparison",
+    "services": [
+      "AWS Backup",
+      "AWS Elastic Disaster Recovery"
+    ]
+  },
+  {
+    "id": "fc-d4-020",
+    "skillIds": [
+      "4.2.4"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "Is a cross-Region read replica the same recovery point as Multi-AZ?",
+    "back": "No. Multi-AZ standby is the synchronous availability path inside a Region. A cross-Region read replica is for read scale and asynchronous copy. Promotion recovers only up to replication lag, which you must measure against the customer's RPO. It is not automatic zonal failover, and a same-Region replica does not survive the Region.",
+    "tags": [
+      "read-replica"
+    ],
+    "kind": "exam-trap",
+    "services": [
+      "Amazon RDS",
+      "Amazon Aurora"
+    ]
+  },
+  {
+    "id": "fc-d4-021",
+    "skillIds": [
+      "4.2.4"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "When does Global Accelerator beat Route 53 failover for disaster recovery?",
+    "back": "Choose Global Accelerator when clients or partners need static anycast IP addresses, or when recovery time cannot depend on resolver caches. Route 53 health checks and failover routing are simpler when TTL behavior is acceptable. Neither service replicates your database. Shift traffic only after data promotion and writer fencing.",
+    "tags": [
+      "global-accelerator",
+      "route53"
+    ],
+    "kind": "comparison",
+    "services": [
+      "AWS Global Accelerator",
+      "Amazon Route 53"
+    ]
+  },
+  {
+    "id": "fc-d4-022",
+    "skillIds": [
+      "4.3.4"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "Why is S3 versioning not a ransomware retention control by itself?",
+    "back": "Versioning keeps prior objects. It does not stop a principal from deleting versions. Object Lock compliance mode adds a retention that is difficult or impossible to shorten, including for root. Put the locked copy in an account production admins do not control, and restore-test a clean point. The newest backup may already be encrypted by the attacker.",
+    "tags": [
+      "versioning",
+      "object-lock"
+    ],
+    "kind": "comparison",
+    "services": [
+      "Amazon S3"
+    ]
+  },
+  {
+    "id": "fc-d4-023",
+    "skillIds": [
+      "4.3.4"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "What is the safe way to talk about shortening compliance-mode retention?",
+    "back": "Say it is difficult or impossible to shorten once the control is in force, including for root on S3 Object Lock compliance mode and for a Backup Vault Lock in compliance mode. Governance mode is the overrideable choice. Do not memorize an API, a support-ticket exception, or a quota that undoes the lock. Practice on a non-production vault before you lock the real retention.",
+    "tags": [
+      "compliance-mode"
+    ],
+    "kind": "limit",
+    "services": [
+      "Amazon S3",
+      "AWS Backup",
+      "Amazon EBS"
+    ]
+  },
+  {
+    "id": "fc-d4-024",
+    "skillIds": [
+      "4.2.1"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "When is active/active the wrong disaster recovery answer?",
+    "back": "When the budget forbids a second full footprint, when only one region should serve writes, or when the RTO is long enough to launch or scale a cheaper pattern. Active/active also fails if you have no conflict, partition, and capacity design. Use it when both sites must carry traffic or the RTO leaves no startup window and the data model supports that.",
+    "tags": [
+      "active-active"
+    ],
+    "kind": "decision-rule",
+    "services": [
+      "Amazon Route 53",
+      "AWS Global Accelerator"
+    ]
+  },
+  {
+    "id": "fc-d4-025",
+    "skillIds": [
+      "4.1.2",
+      "4.2.2"
+    ],
+    "domainIds": [
+      "d4"
+    ],
+    "front": "A team finalized MGN cutover and calls the result their disaster recovery site. What is wrong?",
+    "back": "Finalize stops replication and removes staging resources. The cutover instance does not keep receiving source writes. Ongoing recovery, non-disruptive drills, point-in-time launch, and failback are Elastic Disaster Recovery. Use MGN when the source should be left behind. Use DRS when the source must remain recoverable. Verify the Transform versus MGN name boundary separately.",
+    "tags": [
+      "mgn",
+      "drs"
+    ],
+    "kind": "exam-trap",
+    "services": [
+      "AWS Transform MGN",
+      "AWS Elastic Disaster Recovery"
+    ]
+  }
+]

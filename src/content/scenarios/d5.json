@@ -1,0 +1,761 @@
+[
+  {
+    "id": "sc-d5-01",
+    "title": "Gate the Harborline baseline before it exists",
+    "industry": "Logistics",
+    "domainIds": ["d5"],
+    "skillIds": ["5.1.1", "5.1.2", "5.1.3"],
+    "minutes": 25,
+    "difficulty": "advanced",
+    "company": "Harborline Logistics",
+    "context": "Harborline Logistics vends a member account for each regional freight office. Squads want shared VPC and IAM baselines in TypeScript. Security will approve a release only from a CloudFormation change set. Last month a console edit made a document bucket public, and a database password was found in a template parameter.",
+    "existingArchitecture": "Each office copies a YAML file by hand. There is no synthesis step, no Hook, and no Config rule on S3 public access. The Aurora password is a NoEcho parameter that still appears in pipeline logs. An SCP denies a few unused APIs and is described internally as the compliance program.",
+    "painPoints": [
+      "New accounts miss the baseline until someone remembers to clone a stack.",
+      "Reviewers see a TypeScript diff proposal and cannot tell which resources will be replaced.",
+      "Public buckets are discovered by customers, not by a control.",
+      "Rotating the database password means editing the template."
+    ],
+    "requirements": {
+      "functional": [
+        "Squads author the shared baseline in TypeScript.",
+        "Every new workload account receives the same logging roles."
+      ],
+      "nonFunctional": [
+        "A reviewer can see resource replacements before execute.",
+        "A noncompliant bucket create from CloudFormation fails before the bucket exists."
+      ],
+      "security": [
+        "Console edits that make an existing bucket public are still detected.",
+        "The database password is rotatable and is not stored in the template."
+      ],
+      "cost": [
+        "Do not invent a price difference to choose the secret store.",
+        "Do not deploy the baseline into Regions the company does not operate."
+      ],
+      "operations": [
+        "Policy failures must name which control fired: synth, stack operation, or drift."
+      ],
+      "constraints": [
+        "Workload accounts are member accounts in an organization.",
+        "The management account does not run the freight application."
+      ],
+      "exclusions": [
+        "Do not use an SCP as a resource factory or as a drift detector.",
+        "Do not ban the CDK in order to avoid reviewing templates."
+      ]
+    },
+    "diagram": {
+      "summary": "A committed CDK app is synthesized, checked, deployed through a Hook, and then watched by Config.",
+      "nodes": [
+        {"id": "repo", "label": "Baseline repository", "detail": "TypeScript CDK app. No secret values."},
+        {"id": "cdk", "label": "CDK synthesis", "detail": "Emits a CloudFormation template."},
+        {"id": "aspects", "label": "CDK Aspects", "detail": "Fail synth on disallowed bucket properties."},
+        {"id": "changeset", "label": "Change set", "detail": "Shows replacements before execute."},
+        {"id": "hooks", "label": "CloudFormation Hooks", "detail": "FAIL mode during the stack operation."},
+        {"id": "config", "label": "AWS Config", "detail": "Detects public buckets that already exist."}
+      ],
+      "edges": [
+        {"from": "repo", "to": "cdk", "label": "commit"},
+        {"from": "cdk", "to": "aspects", "label": "visit constructs"},
+        {"from": "aspects", "to": "changeset", "label": "template"},
+        {"from": "changeset", "to": "hooks", "label": "execute"},
+        {"from": "hooks", "to": "config", "label": "live resources"}
+      ]
+    },
+    "decisions": [
+      {
+        "id": "sc-d5-01-d1",
+        "exerciseType": "select-service",
+        "prompt": "Harborline wants TypeScript baselines and a visible replacement plan before any resource changes. Which standard should the platform adopt?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Full credit only if both TypeScript authoring and a change-set review are kept.",
+          "technicalCorrectness": "CDK must be described as synthesizing CloudFormation, not as a separate deployer.",
+          "security": "The answer must leave IAM and replacement behavior visible to the reviewer.",
+          "resilience": "Stateful replacement must be something the change set can show before execute.",
+          "performance": "Authoring choice is not a runtime performance claim. Do not reward a claim that CDK makes the VPC faster.",
+          "cost": "Do not award points for an invented tool price.",
+          "operations": "Reviewers need one artifact, the change set, rather than a screenshot or a language diff alone.",
+          "tradeoffReasoning": "Credit an explicit note that construct defaults can be broader than a hand-written policy unless the template is reviewed."
+        },
+        "options": [
+          {"id": "a", "text": "Author the baseline as a CDK app, synthesize CloudFormation, and make the change set the approval record before execute.", "correct": true, "points": 2, "feedback": "This keeps the language the squads want and the declarative preview security requires."},
+          {"id": "b", "text": "Deploy with the CDK and approve only the TypeScript diff, because synthesis is optional.", "correct": false, "points": 0, "feedback": "Synthesis is how the CDK deploys. A language diff hides replacements."},
+          {"id": "c", "text": "Have each office click the VPC console and store a screenshot.", "correct": false, "points": 0, "feedback": "Screenshots are not a desired state and will drift on the next account."},
+          {"id": "d", "text": "Attach an SCP that creates the VPC and the IAM roles.", "correct": false, "points": 0, "feedback": "An SCP cannot create resources and does not show a change set."}
+        ]
+      },
+      {
+        "id": "sc-d5-01-d2",
+        "exerciseType": "order-flow",
+        "prompt": "Order these controls from the earliest point in the authoring path to the latest detection of a resource that already exists.",
+        "selection": "order",
+        "selectCount": 5,
+        "maxPoints": 2,
+        "correctOrder": ["e", "b", "d", "c", "a"],
+        "idealRubric": {
+          "requirementCoverage": "Full credit only for the sequence commit, synth check, change-set review, Hook, then Config.",
+          "technicalCorrectness": "Aspects see constructs before a stack exists. Hooks see the stack operation. Config sees live resources.",
+          "security": "A later detective control must not be placed before the create it cannot prevent.",
+          "resilience": "The change set stays before execute so a replacement is not discovered by an outage.",
+          "performance": "Ordering is about control timing, not about making the deploy faster by skipping the Hook.",
+          "cost": "No cost number is required. Do not reorder controls to chase an invented price.",
+          "operations": "On-call should be able to say which stage failed. A swapped order makes the runbook lie.",
+          "tradeoffReasoning": "Credit a note that WARN mode could sit in the same Hook position during a migration, but FAIL is the steady state for public buckets."
+        },
+        "options": [
+          {"id": "a", "text": "AWS Config evaluates an existing bucket and can start remediation.", "correct": true, "points": 0, "feedback": "Last. Config cannot run before the resource exists."},
+          {"id": "b", "text": "A CDK Aspect fails synthesis when Block Public Access is off.", "correct": true, "points": 0, "feedback": "Second. The Aspect runs as the app synthesizes, after the commit and before a human reads the change set."},
+          {"id": "c", "text": "A CloudFormation Hook in FAIL mode rejects the stack operation.", "correct": true, "points": 0, "feedback": "Fourth. The Hook runs when CloudFormation processes the change, after the change set is approved."},
+          {"id": "d", "text": "Security reviews the CloudFormation change set.", "correct": true, "points": 0, "feedback": "Third. The change set exists only after a template has been synthesized."},
+          {"id": "e", "text": "A developer commits the CDK app.", "correct": true, "points": 0, "feedback": "First. Nothing else in this list runs before there is a revision to synthesize."}
+        ]
+      },
+      {
+        "id": "sc-d5-01-d3",
+        "exerciseType": "find-flaw",
+        "prompt": "A draft stores the Aurora password in a template parameter and says the existing SCP will find buckets that were made public in the console last week. Which finding should reject the draft?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Reject the draft for both the embedded secret and the misuse of the SCP as a drift detector.",
+          "technicalCorrectness": "Secrets Manager rotation plus a dynamic reference, and Config for the existing bucket, are the matching controls.",
+          "security": "A parameter in the template is still a secret in logs and history even if marked hidden.",
+          "resilience": "Rotation must not require a stack edit that can replace the database.",
+          "performance": "Do not accept a finding that is only about synth speed.",
+          "cost": "Do not accept a finding that picks Parameter Store because of an invented price.",
+          "operations": "The operator must be able to rotate without a template commit.",
+          "tradeoffReasoning": "An SCP may still deny an API, but that does not repair last week's bucket or hold the password."
+        },
+        "options": [
+          {"id": "a", "text": "The password is in the delivery path, and an SCP does not detect or repair an already-public bucket. Use Secrets Manager with rotation and a reference, and Config for the live bucket.", "correct": true, "points": 2, "feedback": "Those are the two broken requirements. The SCP can remain for API denies, not for this pair."},
+          {"id": "b", "text": "The draft fails because a CDK app cannot emit a CloudFormation template.", "correct": false, "points": 0, "feedback": "Synthesis is the normal path. That is not the flaw."},
+          {"id": "c", "text": "The draft fails because StackSets are forbidden from targeting an OU.", "correct": false, "points": 0, "feedback": "Service-managed StackSets can target an OU. That is not what this draft got wrong."},
+          {"id": "d", "text": "The draft fails because change sets grant IAM permissions to the pipeline.", "correct": false, "points": 0, "feedback": "A change set is a preview. It does not grant permissions."}
+        ]
+      }
+    ],
+    "modelAnswer": "Standardize on a CDK app whose synthesized CloudFormation template is the reviewed artifact. Require a change set before execute so replacements are visible. Fail synthesis with a CDK Aspect when a bucket omits Block Public Access, and fail the stack operation with a CloudFormation Hook so a bypassed laptop cannot create the bucket. Detect buckets that already exist, including last week's console edit, with AWS Config and a careful remediation. Put the Aurora password in Secrets Manager, rotate it, and pass a dynamic reference rather than a template value. Keep an SCP only for APIs that must be impossible for member-account principals. Do not ask the SCP to create the baseline or to notice drift. If the same IAM baseline must land in every new account and operating Region, deploy that template with a service-managed StackSet and leave application artifact promotion out of it.",
+    "alternatives": [
+      {"name": "Hand-written templates only", "note": "Meets the change-set review and drops the TypeScript requirement. Acceptable only if squads abandon the language constraint."},
+      {"name": "Config remediation with no Hook", "note": "Finds the public bucket after it exists. It does not meet the requirement to fail the CloudFormation create first."}
+    ],
+    "sources": [
+      {"title": "What is AWS CloudFormation?", "url": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html"},
+      {"title": "What is the AWS CDK?", "url": "https://docs.aws.amazon.com/cdk/v2/guide/home.html"},
+      {"title": "What is AWS Secrets Manager?", "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html"},
+      {"title": "SAP-C03 Domain 5", "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"}
+    ]
+  },
+  {
+    "id": "sc-d5-02",
+    "title": "Promote one Lumen checkout digest and take it back",
+    "industry": "Retail",
+    "domainIds": ["d5"],
+    "skillIds": ["5.2.2", "5.2.3", "5.2.5"],
+    "minutes": 30,
+    "difficulty": "advanced",
+    "company": "Lumen and Co",
+    "context": "Lumen and Co builds the checkout container in a shared-services account and runs it on Amazon ECS in a separate production account. A bad release must shift traffic back to the previous task set when a CloudWatch alarm fires. Auditors found a production administrator access key in CodeBuild and found that encryption was disabled because production could not decrypt the artifact.",
+    "existingArchitecture": "CodeBuild in the shared-services account pushes an image, then uses a long-lived access key to force a new ECS deployment in production. There is no signature check. A vulnerability scan runs the next morning against whatever digest is serving. The ECS service uses a rolling update and deletes tasks as it goes. The KMS key policy names only the shared-services account.",
+    "painPoints": [
+      "Production sometimes runs a digest that CI never scanned.",
+      "The admin key can change more than the checkout service.",
+      "Rollback requires another build from yesterday's commit.",
+      "Turning off encryption was the only way the last deploy succeeded."
+    ],
+    "requirements": {
+      "functional": [
+        "One image digest is built and then promoted.",
+        "A small share of traffic hits the new task set before the rest."
+      ],
+      "nonFunctional": [
+        "If the alarm fires, traffic returns to the previous task set without a rebuild.",
+        "Extra tasks during the overlap are acceptable."
+      ],
+      "security": [
+        "No long-lived production access key.",
+        "The promoted digest is scanned with the Inspector path the security team requires and is signature-checked.",
+        "The artifact stays encrypted."
+      ],
+      "cost": [
+        "Do not keep a second full environment after the bake window.",
+        "Do not rebuild in every account to avoid a KMS policy change."
+      ],
+      "operations": [
+        "A human approval happens before the production assume-role.",
+        "The deploy role can update the ECS service and cannot administer the account."
+      ],
+      "constraints": [
+        "Checkout is Amazon ECS, not EC2 in-place and not Lambda.",
+        "Confirm ECR scanning mode rather than assuming basic scanning is Inspector."
+      ],
+      "exclusions": [
+        "Do not grant access with an SCP.",
+        "Do not treat an EC2 one-at-a-time configuration as an ECS canary."
+      ]
+    },
+    "diagram": {
+      "summary": "One digest is built, scanned, and promoted by assume-role into staging and then production.",
+      "nodes": [
+        {"id": "source", "label": "Source revision", "detail": "Eligible Git host. Confirm CodeCommit only if a new repository is required."},
+        {"id": "build", "label": "CodeBuild", "detail": "Builds one image. No production access key."},
+        {"id": "ecr", "label": "ECR digest", "detail": "Scanned and signed before promotion."},
+        {"id": "pipe", "label": "CodePipeline", "detail": "Tooling account. Approval before production."},
+        {"id": "staging", "label": "Staging deploy role", "detail": "Assumed role. Reads the encrypted artifact."},
+        {"id": "prod", "label": "Production ECS", "detail": "Canary shift between task sets with alarm rollback."}
+      ],
+      "edges": [
+        {"from": "source", "to": "build", "label": "revision"},
+        {"from": "build", "to": "ecr", "label": "push digest"},
+        {"from": "ecr", "to": "pipe", "label": "artifact"},
+        {"from": "pipe", "to": "staging", "label": "assume role"},
+        {"from": "staging", "to": "prod", "label": "approved promotion"}
+      ]
+    },
+    "decisions": [
+      {
+        "id": "sc-d5-02-d1",
+        "exerciseType": "identity",
+        "prompt": "How should the tooling-account pipeline be allowed to deploy into production?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "The production identity is an assumable deploy role, and the admin key is removed.",
+          "technicalCorrectness": "Trust is the pipeline role, not account root, and the role is scoped to the ECS deploy.",
+          "security": "KMS and the artifact policy must allow that role or the team will disable encryption again.",
+          "resilience": "Losing the tooling role stops promotion. It must not be replaced by embedding root keys for availability.",
+          "performance": "Identity design is not a reason to skip the canary bake.",
+          "cost": "Do not keep the access key because rotating it looks cheaper than a role.",
+          "operations": "Approval stays in front of the production assume-role.",
+          "tradeoffReasoning": "A narrower role can fail a deploy that an admin key would have forced through. That failure is the control."
+        },
+        "options": [
+          {"id": "a", "text": "Delete the access key. Let the pipeline role assume a production role scoped to the ECS deploy, and allow that role on the artifact store and the KMS key.", "correct": true, "points": 2, "feedback": "Assume-role plus decrypt is the least-privilege path that still promotes the same digest."},
+          {"id": "b", "text": "Keep the administrator access key in Parameter Store so it is encrypted at rest.", "correct": false, "points": 0, "feedback": "Storage does not reduce what the key can do."},
+          {"id": "c", "text": "Put the production account root key in a pipeline variable for break-glass on every deploy.", "correct": false, "points": 0, "feedback": "Root on every deploy is not break-glass. It is the standing credential."},
+          {"id": "d", "text": "Attach an SCP that grants the pipeline AdministratorAccess.", "correct": false, "points": 0, "feedback": "SCPs do not grant permissions."}
+        ]
+      },
+      {
+        "id": "sc-d5-02-d2",
+        "exerciseType": "deployment",
+        "prompt": "Checkout runs on ECS. Traffic must move first in a small share, and an alarm must put all traffic back on the previous task set. Which deployment matches that rollback?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Small first shift and traffic return to a retained task set are both required.",
+          "technicalCorrectness": "ECS CodeDeploy blue/green with a canary configuration is the mechanism. Rolling is not that mechanism.",
+          "security": "The new task set must be the signed digest, not a rebuild started because the alarm fired.",
+          "resilience": "Deleting the old task set at the start removes the rollback the alarm needs.",
+          "performance": "The canary limits how many shoppers see a bad release. Overlap capacity is explicitly allowed.",
+          "cost": "Overlap is temporary. Leaving the blue environment up forever fails the cost note.",
+          "operations": "The alarm must measure the new task set, or it will miss the canary or fire on the old one.",
+          "tradeoffReasoning": "EC2 in-place names are a trap because the platform is ECS."
+        },
+        "options": [
+          {"id": "a", "text": "Use CodeDeploy blue/green on ECS with a canary shift, keep the original task set through the bake, and shift traffic back if the alarm fires.", "correct": true, "points": 2, "feedback": "This is the ECS traffic-shift rollback. The previous task set is still there."},
+          {"id": "b", "text": "Use an ECS rolling update and rebuild yesterday's source when the alarm fires.", "correct": false, "points": 0, "feedback": "Rolling does not return traffic to a retained task set, and a rebuild is a new artifact."},
+          {"id": "c", "text": "Apply an EC2 one-at-a-time configuration and call it an ECS canary.", "correct": false, "points": 0, "feedback": "That configuration is not ECS canary traffic shifting."},
+          {"id": "d", "text": "Shift all traffic at once and delete the previous task set immediately.", "correct": false, "points": 0, "feedback": "There is no small first share and no retained target for the alarm."}
+        ]
+      },
+      {
+        "id": "sc-d5-02-d3",
+        "exerciseType": "deployment",
+        "prompt": "Select TWO rules that must be true before the production assume-role runs.",
+        "selection": "multi",
+        "selectCount": 2,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Both the same scanned digest and the signature check are required before production.",
+          "technicalCorrectness": "Inspector enhanced scanning is confirmed rather than assumed to be basic scanning. The digest does not change between accounts.",
+          "security": "A scan report the next morning is not a gate. An unsigned digest must not be admitted.",
+          "resilience": "Promotion of the approved digest is what makes the rollback target meaningful.",
+          "performance": "Scanning adds release time on purpose. Do not move it after customers are served.",
+          "cost": "Rebuilding in production to avoid a copy is not a cost win. It is a different artifact.",
+          "operations": "The pipeline fails closed on the security team's policy. Do not invent a CVSS number.",
+          "tradeoffReasoning": "Signing and scanning answer different questions. Credit only if both are selected, not one of them plus a rebuild."
+        },
+        "options": [
+          {"id": "a", "text": "The image digest has passed the team's vulnerability policy using ECR scanning integrated with Amazon Inspector, after the scanning mode is confirmed.", "correct": true, "points": 1, "feedback": "The gate is before promotion, on the digest that will be deployed."},
+          {"id": "b", "text": "The same digest is signed, and production will verify that signature.", "correct": true, "points": 1, "feedback": "Scanning does not prove the cluster will run those bytes."},
+          {"id": "c", "text": "Production rebuilds from the main branch so it does not need the tooling digest.", "correct": false, "points": 0, "feedback": "A rebuild breaks promotion and can ship unscanned bytes."},
+          {"id": "d", "text": "The morning-after scan of whatever is already serving is the only acceptance test.", "correct": false, "points": 0, "feedback": "Customers already ran the bad image."},
+          {"id": "e", "text": "The signing private key is copied into the image so nodes can read it.", "correct": false, "points": 0, "feedback": "The key must stay out of the artifact."}
+        ]
+      }
+    ],
+    "modelAnswer": "Build the checkout image once in the shared-services account. Scan that digest with ECR image scanning on the Inspector path security requires, confirm basic versus enhanced mode, and fail promotion on the written policy without inventing a score. Sign the digest and verify it before production. Keep the artifact encrypted. Replace the administrator access key with a production role the pipeline assumes, scoped to the ECS deployment, and allow that role in the bucket or repository policy and the KMS key policy. Approve before the production assume-role. Deploy with CodeDeploy blue/green on ECS using a canary traffic shift, leave the original task set in place during the bake, and return traffic if the alarm on the new task set fires. Do not roll back by rebuilding yesterday's commit, and do not describe an EC2 in-place configuration as this canary.",
+    "alternatives": [
+      {"name": "Per-account rebuild", "note": "Avoids cross-account decrypt and fails the same-digest requirement. Auditors would still see a different artifact in production."},
+      {"name": "ECS rolling update with a fast rollback commit", "note": "Uses less overlap capacity and cannot put traffic back on a retained task set. The stem allows overlap and requires that return."}
+    ],
+    "sources": [
+      {"title": "What is AWS CodePipeline?", "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html"},
+      {"title": "Scan images for software vulnerabilities in Amazon ECR", "url": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html"},
+      {"title": "Working with deployment configurations in CodeDeploy", "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html"},
+      {"title": "SAP-C03 Domain 5", "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"}
+    ]
+  },
+  {
+    "id": "sc-d5-03",
+    "title": "See the Pellucid claims path and the promise",
+    "industry": "Insurance",
+    "domainIds": ["d5"],
+    "skillIds": ["5.3.1", "5.3.3", "5.3.6", "5.3.7"],
+    "minutes": 25,
+    "difficulty": "advanced",
+    "company": "Pellucid Mutual",
+    "context": "Pellucid Mutual's claims API calls pricing and a policy database across two accounts. The load balancer latency alarm fires, three log formats share no id, and nobody can name the slow hop. The product owner will write a monthly latency target. An engineer wants to type 99.99 into Application Signals because it sounds like a default. Overnight releases have also broken the claimant status page when no one was browsing, while CPU stayed idle.",
+    "existingArchitecture": "Each account keeps its own CloudWatch log group with a different request id field. There are no traces. A CPU alarm pages the claims team. Logs expire in the hot tier on a date chosen by the application team, and investigators in the security account cannot read them. There is no canary and no real-user telemetry. Application Signals is not enabled.",
+    "painPoints": [
+      "Incidents end with a guess about pricing versus the database.",
+      "The status page can be broken all night without a page.",
+      "A proposed SLO number was copied from a talk.",
+      "Security cannot investigate without an admin role in every account."
+    ],
+    "requirements": {
+      "functional": [
+        "Name the slow dependency on the next latency incident.",
+        "Know whether the claimant status journey works when traffic is near zero."
+      ],
+      "nonFunctional": [
+        "Track a latency SLO the product owner sets, over a window they choose.",
+        "Alert on that promise rather than on CPU."
+      ],
+      "security": [
+        "Investigators read a central archive without using the management account.",
+        "Traces and logs must not store claim payloads as metric dimensions."
+      ],
+      "cost": [
+        "Do not ship every debug line to the archive.",
+        "Do not invent a lifecycle age. Legal will set it."
+      ],
+      "operations": [
+        "A trace id joins logs across claims, pricing, and the database wrapper.",
+        "Empty overnight RUM must not be treated as health."
+      ],
+      "constraints": [
+        "Pricing is a separate service the claims team does not redeploy.",
+        "The rating dependency has a weaker published target than the number an engineer suggested."
+      ],
+      "exclusions": [
+        "Do not adopt an invented Application Signals default percentage.",
+        "Do not replace application logs with a CloudTrail organization trail."
+      ]
+    },
+    "diagram": {
+      "summary": "Claims telemetry is instrumented once, exported to CloudWatch and X-Ray, and joined to user and SLO views.",
+      "nodes": [
+        {"id": "api", "label": "Claims API", "detail": "Calls pricing and the policy database."},
+        {"id": "adot", "label": "ADOT", "detail": "Propagates trace context and emits logs."},
+        {"id": "cw", "label": "CloudWatch", "detail": "Metrics, logs, and alarms."},
+        {"id": "xray", "label": "X-Ray", "detail": "Segments for pricing and the database."},
+        {"id": "canary", "label": "Synthetics canary", "detail": "Status journey on a schedule, including overnight."},
+        {"id": "signals", "label": "Application Signals", "detail": "SLO attainment for the product owner's target."}
+      ],
+      "edges": [
+        {"from": "api", "to": "adot", "label": "instrument"},
+        {"from": "adot", "to": "cw", "label": "metrics and logs"},
+        {"from": "adot", "to": "xray", "label": "traces"},
+        {"from": "canary", "to": "cw", "label": "journey result"},
+        {"from": "cw", "to": "signals", "label": "service health"}
+      ]
+    },
+    "decisions": [
+      {
+        "id": "sc-d5-03-d1",
+        "exerciseType": "observability",
+        "prompt": "The next incident must name the slow hop. Which telemetry design does that?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Traces name the hop, and a shared id joins the existing logs. Metrics remain the alarm.",
+          "technicalCorrectness": "ADOT exports to CloudWatch and X-Ray. It is not a storage product by itself.",
+          "security": "Claim bodies stay out of metric dimensions.",
+          "resilience": "Telemetry export must fail open so a full collector does not take down claims.",
+          "performance": "Sample successful traces if volume requires it. Do not drop errors.",
+          "cost": "High-cardinality dimensions are the cost failure. Do not reward them.",
+          "operations": "One field name for the trace id across the three services is part of the design.",
+          "tradeoffReasoning": "CPU and flow logs are cheaper and do not answer the question that was asked."
+        },
+        "options": [
+          {"id": "a", "text": "Instrument with ADOT, export metrics and logs to CloudWatch and traces to X-Ray, and write one trace id into each hop's structured logs.", "correct": true, "points": 2, "feedback": "The trace shows pricing versus the database. The id opens the log line. The metric still pages."},
+          {"id": "b", "text": "Add another CPU alarm and keep the three log formats.", "correct": false, "points": 0, "feedback": "CPU does not name a dependency, and the logs still do not join."},
+          {"id": "c", "text": "Turn on VPC Flow Logs and treat them as the application trace.", "correct": false, "points": 0, "feedback": "Flow logs do not show SQL time or the pricing segment."},
+          {"id": "d", "text": "Put the claim number on every CloudWatch metric dimension.", "correct": false, "points": 0, "feedback": "That is a high-cardinality cost problem and still not a trace."}
+        ]
+      },
+      {
+        "id": "sc-d5-03-d2",
+        "exerciseType": "reduce-cost",
+        "prompt": "Security needs a cross-account archive, and legal has not chosen retention ages. Debug logs dominate the bytes. Which design cuts cost without dropping the archive duty?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Central archive remains, debug volume is filtered, and no day count is invented.",
+          "technicalCorrectness": "Subscription filters to a log-archive destination, then S3, with a destination policy.",
+          "security": "The management account is not the lake, and investigators do not receive the organization admin role.",
+          "resilience": "Deleting the source log group must not delete the archive.",
+          "performance": "The application does not block on archive delivery.",
+          "cost": "The lever is the filter and a later lifecycle, not a claim that storage is free.",
+          "operations": "Hot search can stay in CloudWatch Logs for a window the operators actually use.",
+          "tradeoffReasoning": "CloudTrail organization trails are a different log and do not replace application errors."
+        },
+        "options": [
+          {"id": "a", "text": "Subscribe filtered application logs to a destination in a log-archive account, store them in S3, and apply lifecycle only after legal sets the ages.", "correct": true, "points": 2, "feedback": "This centralizes the useful bytes and refuses a made-up transition."},
+          {"id": "b", "text": "Copy every debug line into the management account with the admin role.", "correct": false, "points": 0, "feedback": "That maximizes both cost and privilege."},
+          {"id": "c", "text": "Delete application logs and keep only a CloudTrail organization trail.", "correct": false, "points": 0, "feedback": "CloudTrail will not explain the claims error text."},
+          {"id": "d", "text": "Transition all objects to the coldest tier after a fixed number of days you choose as a default.", "correct": false, "points": 0, "feedback": "Legal has not set the age, and a wrong tier blocks a recent investigation."}
+        ]
+      },
+      {
+        "id": "sc-d5-03-d3",
+        "exerciseType": "observability",
+        "prompt": "The product owner will set the monthly latency target. The rating dependency publishes a weaker target. An engineer wants a platform default of 99.99 percent. What should you configure?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "The SLO is the product owner's target, tracked as an SLI, and reconciled with the weaker dependency.",
+          "technicalCorrectness": "Application Signals plus CloudWatch. No invented default and no burn-rate constant.",
+          "security": "The SLO does not include claim payloads.",
+          "resilience": "A target the dependency cannot meet will page forever and hide real incidents.",
+          "performance": "The SLI is latency, not CPU. CPU can remain a separate saturation alarm.",
+          "cost": "Do not create an SLO per instance id.",
+          "operations": "Overnight availability of the status page is a canary, not this SLO math. Do not collapse them.",
+          "tradeoffReasoning": "Credit only if the answer refuses 99.99 as a required Application Signals value."
+        },
+        "options": [
+          {"id": "a", "text": "Define a latency SLI, use the product owner's target, track it in Application Signals and CloudWatch, and change the promise or the dependency design if rating cannot support it. Add a Synthetics canary for the overnight status page.", "correct": true, "points": 2, "feedback": "The business sets the number. The canary covers the empty-hour page. Neither is a CPU alarm or a fake default."},
+          {"id": "b", "text": "Enter 99.99 percent because Application Signals rejects other objectives.", "correct": false, "points": 0, "feedback": "There is no such required default."},
+          {"id": "c", "text": "Report the CPU alarm as the monthly SLO and skip the canary because night traffic is low.", "correct": false, "points": 0, "feedback": "CPU is not the promise, and low traffic is why the canary exists."},
+          {"id": "d", "text": "Page on every single slow call with no window, and set the claims target tighter than rating.", "correct": false, "points": 0, "feedback": "That is not a monthly objective, and the dependency cannot carry it."}
+        ]
+      }
+    ],
+    "modelAnswer": "Instrument the claims path with ADOT. Export metrics and correlated logs to CloudWatch and traces to X-Ray so a latency alarm opens the pricing or database segment. Keep metric dimensions coarse. Subscribe the useful log groups to a destination in a log-archive account and land them in S3. Filter debug volume. Wait for legal before choosing lifecycle ages. Define a latency SLI and let the product owner set the SLO and the window. Track attainment with Application Signals and CloudWatch. Do not type in a default percentage. If the rating dependency's target is weaker, change the claims promise or the dependency before paging on an impossible number. Separately, run a Synthetics canary against the claimant status journey through the night. Do not read empty RUM, if you add it later for real browsers, as proof that the night deploy worked.",
+    "alternatives": [
+      {"name": "Logs only, centralized", "note": "Improves search and still cannot show which segment consumed the time unless you reconstruct it by hand."},
+      {"name": "Resource alarms and a vanity SLO", "note": "Cheap to stand up and does not match the product owner's latency promise or the overnight page."}
+    ],
+    "sources": [
+      {"title": "What is AWS X-Ray?", "url": "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html"},
+      {"title": "Application Signals", "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Application-Signals.html"},
+      {"title": "CloudWatch Synthetics canaries", "url": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries.html"},
+      {"title": "SAP-C03 Domain 5", "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"}
+    ]
+  },
+  {
+    "id": "sc-d5-04",
+    "title": "Stop Ridgeline from scaling into a storm",
+    "industry": "Payments",
+    "domainIds": ["d5"],
+    "skillIds": ["5.4.1", "5.4.2", "5.4.3", "5.4.4"],
+    "minutes": 30,
+    "difficulty": "expert",
+    "company": "Ridgeline Payments",
+    "context": "Ridgeline Payments posts charges to a ledger and runs fraud checks in the same connection pool as checkout. Ledger timeouts produced duplicate charges because the client retried immediately. Weekday volume jumps at market open and is quiet overnight. A one-day product launch did not match the forecast. Separately, an API quota throttled the ledger client while the web fleet scaled out and changed nothing. ECS tasks have deadlocked with the process still running.",
+    "existingArchitecture": "One shared HTTP pool calls fraud and the ledger. Retries are immediate and the charge API is not idempotent. The Auto Scaling group uses target tracking on CPU only. There is no schedule around market open. Predictive scaling was turned on after a short history and left as the only policy. Quota utilization is not alarmed. ECS health is the process check. Lambda receipt handlers and a stream consumer were both given a retry number copied from a blog.",
+    "painPoints": [
+      "Customers were charged twice during a ledger timeout.",
+      "A fraud-vendor outage exhausted checkout connections.",
+      "Market open is slow, and overnight capacity is expensive.",
+      "The launch-day forecast was wrong, and the quota incident was misdiagnosed as a need for more web instances."
+    ],
+    "requirements": {
+      "functional": [
+        "Checkout remains available when fraud is slow.",
+        "A charge is posted at most once even if the caller retries."
+      ],
+      "nonFunctional": [
+        "Capacity is in place before market open and drops afterward.",
+        "A surprise such as the launch day can still add capacity."
+      ],
+      "security": [
+        "Idempotency keys are not written to an open log.",
+        "A remediation role cannot set unlimited desired capacity."
+      ],
+      "cost": [
+        "Do not leave peak capacity up overnight.",
+        "Do not buy a larger web fleet to raise an API quota."
+      ],
+      "operations": [
+        "Verify current Lambda retry behavior instead of encoding a count.",
+        "Replace ECS tasks that fail the load balancer check, and treat deployment rollback as a separate control."
+      ],
+      "constraints": [
+        "The ledger publisher has a contractual request cap on healthy days.",
+        "Finance will reject a static peak fleet."
+      ],
+      "exclusions": [
+        "Do not retry a payment faster to clear a timeout.",
+        "Do not call predictive scaling always better."
+      ]
+    },
+    "diagram": {
+      "summary": "Checkout is isolated from fraud, the ledger is called through a breaker, and alarms drive scaling and a capped runbook.",
+      "nodes": [
+        {"id": "checkout", "label": "Checkout", "detail": "Idempotent charge. Load balancer health."},
+        {"id": "fraud", "label": "Fraud bulkhead", "detail": "Separate pool and concurrency."},
+        {"id": "breaker", "label": "Ledger breaker", "detail": "Fail fast while the ledger is failing. Rate limit when it is healthy."},
+        {"id": "ledger", "label": "Ledger", "detail": "Contractual request cap. Not fixed by web scale-out."},
+        {"id": "asg", "label": "Auto Scaling", "detail": "Schedule for market open plus target tracking."},
+        {"id": "runbook", "label": "SSM runbook", "detail": "Quota request path or capped capacity change."}
+      ],
+      "edges": [
+        {"from": "checkout", "to": "fraud", "label": "isolated calls"},
+        {"from": "checkout", "to": "breaker", "label": "charge"},
+        {"from": "breaker", "to": "ledger", "label": "limited"},
+        {"from": "checkout", "to": "asg", "label": "demand metric"},
+        {"from": "checkout", "to": "runbook", "label": "quota alarm"}
+      ]
+    },
+    "decisions": [
+      {
+        "id": "sc-d5-04-d1",
+        "exerciseType": "find-flaw",
+        "prompt": "During the ledger timeout, checkout retried the charge immediately on the shared pool and customers were charged twice. Which repair matches the flaw?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Idempotency, backoff with jitter, a breaker, and a fraud bulkhead are all required by this incident.",
+          "technicalCorrectness": "A rate limit remains for the healthy-day contract and does not replace the breaker.",
+          "security": "The idempotency key stays out of open logs.",
+          "resilience": "Fail fast protects checkout threads. More shared concurrency does the opposite.",
+          "performance": "Backoff adds latency to a retry on purpose. Tight-loop retries look faster and duplicate charges.",
+          "cost": "Isolating fraud may leave some capacity idle. That is cheaper than a stalled checkout.",
+          "operations": "Permanent client errors are not retried like throttles.",
+          "tradeoffReasoning": "Credit the answer that refuses a single control for all four symptoms."
+        },
+        "options": [
+          {"id": "a", "text": "Make the charge idempotent, retry transient errors with exponential backoff and jitter, open a circuit breaker while the ledger fails, rate limit to the healthy-day contract, and put fraud in its own bulkhead.", "correct": true, "points": 2, "feedback": "Each control maps to a different sentence in the incident: duplicate write, retry storm, failing dependency, healthy-day cap, and shared pool."},
+          {"id": "b", "text": "Retry faster and raise the shared pool so fraud and checkout time out together.", "correct": false, "points": 0, "feedback": "That removes the bulkhead and amplifies the duplicate charges."},
+          {"id": "c", "text": "Remove idempotency so the client code is shorter, and keep one pool.", "correct": false, "points": 0, "feedback": "Shorter code is how the double charge happened."},
+          {"id": "d", "text": "Add only a rate limit. It also isolates fraud and stops calls to a dependency that is already down.", "correct": false, "points": 0, "feedback": "A rate limit does not create a bulkhead or a breaker, and it does not make the post idempotent."}
+        ]
+      },
+      {
+        "id": "sc-d5-04-d2",
+        "exerciseType": "select-service",
+        "prompt": "Market open is a sharp weekday peak. Overnight traffic is low. The last product launch did not match the forecast, and target tracking alone was late. Finance will not pay for a permanent peak fleet. Which scaling mix fits?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "A scheduled floor before market open, scale-in after, and target tracking for the launch-day miss.",
+          "technicalCorrectness": "Predictive scaling is optional only if history represents the weekday. It is not the plan for the next one-off launch.",
+          "security": "The scaling role cannot change the ledger quota.",
+          "resilience": "Warmup must be respected or the schedule still serves cold instances. Verify current behavior rather than a memorized second count.",
+          "performance": "The schedule exists because target tracking reacts after shoppers are slow.",
+          "cost": "The overnight minimum comes back down. A static max fails finance.",
+          "operations": "Put the known open on the calendar even if a forecast is also enabled.",
+          "tradeoffReasoning": "Say explicitly that predictive scaling is not always better."
+        },
+        "options": [
+          {"id": "a", "text": "Schedule a higher minimum before market open and a lower minimum after, and keep target tracking for surprises. Do not rely on predictive scaling alone.", "correct": true, "points": 2, "feedback": "The clock is a schedule. The bad forecast is why tracking stays. Overnight cost comes back down."},
+          {"id": "b", "text": "Use predictive scaling alone because a forecast is always better than a schedule.", "correct": false, "points": 0, "feedback": "The launch day already showed the forecast can be wrong."},
+          {"id": "c", "text": "Use target tracking on CPU only, with no schedule.", "correct": false, "points": 0, "feedback": "That was late at the last sharp peak, and CPU may not be the checkout signal."},
+          {"id": "d", "text": "Set the maximum to the peak size all night.", "correct": false, "points": 0, "feedback": "Finance rejected idle peak capacity."}
+        ]
+      },
+      {
+        "id": "sc-d5-04-d3",
+        "exerciseType": "event-pattern",
+        "prompt": "Ledger calls throttle on a service quota while the web fleet scales out. ECS tasks deadlock with a green process check. Lambda paths were given one blog retry count. Which response is sound?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Quota path, ELB task replacement, and a refusal to hard-code one Lambda count all appear.",
+          "technicalCorrectness": "EventBridge routes quota utilization to a Systems Manager request path. Web scale-out is not that path.",
+          "security": "The runbook role can open the approved request and cannot set an unlimited fleet.",
+          "resilience": "Load balancer health replaces the deadlocked task. The deployment circuit breaker remains the control for a bad rollout.",
+          "performance": "Retrying harder consumes the remaining quota. Backoff belongs on the client that is allowed to retry.",
+          "cost": "More web instances do not buy a higher API quota.",
+          "operations": "Verify current async and stream retry behavior. Idempotency still covers duplicates.",
+          "tradeoffReasoning": "Status checks are cheaper to turn on and miss the deadlock the stem describes."
+        },
+        "options": [
+          {"id": "a", "text": "Alarm on quota utilization, route it with EventBridge to a capped Systems Manager request path, replace ECS tasks that fail the load balancer check, and verify Lambda async and stream retry behavior separately while keeping writes idempotent.", "correct": true, "points": 2, "feedback": "Each failure keeps its own control. No memorized retry count and no web scale-out for a quota."},
+          {"id": "b", "text": "Scale the web group further and use one retry count for synchronous, asynchronous, and stream Lambda paths.", "correct": false, "points": 0, "feedback": "The web tier is not the quota, and one count does not fit three Lambda mechanisms."},
+          {"id": "c", "text": "Turn ECS health checks off so deadlocked tasks stay in the rotation.", "correct": false, "points": 0, "feedback": "The deadlock is then permanent capacity."},
+          {"id": "d", "text": "Use an SCP to raise the quota and to patch the Lambda retry number.", "correct": false, "points": 0, "feedback": "An SCP does not raise a quota or change a function."}
+        ]
+      }
+    ],
+    "modelAnswer": "Make the charge idempotent before any retry. Retry only transient ledger errors with exponential backoff and jitter. Open a circuit breaker when the ledger is failing, and rate limit to the contractual cap when it is healthy. Move fraud checks to a separate pool so they cannot exhaust checkout. Schedule checkout capacity up before market open and down afterward, and keep target tracking for a launch the forecast will miss. Do not leave predictive scaling as the only policy. Alarm on the ledger quota in Service Quotas and CloudWatch, and route that alarm through EventBridge to a Systems Manager path that requests an increase inside an approval. Stop scaling the web fleet for that throttle. Replace ECS tasks that fail the load balancer health check, and use the deployment circuit breaker only for a bad rollout. Treat Lambda asynchronous invocations and the stream mapping as different retry mechanisms, verify the current behavior, and do not encode a blog count.",
+    "alternatives": [
+      {"name": "Queue the charge and return a pending status", "note": "Removes the synchronous retry storm. You still need idempotency, a dead-letter path, and a breaker if the worker calls a failing ledger."},
+      {"name": "Static peak fleet", "note": "Hides the late scale-out and fails the overnight cost constraint. It still does nothing for the quota or the duplicate charge."}
+    ],
+    "sources": [
+      {"title": "What is Amazon EC2 Auto Scaling?", "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html"},
+      {"title": "What is Service Quotas?", "url": "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html"},
+      {"title": "How Lambda handles errors and retries with asynchronous invocation", "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html"},
+      {"title": "SAP-C03 Domain 5", "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"}
+    ]
+  },
+  {
+    "id": "sc-d5-05",
+    "title": "Hold the Kindling assistant until the answers hold",
+    "industry": "Healthcare education",
+    "domainIds": ["d5"],
+    "skillIds": ["5.2.4", "5.3.5", "5.2.5"],
+    "minutes": 25,
+    "difficulty": "advanced",
+    "company": "Kindling Health",
+    "context": "Kindling Health runs a patient-education assistant that must not diagnose. The team wants to change the model and the prompt tonight because the new model is cheaper and a demo answer sounded fluent. Legal wants evidence that off-topic answers do not increase before any user sees the change. An earlier prompt change shipped on a green latency alarm, and reviewers later found more off-topic answers. An agent tool that fetches approved articles fails while the model call itself returns success. Prompts were copied into a shared debug log.",
+    "existingArchitecture": "A pipeline deploys a new prompt file straight to production. There is no evaluation dataset and no baseline report. The only alarm is p50 invocation latency. Tool-call success is not recorded. The debug log group is readable by every engineer in the account. There is no human review step for subjective education quality.",
+    "painPoints": [
+      "A fluent demo is being treated as a release test.",
+      "Latency stayed green while answers left the education topic.",
+      "The agent looks healthy because the model request succeeds.",
+      "Prompt text is in a log more people can read than should."
+    ],
+    "requirements": {
+      "functional": [
+        "Compare the candidate model and prompt with the current baseline before promotion.",
+        "Include off-topic and diagnosis-seeking items in the set."
+      ],
+      "nonFunctional": [
+        "Subjective education quality gets a human review, not only an automatic score.",
+        "Production continues to watch latency, errors, throttles, and quality after release."
+      ],
+      "security": [
+        "The evaluation set and any stored prompts are restricted and encrypted.",
+        "The assistant must still refuse diagnosis at runtime. Evaluation does not replace that control."
+      ],
+      "cost": [
+        "Do not invent an evaluation price to justify skipping the gate.",
+        "A cheaper model does not skip the comparison."
+      ],
+      "operations": [
+        "Verify current Bedrock evaluation job types and metric names. Do not invent APIs.",
+        "The pipeline can actually stop when the comparison regresses."
+      ],
+      "constraints": [
+        "This is education content, not a diagnostic device.",
+        "The dataset must represent real questions, not one demo prompt."
+      ],
+      "exclusions": [
+        "Do not fine-tune in this release to avoid the evaluation.",
+        "Do not treat a guardrail as proof the new prompt stayed on topic."
+      ]
+    },
+    "diagram": {
+      "summary": "A frozen candidate is scored against a baseline before production, then watched for drift.",
+      "nodes": [
+        {"id": "candidate", "label": "Candidate prompt and model", "detail": "Frozen for the job. Not edited mid-run."},
+        {"id": "dataset", "label": "Evaluation set", "detail": "Education, off-topic, and diagnosis-seeking items."},
+        {"id": "eval", "label": "Bedrock Evaluations", "detail": "Programmatic job plus human review. Verify current job types."},
+        {"id": "gate", "label": "Promotion gate", "detail": "Block on regression versus the baseline."},
+        {"id": "prod", "label": "Production assistant", "detail": "Receives only a promoted candidate."},
+        {"id": "mon", "label": "Production monitors", "detail": "Latency, errors, throttles, tool success, and a quality sample."}
+      ],
+      "edges": [
+        {"from": "candidate", "to": "dataset", "label": "run on set"},
+        {"from": "dataset", "to": "eval", "label": "score"},
+        {"from": "eval", "to": "gate", "label": "compare baseline"},
+        {"from": "gate", "to": "prod", "label": "promote if held"},
+        {"from": "prod", "to": "mon", "label": "after release"}
+      ]
+    },
+    "decisions": [
+      {
+        "id": "sc-d5-05-d1",
+        "exerciseType": "ai-workflow",
+        "prompt": "Legal will not accept a launch on a fluent demo. What must happen before the new model and prompt reach users?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Representative set, baseline comparison, human review, and a real block on regression.",
+          "technicalCorrectness": "Amazon Bedrock Evaluations is the managed job. Job types and metric APIs are verified, not invented.",
+          "security": "Diagnosis-seeking items are in the set, and the dataset is access-controlled.",
+          "resilience": "An override path exists for an urgent safety fix and is audited. It is not a silent skip.",
+          "performance": "Lower latency is recorded and is not the pass condition.",
+          "cost": "A cheaper model still has to pass the same set.",
+          "operations": "The candidate version, the dataset version, and the baseline report are stored together.",
+          "tradeoffReasoning": "Runtime guardrails remain. They are not credited as a substitute for the pre-promotion evidence."
+        },
+        "options": [
+          {"id": "a", "text": "Run Bedrock Evaluations on a representative set that includes off-topic and diagnosis-seeking items, compare with the current baseline, add human review, and block promotion on a regression. Verify current job types and do not invent metric APIs.", "correct": true, "points": 2, "feedback": "This is the evidence legal asked for. Latency and the demo stay out of the decision."},
+          {"id": "b", "text": "Promote tonight and alarm on p50 latency.", "correct": false, "points": 0, "feedback": "That is how the last off-topic regression shipped."},
+          {"id": "c", "text": "Skip evaluation because a runtime guardrail makes every answer on-topic.", "correct": false, "points": 0, "feedback": "A guardrail is not a baseline comparison of this prompt and model."},
+          {"id": "d", "text": "Fine-tune with an invented metric API and promote when the call returns success.", "correct": false, "points": 0, "feedback": "Training is out of scope, and an invented API is not an evaluation."}
+        ]
+      },
+      {
+        "id": "sc-d5-05-d2",
+        "exerciseType": "reject-design",
+        "prompt": "After an earlier change, latency was green, tool calls failed, and prompts sat in a shared log. Which production design replaces that?",
+        "selection": "single",
+        "selectCount": 1,
+        "maxPoints": 2,
+        "idealRubric": {
+          "requirementCoverage": "Operational metrics stay, quality and tool success are added, and the open prompt log stops.",
+          "technicalCorrectness": "Metric names are verified against current Bedrock or CloudWatch documentation rather than memorized.",
+          "security": "Prompt storage is restricted to the role that reviews quality, encrypted, and minimized.",
+          "resilience": "Tool failure is a failed task even when the model HTTP call succeeds.",
+          "performance": "Quality sampling is off the user path so it does not add inference latency.",
+          "cost": "Sample the quality review. Do not keep every prompt forever because monitoring sounds thorough.",
+          "operations": "Latency pages and quality reviews go to different queues so a fast bad model is not called healthy.",
+          "tradeoffReasoning": "Reject the design that deletes monitoring because an evaluation passed once."
+        },
+        "options": [
+          {"id": "a", "text": "Alarm on verified latency, error, and throttle metrics, sample answer quality against the baseline, record tool-call failure separately, and remove the shared prompt log.", "correct": true, "points": 2, "feedback": "Speed, quality, and agent tools are three signals. The open log is closed."},
+          {"id": "b", "text": "Tighten the latency alarm only. A faster assistant cannot drift.", "correct": false, "points": 0, "feedback": "The incident already had a green latency alarm."},
+          {"id": "c", "text": "Delete production monitoring after the evaluation job passes.", "correct": false, "points": 0, "feedback": "Drift happens after promotion. The evaluation does not retire the monitors."},
+          {"id": "d", "text": "Leave prompts world-readable so more people can spot drift informally.", "correct": false, "points": 0, "feedback": "That widens the data exposure and still has no baseline."}
+        ]
+      },
+      {
+        "id": "sc-d5-05-d3",
+        "exerciseType": "ai-workflow",
+        "prompt": "Order the release from the frozen candidate to production watching. Every step stays. Do not put users first.",
+        "selection": "order",
+        "selectCount": 5,
+        "maxPoints": 2,
+        "correctOrder": ["b", "d", "a", "e", "c"],
+        "idealRubric": {
+          "requirementCoverage": "Full credit for baseline, evaluation, human review, gate, then production monitoring.",
+          "technicalCorrectness": "Users do not see the candidate before the gate. Monitoring is after promotion, not instead of it.",
+          "security": "The evaluation set is bound to the candidate before anyone argues from a new demo.",
+          "resilience": "A failed gate does not fall through to production.",
+          "performance": "Latency measurement in production is last, because it is not the promotion test.",
+          "cost": "Do not reorder to ship the cheaper model earlier.",
+          "operations": "Human review sits before the gate so a subjective regression can still block.",
+          "tradeoffReasoning": "Automatic scores and human scores are sequential evidence here, not competing designs."
+        },
+        "options": [
+          {"id": "a", "text": "Human reviewers score the subjective education items.", "correct": true, "points": 0, "feedback": "Third. People score after the job has outputs and before the gate closes."},
+          {"id": "b", "text": "Freeze the candidate and record the current baseline on the same set.", "correct": true, "points": 0, "feedback": "First. Without a frozen candidate and a baseline, later scores have nothing to compare."},
+          {"id": "c", "text": "Watch production latency, errors, throttles, and a quality sample.", "correct": true, "points": 0, "feedback": "Last. Production evidence starts only after promotion."},
+          {"id": "d", "text": "Run an Amazon Bedrock evaluation job type you have verified.", "correct": true, "points": 0, "feedback": "Second. The job runs on the frozen candidate. Do not invent the metric API."},
+          {"id": "e", "text": "Block promotion if quality or safety regresses against the baseline.", "correct": true, "points": 0, "feedback": "Fourth. The gate uses both the job and the human review. Users come after this step."}
+        ]
+      }
+    ],
+    "modelAnswer": "Freeze the model id and prompt. Build a set that includes ordinary education questions, off-topic questions, and diagnosis-seeking questions. Record how the current production prompt performs on that set. Run Amazon Bedrock Evaluations using a job type you confirm in the current documentation, and do not invent metric names or parameters. Send subjective items to human reviewers. Block the pipeline when safety or on-topic quality regresses. Keep a written exception for an urgent safety fix. Restrict and encrypt the dataset and the report. After promotion, alarm on the invocation latency, error, and throttle metrics the service actually publishes, and separately sample quality and agent tool-call success. A successful model response with a failed article lookup is a failed task. Remove the shared debug log. Leave runtime refusal of diagnosis in place. A lower price or a greener latency graph does not open the gate.",
+    "alternatives": [
+      {"name": "Human review only, outside a managed job", "note": "Still valid for a small rubric if the set, the reviewers, and the decision are recorded. It is easier to skip and harder to repeat for the next model id."},
+      {"name": "Latency canary of the new model", "note": "Useful as a production bake for speed and errors after the quality gate. It does not answer legal's question about off-topic answers, so it cannot replace the evaluation."}
+    ],
+    "sources": [
+      {"title": "Evaluate the performance of Amazon Bedrock resources", "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/evaluation.html"},
+      {"title": "What is Amazon Bedrock?", "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-bedrock.html"},
+      {"title": "SAP-C03 Domain 5", "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"}
+    ]
+  }
+]
