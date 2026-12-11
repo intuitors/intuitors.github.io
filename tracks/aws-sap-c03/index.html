@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Intuitors · AWS Certified Solutions Architect – Professional (SAP-C03) Study Route & Command Centre." />
+  <title>SAP-C03 Study Route · Intuitors</title>
+  <link rel="icon" href="../../shared/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../shared/styles.css" />
+</head>
+<body>
+  <header class="band">
+    <div class="wrap">
+      <a href="../../index.html" class="crumb">← All Intuitors tracks</a>
+      <div class="top">
+        <div>
+          <h1>SAP-C03 study route</h1>
+          <p class="sub" id="hero-sub">33 days, five domain lines, one exam.</p>
+        </div>
+        <div class="figs" id="hero-figs"></div>
+      </div>
+
+      <div class="row" style="margin-top: 16px;">
+        <span class="pill good" id="pace-pill">On schedule</span>
+        <label class="inl" for="exam-date">Exam date <input type="date" id="exam-date" onchange="updateScheduleDates()" /></label>
+        <button id="theme-toggle" onclick="toggleTheme()" class="btn ghost sm">Light mode</button>
+      </div>
+
+      <div class="search-bar">
+        <input id="global-search" type="text" oninput="runGlobalSearch()" placeholder="Search all 22 study topics, 75 exam questions, 40 flashcards, and 72 glossary terms (e.g., Bedrock, SCP, OAC, RTO)..." />
+        <div id="global-search-results" class="search-results hidden"></div>
+      </div>
+
+      <div class="fig" id="mapbox">
+        <svg id="metro-map" role="group" aria-label="Study route map, 33 days"></svg>
+      </div>
+      <div class="legend" id="metro-legend"></div>
+    </div>
+  </header>
+
+  <main class="band" style="padding-top: 8px;">
+    <div class="wrap">
+      <nav class="tabs" role="tablist">
+        <button id="tab-today" role="tab" aria-selected="true" onclick="switchTab('today')">Today</button>
+        <button id="tab-guide" role="tab" aria-selected="false" onclick="switchTab('guide')">Study guide</button>
+        <button id="tab-flashcards" role="tab" aria-selected="false" onclick="switchTab('flashcards')">Flashcards</button>
+        <button id="tab-exam" role="tab" aria-selected="false" onclick="switchTab('exam')">75-Q Exam</button>
+        <button id="tab-coach" role="tab" aria-selected="false" onclick="switchTab('coach')">Progress &amp; Backup</button>
+        <button id="tab-glossary" role="tab" aria-selected="false" onclick="switchTab('glossary')">Glossary</button>
+      </nav>
+
+      <section id="panel-today"></section>
+      <section id="panel-guide" class="hidden"></section>
+
+      <section id="panel-flashcards" class="hidden stack">
+        <div class="between">
+          <div class="row">
+            <label class="inl">Domain
+              <select id="fc-domain" onchange="changeFcFilter()"></select>
+            </label>
+            <label class="inl">Deck
+              <select id="fc-filter" onchange="changeFcFilter()">
+                <option value="all">All Cards</option>
+                <option value="review">Needs Review (Not "Know")</option>
+              </select>
+            </label>
+          </div>
+          <div id="fc-stats" class="row"></div>
+        </div>
+        <div id="fc-stage"></div>
+      </section>
+
+      <section id="panel-exam" class="hidden stack">
+        <div class="between">
+          <div class="row">
+            <label class="inl">Mode
+              <select id="exam-mode" onchange="changeExamMode()">
+                <option value="coach">Coach Mode (Instant Breakdown)</option>
+                <option value="timed">Timed Exam Mode (180 Min)</option>
+              </select>
+            </label>
+            <label class="inl">Domain
+              <select id="exam-domain" onchange="changeExamFilters()"></select>
+            </label>
+            <label class="inl">Filter
+              <select id="exam-status" onchange="changeExamFilters()">
+                <option value="all">All</option>
+                <option value="unanswered">Unanswered</option>
+                <option value="flagged">Flagged Only</option>
+                <option value="bookmarked">Bookmarked Only</option>
+                <option value="wrong">Incorrect Only</option>
+              </select>
+            </label>
+            <label class="inl">View
+              <select id="exam-view" onchange="changeExamFilters()">
+                <option value="single">Focus View (1 by 1)</option>
+                <option value="list">List View (All)</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <span id="exam-timer" class="pill hidden" style="font-family: monospace;">180:00</span>
+            <button id="submit-exam-btn" onclick="submitTimedExam()" class="btn sm hidden">Submit &amp; Grade</button>
+            <button onclick="resetExam()" class="btn ghost sm">Reset Exam</button>
+          </div>
+        </div>
+        <div id="exam-summary" class="gnew hidden"></div>
+        <div id="exam-palette"></div>
+        <div id="exam-list" class="stack"></div>
+      </section>
+
+      <section id="panel-coach" class="hidden stack"></section>
+      <section id="panel-glossary" class="hidden"></section>
+    </div>
+  </main>
+
+  <!-- FLOATING CONTEXTUAL COACH DRAWER (LIVE GEMINI API OR COPY-PROMPT FALLBACK) -->
+  <div id="gask">
+    <button class="btn gask-fab" id="gask-fab" onclick="openCoachDrawer()" title="Select any text on the page first to ask about it">Ask the coach</button>
+    <section class="gask-panel" id="gask-panel" aria-label="Ask the coach" hidden>
+      <div class="between">
+        <div class="row">
+          <h3>Ask the coach</h3>
+          <span id="gask-mode-pill" class="pill">Prompt mode</span>
+        </div>
+        <button class="x" onclick="closeCoachDrawer()" aria-label="Close">×</button>
+      </div>
+
+      <details id="gask-cfg" class="gask-cfg">
+        <summary>Gemini API settings (shared locally across Intuitors)</summary>
+        <div class="stack" style="gap:8px;margin-top:8px;">
+          <input id="gemini-key-input" type="password" autocomplete="off" placeholder="Paste Gemini API key (AIza...)" style="min-height:38px;font-size:13.5px;" />
+          <div class="row">
+            <input id="gemini-model-input" type="text" list="gemini-models" placeholder="gemini-3.8-flash" style="flex:1;min-height:38px;font-size:13.5px;" />
+            <datalist id="gemini-models">
+              <option value="gemini-3.8-flash"></option>
+              <option value="gemini-3.7-flash"></option>
+              <option value="gemini-3.5-flash-lite"></option>
+            </datalist>
+            <button type="button" class="btn sm" onclick="saveGeminiConfig()">Save</button>
+            <button type="button" class="btn ghost sm" onclick="clearGeminiConfig()">Clear</button>
+          </div>
+          <div class="small">Your key stays strictly in <code>localStorage</code> and is never included in JSON backups.</div>
+        </div>
+      </details>
+
+      <div id="gask-ctxbox"></div>
+      <div id="gask-log" class="gask-log" aria-live="polite"></div>
+      <label for="gask-q" class="small" id="gask-hint">Ctrl/Cmd+Enter sends. Highlight any text on the page first to attach it.</label>
+      <textarea id="gask-q" placeholder="Ask about a trade-off, request an analogy, or drill an exam trap..."></textarea>
+      <div class="row">
+        <button class="btn sm" id="gask-send" onclick="submitCoachQuestion()">Ask Gemini</button>
+        <button class="btn ghost sm" onclick="buildAndCopyCoachPrompt()">Copy prompt</button>
+        <button class="link" onclick="clearCoachPrompt()">Clear</button>
+      </div>
+      <div id="gask-out" class="small"></div>
+    </section>
+  </div>
+
+  <footer class="band foot">
+    <div class="wrap">
+      <p>Part of <a href="../../index.html" style="color:inherit;font-weight:600;">Intuitors</a>. Progress, notes, flashcards, and mock history stay in your browser. Use <strong>Progress &amp; Backup</strong> to export JSON or CSV between devices.</p>
+      <p style="margin-top: 6px;">Aligned with the AWS Certified Solutions Architect – Professional (SAP-C03) blueprint (effective November 17, 2026). Practice questions are original SAP-C03-style scenarios, not official AWS exam dumps.</p>
+    </div>
+  </footer>
+
+  <script src="track.js"></script>
+  <script src="data.js"></script>
+  <script src="study_material.js"></script>
+  <script src="flashcards.js"></script>
+  <script src="questions.js"></script>
+  <script src="../../shared/engine.js"></script>
+</body>
+</html>

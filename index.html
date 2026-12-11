@@ -1,17 +1,206 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Interactive AWS Certified Solutions Architect – Professional (SAP-C03) learning and practice workspace."
-    />
-    <title>SAP-C03 Command Centre</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Intuitors — Interactive architecture study routes, plain-words guides, flashcards, and timed mock exams." />
+  <title>Intuitors · Engineering Study Routes</title>
+  <link rel="icon" href="shared/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="shared/styles.css" />
+</head>
+<body>
+  <header class="band">
+    <div class="wrap">
+      <div class="top">
+        <div>
+          <span class="pill" style="margin-bottom: 12px;">Intuitors Learning Workspace</span>
+          <h1>Intuitors study routes</h1>
+          <p class="sub">Plain words first, architectural trade-offs second, deliberate practice throughout. Every abbreviation explained before use.</p>
+        </div>
+        <div class="figs" id="hub-figs"></div>
+      </div>
+      <div class="row" style="margin-top: 16px;">
+        <button id="theme-toggle" onclick="toggleHubTheme()" class="btn ghost sm">Light mode</button>
+        <span class="small" id="hub-key-status">AI Coach: Prompt mode (no key saved)</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="band" style="padding-top: 8px;">
+    <div class="wrap stack" style="gap: 28px;">
+      <section>
+        <h2 style="margin-bottom: 14px;">Active study tracks</h2>
+        <div id="hub-tracks"></div>
+      </section>
+
+      <section class="plain" style="margin-top: 0;">
+        <h4>Global Gemini AI Coach settings (optional)</h4>
+        <p style="font-size: 14.5px; margin-bottom: 12px;">Paste your own Google AI Studio Gemini API key once here to enable live in-drawer coaching across every Intuitors track. Your key stays strictly inside your browser's <code>localStorage</code> and is never published or exported.</p>
+        <div class="row">
+          <input id="hub-gemini-key" type="password" autocomplete="off" placeholder="Paste Gemini API key (AIza...)" style="min-width: 260px; flex: 1;" />
+          <input id="hub-gemini-model" type="text" list="hub-gemini-models" placeholder="gemini-3.8-flash" style="width: 210px;" />
+          <datalist id="hub-gemini-models">
+            <option value="gemini-3.8-flash"></option>
+            <option value="gemini-3.7-flash"></option>
+            <option value="gemini-3.5-flash-lite"></option>
+          </datalist>
+          <button onclick="saveHubGemini()" class="btn sm">Save locally</button>
+          <button onclick="clearHubGemini()" class="btn ghost sm">Clear</button>
+        </div>
+        <div id="hub-gemini-msg" class="small" style="margin-top: 8px;"></div>
+      </section>
+
+      <section>
+        <h3 style="margin-bottom: 6px;">Planned Intuitors tracks</h3>
+        <p class="small">Each new track plugs into <code>shared/engine.js</code> and <code>shared/styles.css</code> by dropping four content files under <code>tracks/&lt;slug&gt;/</code>.</p>
+        <div class="upcoming-row">
+          <div class="upcoming-item">
+            <strong>Large-Scale System Design</strong>
+            <div class="small">Consistency models, sharding, queues, rate limiters, and back-of-the-envelope math.</div>
+          </div>
+          <div class="upcoming-item">
+            <strong>Kubernetes (CKA / CKS)</strong>
+            <div class="small">Control plane internals, networking, RBAC, Pod Security, and troubleshooting drills.</div>
+          </div>
+          <div class="upcoming-item">
+            <strong>AWS Advanced Networking (ANS-C01)</strong>
+            <div class="small">BGP path selection, Transit Gateway routing, Direct Connect resilience, and Cloud WAN.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="band foot">
+    <div class="wrap">
+      <p>Static, zero-build, offline-capable architecture designed for <code>https://intuitors.github.io</code>. All learner progress stays private inside your browser.</p>
+    </div>
+  </footer>
+
+  <script src="shared/registry.js"></script>
+  <script>
+    const tracks = window.INTUITORS_TRACKS || [];
+    const gKey = k => 'intuitors:global:' + k;
+    let theme = localStorage.getItem(gKey('theme')) || localStorage.getItem('sap_c03_theme') || 'dark';
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function readJson(k, fb) {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; }
+    }
+
+    function readTrackVal(id, suffix, legacyPrefix, fb) {
+      const nk = `intuitors:${id}:${suffix}`;
+      if (localStorage.getItem(nk) !== null) return readJson(nk, fb);
+      if (legacyPrefix && localStorage.getItem(legacyPrefix + suffix) !== null) return readJson(legacyPrefix + suffix, fb);
+      return fb;
+    }
+
+    function initHubTheme() {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('theme-toggle').textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+    }
+
+    function toggleHubTheme() {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem(gKey('theme'), theme);
+      initHubTheme();
+    }
+
+    function syncHubGemini() {
+      const k = localStorage.getItem(gKey('gemini_key')) || localStorage.getItem('sap_c03_gemini_key') || '';
+      const m = localStorage.getItem(gKey('gemini_model')) || localStorage.getItem('sap_c03_gemini_model') || 'gemini-3.8-flash';
+      document.getElementById('hub-gemini-key').value = k;
+      document.getElementById('hub-gemini-model').value = m;
+      document.getElementById('hub-key-status').textContent = k ? `AI Coach: Live Gemini (${m})` : 'AI Coach: Prompt mode (no key saved)';
+    }
+
+    function saveHubGemini() {
+      const k = (document.getElementById('hub-gemini-key').value || '').trim();
+      const m = (document.getElementById('hub-gemini-model').value || '').trim() || 'gemini-3.8-flash';
+      if (k) localStorage.setItem(gKey('gemini_key'), k);
+      else localStorage.removeItem(gKey('gemini_key'));
+      localStorage.setItem(gKey('gemini_model'), m);
+      syncHubGemini();
+      document.getElementById('hub-gemini-msg').textContent = k ? `Saved locally. Live Gemini (${m}) is active across all tracks.` : 'Key cleared.';
+    }
+
+    function clearHubGemini() {
+      localStorage.removeItem(gKey('gemini_key'));
+      document.getElementById('hub-gemini-key').value = '';
+      syncHubGemini();
+      document.getElementById('hub-gemini-msg').textContent = 'API key removed from this browser.';
+    }
+
+    function renderHub() {
+      let totalDaysDone = 0;
+      let totalTopicsDone = 0;
+      let totalCardsKnown = 0;
+      let totalQuestions = 0;
+
+      const html = tracks.map(tr => {
+        const legacy = tr.id === 'aws-sap-c03' ? 'sap_c03_' : '';
+        const doneMap = readTrackVal(tr.id, 'roadmap', legacy, {});
+        const studiedMap = readTrackVal(tr.id, 'studied', legacy, {});
+        const fcMap = readTrackVal(tr.id, 'fc', legacy, {});
+        const ansMap = readTrackVal(tr.id, 'answers', legacy, {});
+        const examDateStr = localStorage.getItem(`intuitors:${tr.id}:exam_date`) || (legacy && localStorage.getItem(legacy + 'exam_date')) || tr.defaultExamDate;
+
+        const daysDone = Object.values(doneMap).filter(Boolean).length;
+        const topicsDone = Object.values(studiedMap).filter(Boolean).length;
+        const cardsKnown = Object.values(fcMap).filter(v => v === 'know').length;
+        const answeredCount = Object.values(ansMap).filter(a => Array.isArray(a) && a.length > 0).length;
+
+        const now = new Date();
+        const ex = new Date(examDateStr + 'T00:00:00');
+        const daysLeft = Math.max(0, Math.ceil((ex - now) / 864e5));
+
+        totalDaysDone += daysDone;
+        totalTopicsDone += topicsDone;
+        totalCardsKnown += cardsKnown;
+        totalQuestions += tr.totalQuestions;
+
+        return `
+          <article class="hub-track">
+            <div>
+              <span class="pill good">${esc(tr.badge)}</span>
+              <h3 style="margin-top: 10px; font-size: 22px;">${esc(tr.title)}</h3>
+              <p class="small" style="margin-top: 6px; font-size: 15px;">${esc(tr.summary)}</p>
+              <div class="weight-strip" aria-label="Domain weightings">
+                ${tr.domainWeights.map((w, idx) => `<span style="width:${w}%;background:var(--d${idx + 1})" title="Domain ${idx + 1}: ${w}%"></span>`).join('')}
+              </div>
+              <div class="small">Exam target: <strong>${esc(examDateStr)}</strong> (${daysLeft} days remaining)</div>
+            </div>
+            <div class="coach">
+              <div class="between"><span class="small">Route progress</span><strong>${daysDone} / ${tr.totalDays} days</strong></div>
+              <div class="between" style="margin-top:6px;"><span class="small">Deep topics studied</span><strong>${topicsDone} / ${tr.totalTopics}</strong></div>
+              <div class="between" style="margin-top:6px;"><span class="small">Flashcards mastered</span><strong>${cardsKnown} / ${tr.totalCards}</strong></div>
+              <div class="between" style="margin-top:6px;"><span class="small">Exam questions attempted</span><strong>${answeredCount} / ${tr.totalQuestions}</strong></div>
+              <div style="margin-top: 16px;">
+                <a href="${esc(tr.path)}" class="btn sm" style="text-decoration: none;">Open study route →</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.getElementById('hub-tracks').innerHTML = html;
+      document.getElementById('hub-figs').innerHTML = [
+        [tracks.length, 'active track'],
+        [totalDaysDone, 'days done'],
+        [totalTopicsDone, 'topics studied'],
+        [totalQuestions, 'exam questions']
+      ].map(([v, l]) => `<div class="fg"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+    }
+
+    initHubTheme();
+    syncHubGemini();
+    renderHub();
+  </script>
+</body>
 </html>
